@@ -1,5 +1,7 @@
 # Deploying Ripple Voice
 
+> **Experimental.** Ripple Voice has never been run against a live Bolna account. Response shapes and the setup script are assumptions until the first real call.
+
 ## Which branch, which repo
 
 - GitHub remote: `origin` → `https://github.com/Manipal-Hackathon-2026/HitNRun.git`.
@@ -56,7 +58,7 @@ the same values as on Railway, so the webhook URL it registers with Bolna points
 prints `BOLNA_AGENT_ID` — put that in Railway's variables too if you didn't already have one.
 
 If the script fails because the real Bolna API shape differs from what it assumes, use
-`bolna/DASHBOARD_SETUP.md` instead and set `BOLNA_AGENT_ID` manually.
+`docs/voice/DASHBOARD_SETUP.md` instead and set `BOLNA_AGENT_ID` manually.
 
 ## One-call smoke test checklist
 
@@ -75,4 +77,4 @@ If the script fails because the real Bolna API shape differs from what it assume
    thread whenever `BOLNA_API_KEY` is set (it never starts in tests, which don't set that key). As a last
    resort, use `scripts/replay_webhook.py` against a *saved* payload from a working call to rehearse the
    UI, clearly logged as a replay.
-8. Record the demo per `SUBMISSION.md`'s shot list.
+8. Record a short screen capture of the call and the Today page afterwards.

@@ -238,7 +238,7 @@ def process_result(payload: dict[str, Any]) -> dict[str, Any] | None:
     if fields["outcome"] == "promised" and fields["promised_date"]:
         invoice_changes["promised_date"] = fields["promised_date"]
     elif fields["outcome"] == "partial" and fields["partial_date"]:
-        # Documented choice (PLAN_VOICE.md): a partial commitment still moves the forecast to the promised
+        # Documented choice (docs/voice/PLAN_VOICE.md): a partial commitment still moves the forecast to the promised
         # partial date; the remaining balance keeps its original due date, so the engine is not told the
         # whole invoice clears then.
         invoice_changes["promised_date"] = fields["partial_date"]

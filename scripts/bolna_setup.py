@@ -6,9 +6,9 @@ BOLNA_AGENT_ID.
 
     python -m scripts.bolna_setup
 
-TODO (PLAN_VOICE.md "Verify against first real call"): the exact /agent create/update request shape and the
+TODO (docs/voice/PLAN_VOICE.md "Verify against first real call"): the exact /agent create/update request shape and the
 webhook field name inside agent_config are assumed from the Bolna docs brief, not run against a real account
-yet. If the request below is refused, read the error body, fix the shape here, and update PLAN_VOICE.md.
+yet. If the request below is refused, read the error body, fix the shape here, and update docs/voice/PLAN_VOICE.md.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def upsert_agent(client: httpx.Client, existing_agent_id: str | None) -> str:
         response = client.post("/agent", json=payload)
     if response.status_code >= 400:
         print(f"Agent upsert failed ({response.status_code}): {response.text}", file=sys.stderr)
-        print("See bolna/DASHBOARD_SETUP.md for the manual fallback.", file=sys.stderr)
+        print("See docs/voice/DASHBOARD_SETUP.md for the manual fallback.", file=sys.stderr)
         sys.exit(1)
     body = response.json()
     agent_id = body.get("agent_id") or body.get("id") or existing_agent_id
@@ -77,7 +77,7 @@ def upsert_dispositions(client: httpx.Client, agent_id: str) -> None:
     response = client.post("/dispositions/bulk", json={"agent_id": agent_id, "dispositions": dispositions})
     if response.status_code >= 400:
         print(f"Dispositions upsert failed ({response.status_code}): {response.text}", file=sys.stderr)
-        print("See bolna/DASHBOARD_SETUP.md for the manual fallback.", file=sys.stderr)
+        print("See docs/voice/DASHBOARD_SETUP.md for the manual fallback.", file=sys.stderr)
         sys.exit(1)
 
 

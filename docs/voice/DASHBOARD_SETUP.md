@@ -1,7 +1,9 @@
 # Manual fallback: setting up the Ripple Voice agent on platform.bolna.ai
 
+> **Experimental.** Ripple Voice has never been run against a live Bolna account. Response shapes and the setup script are assumptions until the first real call.
+
 Use this if `python -m scripts.bolna_setup` fails because the real `/agent` or `/dispositions` request
-shape differs from what's assumed in `scripts/bolna_setup.py` (see its TODO and PLAN_VOICE.md).
+shape differs from what's assumed in `scripts/bolna_setup.py` (see its TODO and docs/voice/PLAN_VOICE.md).
 
 1. **Create the agent.** On platform.bolna.ai, create a new agent named `ripple-voice-hi`.
    - Voice: Hindi (hi-IN), female voice. Sarvam is the suggested Indian-voice provider (see Bolna's
@@ -33,4 +35,4 @@ shape differs from what's assumed in `scripts/bolna_setup.py` (see its TODO and 
    transcript, or the dashboard's equivalent "test extraction" tool, before placing the first live call.
 
 6. **Record the agent id and anything that differed** from `scripts/bolna_setup.py`'s assumptions in
-   `PLAN_VOICE.md` under "Verify against first real call", so the script can be fixed afterwards.
+   `docs/voice/PLAN_VOICE.md` under "Verify against first real call", so the script can be fixed afterwards.

@@ -41,7 +41,7 @@ ki aap {{amount_or_partial}} {{date}} tak bhej denge, sahi hai?" Thank them and 
 - One polite confirmation attempt on identity; if wrong person, end immediately.
 - If the customer disputes, de-escalate to the owner rather than arguing.
 
-## TODO (PLAN_VOICE.md: "Verify against first real call")
+## TODO (docs/voice/PLAN_VOICE.md: "Verify against first real call")
 
 - TODO: exact Bolna prompt-authoring syntax (system vs. task prompt split, variable injection format) not
   verified against a real agent_config yet — this file is written as the content a human (or

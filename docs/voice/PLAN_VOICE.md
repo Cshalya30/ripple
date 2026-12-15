@@ -1,5 +1,7 @@
 # PLAN_VOICE.md — Ripple Voice (Bolna Buildathon)
 
+> **Experimental.** Ripple Voice has never been run against a live Bolna account. Response shapes and the setup script are assumptions until the first real call.
+
 ## Deviations from the brief (repo reality)
 - The repo is **one shared SQLite DB**, every row scoped by `business_id` (not one file per tenant). So the
   "execution_id -> tenant_id shared registry" collapses to one column on a new table in the existing DB; no
@@ -20,7 +22,7 @@
 - `backend/app/api/voice_routes.py` — `/api/voice/calls/preview`, `/api/voice/calls` (POST/GET), `/api/voice/calls/{id}`.
   Webhook `/webhooks/bolna` is **outside `/api`** (mounted directly in `main.py`) because the CSRF/body-limit
   middleware only guards `/api/*`, and Bolna cannot send `X-Ripple`.
-- `scripts/bolna_setup.py`, `bolna/agent_prompt_hi.md`, `bolna/extractions.json`, `bolna/DASHBOARD_SETUP.md`.
+- `scripts/bolna_setup.py`, `bolna/agent_prompt_hi.md`, `bolna/extractions.json`, `docs/voice/DASHBOARD_SETUP.md`.
 - `scripts/replay_webhook.py` — replays a saved payload against `process_result` directly (not a live call).
 - `frontend/src/lib/store.ts` — `voiceCallInvoiceId: string | null`, `openVoiceCall(invoiceId)`.
 - `frontend/src/components/VoiceCallDialog.tsx` — modeled on `Composer.tsx`: preview, approve checkbox, then
@@ -68,9 +70,9 @@ account. Fix these in the listed file the moment a real call or a real `/agent` 
   untested against the real API; try `bearer` first.
 - `scripts/bolna_setup.py::upsert_agent` — the `POST /agent` / `PUT /agent/{id}` request body
   (`agent_config`, `agent_prompts`, `tasks`) is a guess at the real agent-creation shape. If it's refused,
-  read the error body and fix the shape here, or fall back to `bolna/DASHBOARD_SETUP.md`.
+  read the error body and fix the shape here, or fall back to `docs/voice/DASHBOARD_SETUP.md`.
 - `scripts/bolna_setup.py::upsert_dispositions` — assumes `POST /dispositions/bulk` takes
   `{agent_id, dispositions: [...]}` with each disposition shaped like `bolna/extractions.json`.
 - Webhook IP allowlist (`13.203.39.153`, `13.126.9.249`, `13.202.133.53`) — taken from the brief, not
   independently verified; `BOLNA_IP_ALLOWLIST` defaults to `false` (token-only) until confirmed.
-- Railway `PUBLIC_BASE_URL` / webhook reachability — needs a live deploy; see `DEPLOY_VOICE.md`.
+- Railway `PUBLIC_BASE_URL` / webhook reachability — needs a live deploy; see `docs/voice/DEPLOY_VOICE.md`.
