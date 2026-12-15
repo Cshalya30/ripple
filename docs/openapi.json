@@ -1,0 +1,6458 @@
+{
+ "components": {
+  "schemas": {
+   "AddCreditBridge": {
+    "additionalProperties": false,
+    "properties": {
+     "assumption": {
+      "title": "Assumption",
+      "type": "string"
+     },
+     "drawdown_date": {
+      "format": "date",
+      "title": "Drawdown Date",
+      "type": "string"
+     },
+     "drawdown_event_id": {
+      "title": "Drawdown Event Id",
+      "type": "string"
+     },
+     "facility": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CreditFacility"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "facility_id": {
+      "title": "Facility Id",
+      "type": "string"
+     },
+     "principal_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000000.0,
+      "title": "Principal Paise",
+      "type": "integer"
+     },
+     "repayment_event_id": {
+      "title": "Repayment Event Id",
+      "type": "string"
+     },
+     "type": {
+      "const": "ADD_CREDIT_BRIDGE",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "facility_id",
+     "drawdown_event_id",
+     "repayment_event_id",
+     "principal_paise",
+     "drawdown_date",
+     "assumption"
+    ],
+    "title": "AddCreditBridge",
+    "type": "object"
+   },
+   "ApprovedFacilityFact": {
+    "additionalProperties": false,
+    "properties": {
+     "annual_interest_rate_bps": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Annual Interest Rate Bps"
+     },
+     "approved": {
+      "default": false,
+      "title": "Approved",
+      "type": "boolean"
+     },
+     "approved_limit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "available_from_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Available From Date"
+     },
+     "contractual_repayment_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contractual Repayment Date"
+     },
+     "drawdown_fee": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "facility_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Facility Id"
+     },
+     "source_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Reference"
+     }
+    },
+    "title": "ApprovedFacilityFact",
+    "type": "object"
+   },
+   "BusinessBody": {
+    "additionalProperties": false,
+    "description": "Only the fields the client sends are written (so a cleared field really clears).",
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "fy_start": {
+      "anyOf": [
+       {
+        "pattern": "^\\d\\d-\\d\\d$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fy Start"
+     },
+     "gstin": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gstin"
+     },
+     "msme_category": {
+      "anyOf": [
+       {
+        "enum": [
+         "MICRO",
+         "SMALL",
+         "MEDIUM"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Msme Category"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "owner_name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Name"
+     },
+     "udyam_number": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Udyam Number"
+     }
+    },
+    "title": "BusinessBody",
+    "type": "object"
+   },
+   "BusinessFacts": {
+    "additionalProperties": false,
+    "properties": {
+     "approved_facilities": {
+      "items": {
+       "$ref": "#/components/schemas/ApprovedFacilityFact"
+      },
+      "title": "Approved Facilities",
+      "type": "array"
+     },
+     "business_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Name"
+     },
+     "customer_orders": {
+      "items": {
+       "$ref": "#/components/schemas/CustomerOrderFact"
+      },
+      "title": "Customer Orders",
+      "type": "array"
+     },
+     "customer_orders_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CollectionStatus"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": "UNKNOWN"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "existing_receivables": {
+      "items": {
+       "$ref": "#/components/schemas/ReceivableFact"
+      },
+      "title": "Existing Receivables",
+      "type": "array"
+     },
+     "existing_receivables_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CollectionStatus"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": "UNKNOWN"
+     },
+     "expenses": {
+      "items": {
+       "$ref": "#/components/schemas/ExpenseFact"
+      },
+      "title": "Expenses",
+      "type": "array"
+     },
+     "facilities_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CollectionStatus"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": "UNKNOWN"
+     },
+     "inventory_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CollectionStatus"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": "UNKNOWN"
+     },
+     "opening_cash": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "opening_inventory": {
+      "items": {
+       "$ref": "#/components/schemas/InventoryFact"
+      },
+      "title": "Opening Inventory",
+      "type": "array"
+     },
+     "supplier_purchases": {
+      "items": {
+       "$ref": "#/components/schemas/SupplierPurchaseFact"
+      },
+      "title": "Supplier Purchases",
+      "type": "array"
+     },
+     "supplier_purchases_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CollectionStatus"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": "UNKNOWN"
+     },
+     "unresolved_questions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Unresolved Questions",
+      "type": "array"
+     }
+    },
+    "title": "BusinessFacts",
+    "type": "object"
+   },
+   "BusinessSnapshot": {
+    "additionalProperties": false,
+    "properties": {
+     "approved_credit_facilities": {
+      "items": {
+       "$ref": "#/components/schemas/CreditFacility"
+      },
+      "title": "Approved Credit Facilities",
+      "type": "array"
+     },
+     "business_id": {
+      "title": "Business Id",
+      "type": "string"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/Event"
+      },
+      "maxItems": 500,
+      "title": "Events",
+      "type": "array"
+     },
+     "horizon_days": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 730.0,
+      "title": "Horizon Days",
+      "type": "integer"
+     },
+     "opening_cash_paise": {
+      "maximum": 9000000000000000.0,
+      "minimum": 0.0,
+      "title": "Opening Cash Paise",
+      "type": "integer"
+     },
+     "opening_inventory": {
+      "items": {
+       "$ref": "#/components/schemas/InventoryQuantity"
+      },
+      "title": "Opening Inventory",
+      "type": "array"
+     },
+     "orders": {
+      "items": {
+       "$ref": "#/components/schemas/Order"
+      },
+      "title": "Orders",
+      "type": "array"
+     },
+     "schema_version": {
+      "default": "simulation.contract.v1",
+      "title": "Schema Version",
+      "type": "string"
+     },
+     "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "business_id",
+     "start_date",
+     "horizon_days",
+     "opening_cash_paise"
+    ],
+    "title": "BusinessSnapshot",
+    "type": "object"
+   },
+   "CallBody": {
+    "additionalProperties": false,
+    "properties": {
+     "approved": {
+      "default": false,
+      "title": "Approved",
+      "type": "boolean"
+     },
+     "invoice_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Invoice Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "invoice_id"
+    ],
+    "title": "CallBody",
+    "type": "object"
+   },
+   "ChatBody": {
+    "additionalProperties": false,
+    "properties": {
+     "context": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChatContext"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/ChatTurn"
+      },
+      "maxItems": 12,
+      "title": "History",
+      "type": "array"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "ta",
+         "hi",
+         "te",
+         "kn",
+         "ml",
+         "pa",
+         "de",
+         "es",
+         "zh"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "message": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "ChatBody",
+    "type": "object"
+   },
+   "ChatContext": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "anyOf": [
+       {
+        "maximum": 730.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Day"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Id"
+     },
+     "party_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Party Id"
+     },
+     "route": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Route"
+     },
+     "scenario": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scenario"
+     }
+    },
+    "title": "ChatContext",
+    "type": "object"
+   },
+   "ChatTurn": {
+    "additionalProperties": false,
+    "properties": {
+     "content": {
+      "maxLength": 2000,
+      "title": "Content",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "user",
+       "assistant"
+      ],
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role",
+     "content"
+    ],
+    "title": "ChatTurn",
+    "type": "object"
+   },
+   "CollectionStatus": {
+    "enum": [
+     "UNKNOWN",
+     "CONFIRMED_COMPLETE"
+    ],
+    "title": "CollectionStatus",
+    "type": "string"
+   },
+   "CollectionTimingType": {
+    "enum": [
+     "FIXED_DATE",
+     "DAYS_AFTER_DELIVERY"
+    ],
+    "title": "CollectionTimingType",
+    "type": "string"
+   },
+   "ComparisonRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "policy": {
+      "$ref": "#/components/schemas/SchedulingPolicy"
+     },
+     "scenario": {
+      "$ref": "#/components/schemas/Scenario"
+     },
+     "snapshot": {
+      "$ref": "#/components/schemas/BusinessSnapshot"
+     }
+    },
+    "required": [
+     "snapshot",
+     "scenario"
+    ],
+    "title": "ComparisonRequest",
+    "type": "object"
+   },
+   "ConfirmBody": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "maxLength": 120,
+      "title": "Confirm",
+      "type": "string"
+     }
+    },
+    "required": [
+     "confirm"
+    ],
+    "title": "ConfirmBody",
+    "type": "object"
+   },
+   "CreditFacility": {
+    "additionalProperties": false,
+    "properties": {
+     "annual_interest_rate_bps": {
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Annual Interest Rate Bps",
+      "type": "integer"
+     },
+     "approved_limit_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000000.0,
+      "title": "Approved Limit Paise",
+      "type": "integer"
+     },
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "available_from_date": {
+      "format": "date",
+      "title": "Available From Date",
+      "type": "string"
+     },
+     "contractual_repayment_date": {
+      "format": "date",
+      "title": "Contractual Repayment Date",
+      "type": "string"
+     },
+     "drawdown_fee_paise": {
+      "maximum": 9000000000000000.0,
+      "minimum": 0.0,
+      "title": "Drawdown Fee Paise",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "approved_limit_paise",
+     "available_from_date",
+     "annual_interest_rate_bps",
+     "drawdown_fee_paise",
+     "contractual_repayment_date"
+    ],
+    "title": "CreditFacility",
+    "type": "object"
+   },
+   "CustomerOrderFact": {
+    "additionalProperties": false,
+    "properties": {
+     "already_collected": {
+      "default": false,
+      "title": "Already Collected",
+      "type": "boolean"
+     },
+     "collection_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Collection Date"
+     },
+     "collection_days_after_delivery": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Collection Days After Delivery"
+     },
+     "collection_timing_type": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CollectionTimingType"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "customer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer"
+     },
+     "earliest_production_start_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Earliest Production Start Date"
+     },
+     "materials": {
+      "items": {
+       "$ref": "#/components/schemas/InventoryFact"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "order_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Reference"
+     },
+     "outstanding_collection": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "priority": {
+      "default": 100,
+      "minimum": 0.0,
+      "title": "Priority",
+      "type": "integer"
+     },
+     "production_duration_days": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Production Duration Days"
+     },
+     "production_start_cost": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "promised_delivery_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promised Delivery Date"
+     },
+     "source_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Reference"
+     }
+    },
+    "title": "CustomerOrderFact",
+    "type": "object"
+   },
+   "DelayArrival": {
+    "additionalProperties": false,
+    "properties": {
+     "assumption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assumption"
+     },
+     "delay_days": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 730.0,
+      "title": "Delay Days",
+      "type": "integer"
+     },
+     "event_id": {
+      "title": "Event Id",
+      "type": "string"
+     },
+     "type": {
+      "const": "DELAY_ARRIVAL",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "event_id",
+     "delay_days"
+    ],
+    "title": "DelayArrival",
+    "type": "object"
+   },
+   "Dependency": {
+    "additionalProperties": false,
+    "properties": {
+     "lag_days": {
+      "minimum": 0.0,
+      "title": "Lag Days",
+      "type": "integer"
+     },
+     "predecessor_event_id": {
+      "title": "Predecessor Event Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "predecessor_event_id",
+     "lag_days"
+    ],
+    "title": "Dependency",
+    "type": "object"
+   },
+   "DraftBody": {
+    "additionalProperties": false,
+    "properties": {
+     "fix_id": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Id"
+     },
+     "include_msme": {
+      "default": false,
+      "title": "Include Msme",
+      "type": "boolean"
+     },
+     "intent": {
+      "enum": [
+       "reminder",
+       "early_discount",
+       "extension",
+       "instalment",
+       "deposit"
+      ],
+      "title": "Intent",
+      "type": "string"
+     },
+     "invoice_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Invoice Id"
+     },
+     "language": {
+      "default": "en",
+      "enum": [
+       "en",
+       "ta",
+       "hi"
+      ],
+      "title": "Language",
+      "type": "string"
+     },
+     "party_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Party Id",
+      "type": "string"
+     },
+     "tone": {
+      "default": "polite",
+      "enum": [
+       "polite",
+       "firm"
+      ],
+      "title": "Tone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "intent",
+     "party_id"
+    ],
+    "title": "DraftBody",
+    "type": "object"
+   },
+   "Event": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 9000000000000000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Paise"
+     },
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "counterparty_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counterparty Id"
+     },
+     "dependencies": {
+      "items": {
+       "$ref": "#/components/schemas/Dependency"
+      },
+      "title": "Dependencies",
+      "type": "array"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "earliest_date": {
+      "format": "date",
+      "title": "Earliest Date",
+      "type": "string"
+     },
+     "facility_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Facility Id"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "inventory_quantities": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/InventoryQuantity"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inventory Quantities"
+     },
+     "order_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Id"
+     },
+     "principal_paise": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 9000000000000000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Principal Paise"
+     },
+     "priority": {
+      "default": 100,
+      "minimum": 0.0,
+      "title": "Priority",
+      "type": "integer"
+     },
+     "type": {
+      "$ref": "#/components/schemas/EventType"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "earliest_date"
+    ],
+    "title": "Event",
+    "type": "object"
+   },
+   "EventType": {
+    "enum": [
+     "CASH_RECEIPT",
+     "SUPPLIER_PAYMENT",
+     "INVENTORY_ARRIVAL",
+     "PRODUCTION_START",
+     "PRODUCTION_COMPLETE",
+     "DELIVERY",
+     "OTHER_EXPENSE",
+     "CREDIT_DRAWDOWN",
+     "CREDIT_REPAYMENT"
+    ],
+    "title": "EventType",
+    "type": "string"
+   },
+   "Evidence": {
+    "additionalProperties": false,
+    "properties": {
+     "fact_reference": {
+      "title": "Fact Reference",
+      "type": "string"
+     },
+     "field_path": {
+      "title": "Field Path",
+      "type": "string"
+     },
+     "source_excerpt": {
+      "title": "Source Excerpt",
+      "type": "string"
+     },
+     "status": {
+      "$ref": "#/components/schemas/FactStatus"
+     }
+    },
+    "required": [
+     "fact_reference",
+     "field_path",
+     "source_excerpt",
+     "status"
+    ],
+    "title": "Evidence",
+    "type": "object"
+   },
+   "ExpenseFact": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "source_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Reference"
+     }
+    },
+    "title": "ExpenseFact",
+    "type": "object"
+   },
+   "FacilityBody": {
+    "additionalProperties": false,
+    "properties": {
+     "annual_rate_bps": {
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Annual Rate Bps",
+      "type": "integer"
+     },
+     "approved_limit_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000.0,
+      "title": "Approved Limit Paise",
+      "type": "integer"
+     },
+     "available_from": {
+      "format": "date",
+      "title": "Available From",
+      "type": "string"
+     },
+     "drawdown_fee_paise": {
+      "default": 0,
+      "maximum": 100000000000.0,
+      "minimum": 0.0,
+      "title": "Drawdown Fee Paise",
+      "type": "integer"
+     },
+     "label": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     },
+     "repayment_date": {
+      "format": "date",
+      "title": "Repayment Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "approved_limit_paise",
+     "annual_rate_bps",
+     "available_from",
+     "repayment_date"
+    ],
+    "title": "FacilityBody",
+    "type": "object"
+   },
+   "FactStatus": {
+    "enum": [
+     "EXTRACTED",
+     "USER_CONFIRMED",
+     "UNKNOWN"
+    ],
+    "title": "FactStatus",
+    "type": "string"
+   },
+   "FlagReviewBody": {
+    "additionalProperties": false,
+    "properties": {
+     "flag_key": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Flag Key",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "verdict": {
+      "enum": [
+       "CONFIRMED",
+       "DISMISSED",
+       "OPEN"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "flag_key",
+     "verdict"
+    ],
+    "title": "FlagReviewBody",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "InventoryFact": {
+    "additionalProperties": false,
+    "properties": {
+     "material_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material Name"
+     },
+     "material_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material Reference"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "title": "InventoryFact",
+    "type": "object"
+   },
+   "InventoryQuantity": {
+    "additionalProperties": false,
+    "properties": {
+     "material_id": {
+      "title": "Material Id",
+      "type": "string"
+     },
+     "quantity": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000000.0,
+      "title": "Quantity",
+      "type": "integer"
+     },
+     "unit": {
+      "default": "unit",
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "material_id",
+     "quantity"
+    ],
+    "title": "InventoryQuantity",
+    "type": "object"
+   },
+   "InviteBody": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 200,
+      "minLength": 3,
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "title": "Email",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "ACCOUNTANT",
+       "SUPERVISOR",
+       "OWNER"
+      ],
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "name",
+     "role"
+    ],
+    "title": "InviteBody",
+    "type": "object"
+   },
+   "InvoiceBody": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000.0,
+      "title": "Amount Paise",
+      "type": "integer"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "invoice_date": {
+      "format": "date",
+      "title": "Invoice Date",
+      "type": "string"
+     },
+     "number": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     },
+     "party_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Party Id",
+      "type": "string"
+     },
+     "promised_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promised Date"
+     }
+    },
+    "required": [
+     "party_id",
+     "number",
+     "amount_paise",
+     "invoice_date"
+    ],
+    "title": "InvoiceBody",
+    "type": "object"
+   },
+   "InvoiceIdBody": {
+    "additionalProperties": false,
+    "properties": {
+     "invoice_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Invoice Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "invoice_id"
+    ],
+    "title": "InvoiceIdBody",
+    "type": "object"
+   },
+   "LoginBody": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginBody",
+    "type": "object"
+   },
+   "MaterialBody": {
+    "additionalProperties": false,
+    "properties": {
+     "cost_paise": {
+      "default": 0,
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Cost Paise",
+      "type": "integer"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "opening_qty": {
+      "anyOf": [
+       {
+        "maximum": 10000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,13}0*$)\\d{0,9}\\.\\d{0,3}0*$)",
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Opening Qty"
+     },
+     "reorder_safety_days": {
+      "default": 7,
+      "maximum": 90.0,
+      "minimum": 0.0,
+      "title": "Reorder Safety Days",
+      "type": "integer"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "maxLength": 24,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{1,23}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "supplier_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Id"
+     },
+     "unit": {
+      "enum": [
+       "kg",
+       "g",
+       "L",
+       "ml",
+       "m",
+       "pc",
+       "box"
+      ],
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "unit"
+    ],
+    "title": "MaterialBody",
+    "type": "object"
+   },
+   "MaterialPatch": {
+    "additionalProperties": false,
+    "properties": {
+     "cost_paise": {
+      "anyOf": [
+       {
+        "maximum": 1000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Paise"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "reorder_safety_days": {
+      "anyOf": [
+       {
+        "maximum": 90.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reorder Safety Days"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "maxLength": 24,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{1,23}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "supplier_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier Id"
+     }
+    },
+    "title": "MaterialPatch",
+    "type": "object"
+   },
+   "MissedBody": {
+    "additionalProperties": false,
+    "properties": {
+     "note": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Note",
+      "type": "string"
+     },
+     "rule": {
+      "maxLength": 20,
+      "minLength": 3,
+      "title": "Rule",
+      "type": "string"
+     }
+    },
+    "required": [
+     "rule",
+     "note"
+    ],
+    "title": "MissedBody",
+    "type": "object"
+   },
+   "Money": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "title": "Amount",
+      "type": "string"
+     },
+     "currency": {
+      "default": "INR",
+      "title": "Currency",
+      "type": "string"
+     },
+     "unit": {
+      "default": "rupees",
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "amount"
+    ],
+    "title": "Money",
+    "type": "object"
+   },
+   "MoneyBody": {
+    "additionalProperties": false,
+    "properties": {
+     "default_customer_terms_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Customer Terms Days"
+     },
+     "default_supplier_terms_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Supplier Terms Days"
+     },
+     "horizon_days": {
+      "anyOf": [
+       {
+        "enum": [
+         30,
+         60,
+         90,
+         120,
+         180
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Horizon Days"
+     },
+     "msme_alerts": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Msme Alerts"
+     },
+     "safety_buffer_paise": {
+      "anyOf": [
+       {
+        "maximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Safety Buffer Paise"
+     }
+    },
+    "title": "MoneyBody",
+    "type": "object"
+   },
+   "MoveReceiptDate": {
+    "additionalProperties": false,
+    "properties": {
+     "assumption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assumption"
+     },
+     "event_id": {
+      "title": "Event Id",
+      "type": "string"
+     },
+     "new_due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Due Date"
+     },
+     "new_earliest_date": {
+      "format": "date",
+      "title": "New Earliest Date",
+      "type": "string"
+     },
+     "type": {
+      "const": "MOVE_RECEIPT_DATE",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "event_id",
+     "new_earliest_date"
+    ],
+    "title": "MoveReceiptDate",
+    "type": "object"
+   },
+   "MovementBody": {
+    "additionalProperties": false,
+    "properties": {
+     "item_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Item Id",
+      "type": "string"
+     },
+     "item_type": {
+      "enum": [
+       "MATERIAL",
+       "PRODUCT"
+      ],
+      "title": "Item Type",
+      "type": "string"
+     },
+     "note": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Note",
+      "type": "string"
+     },
+     "qty_delta": {
+      "maximum": 1000000000.0,
+      "minimum": -1000000000.0,
+      "title": "Qty Delta",
+      "type": "integer"
+     },
+     "ref": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ref"
+     }
+    },
+    "required": [
+     "item_type",
+     "item_id",
+     "qty_delta",
+     "note"
+    ],
+    "title": "MovementBody",
+    "type": "object"
+   },
+   "NewPurchaseOrder": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Paise"
+     },
+     "expected_arrival": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Arrival"
+     },
+     "material_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Material Id",
+      "type": "string"
+     },
+     "qty": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "Qty",
+      "type": "integer"
+     },
+     "supplier_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Supplier Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "supplier_id",
+     "material_id",
+     "qty"
+    ],
+    "title": "NewPurchaseOrder",
+    "type": "object"
+   },
+   "NewSalesOrder": {
+    "additionalProperties": false,
+    "properties": {
+     "customer_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Customer Id",
+      "type": "string"
+     },
+     "deposit_paise": {
+      "default": 0,
+      "maximum": 1000000000000.0,
+      "minimum": 0.0,
+      "title": "Deposit Paise",
+      "type": "integer"
+     },
+     "earliest_start_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Earliest Start Date"
+     },
+     "product_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Product Id",
+      "type": "string"
+     },
+     "promised_date": {
+      "format": "date",
+      "title": "Promised Date",
+      "type": "string"
+     },
+     "qty": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000.0,
+      "title": "Qty",
+      "type": "integer"
+     },
+     "unit_price_paise": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000000000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Price Paise"
+     },
+     "with_supporting_po": {
+      "default": true,
+      "title": "With Supporting Po",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "customer_id",
+     "product_id",
+     "qty",
+     "promised_date"
+    ],
+    "title": "NewSalesOrder",
+    "type": "object"
+   },
+   "NoteBody": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "NoteBody",
+    "type": "object"
+   },
+   "Order": {
+    "additionalProperties": false,
+    "properties": {
+     "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "material_requirements": {
+      "items": {
+       "$ref": "#/components/schemas/InventoryQuantity"
+      },
+      "title": "Material Requirements",
+      "type": "array"
+     },
+     "priority": {
+      "default": 100,
+      "minimum": 0.0,
+      "title": "Priority",
+      "type": "integer"
+     },
+     "production_duration_days": {
+      "maximum": 730.0,
+      "minimum": 0.0,
+      "title": "Production Duration Days",
+      "type": "integer"
+     },
+     "production_start_cost_paise": {
+      "maximum": 9000000000000000.0,
+      "minimum": 0.0,
+      "title": "Production Start Cost Paise",
+      "type": "integer"
+     },
+     "promised_delivery_date": {
+      "format": "date",
+      "title": "Promised Delivery Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "customer_id",
+     "promised_delivery_date",
+     "material_requirements",
+     "production_start_cost_paise",
+     "production_duration_days"
+    ],
+    "title": "Order",
+    "type": "object"
+   },
+   "POStatusBody": {
+    "additionalProperties": false,
+    "description": "UNDO steps the order back one step (received -> ordered or paid, paid -> ordered, cancelled -> ordered).",
+    "properties": {
+     "status": {
+      "enum": [
+       "PAID",
+       "ARRIVED",
+       "CANCELLED",
+       "UNDO"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "POStatusBody",
+    "type": "object"
+   },
+   "PartyBody": {
+    "additionalProperties": false,
+    "properties": {
+     "city": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "gstin": {
+      "anyOf": [
+       {
+        "maxLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gstin"
+     },
+     "kind": {
+      "enum": [
+       "SUPPLIER",
+       "CUSTOMER"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "lead_time_days": {
+      "default": 0,
+      "maximum": 365.0,
+      "minimum": 0.0,
+      "title": "Lead Time Days",
+      "type": "integer"
+     },
+     "msme_category": {
+      "anyOf": [
+       {
+        "enum": [
+         "MICRO",
+         "SMALL",
+         "MEDIUM"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Msme Category"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 10,
+        "minLength": 10,
+        "pattern": "^[0-9]{10}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 8,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tags"
+     },
+     "terms_days": {
+      "default": 30,
+      "maximum": 365.0,
+      "minimum": 0.0,
+      "title": "Terms Days",
+      "type": "integer"
+     },
+     "terms_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "ADVANCE",
+         "ON_DELIVERY",
+         "CREDIT"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Terms Type"
+     },
+     "udyam_number": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Udyam Number"
+     }
+    },
+    "required": [
+     "kind",
+     "name"
+    ],
+    "title": "PartyBody",
+    "type": "object"
+   },
+   "PartyPatch": {
+    "additionalProperties": false,
+    "properties": {
+     "city": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "gstin": {
+      "anyOf": [
+       {
+        "maxLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gstin"
+     },
+     "lead_time_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Time Days"
+     },
+     "msme_category": {
+      "anyOf": [
+       {
+        "enum": [
+         "MICRO",
+         "SMALL",
+         "MEDIUM"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Msme Category"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 10,
+        "minLength": 10,
+        "pattern": "^[0-9]{10}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 8,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tags"
+     },
+     "terms_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Terms Days"
+     },
+     "terms_type": {
+      "anyOf": [
+       {
+        "enum": [
+         "ADVANCE",
+         "ON_DELIVERY",
+         "CREDIT"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Terms Type"
+     },
+     "udyam_number": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Udyam Number"
+     }
+    },
+    "title": "PartyPatch",
+    "type": "object"
+   },
+   "PaymentBody": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000.0,
+      "title": "Amount Paise",
+      "type": "integer"
+     },
+     "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+     },
+     "details": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Details"
+     },
+     "direction": {
+      "enum": [
+       "IN",
+       "OUT"
+      ],
+      "title": "Direction",
+      "type": "string"
+     },
+     "invoice_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Invoice Id"
+     },
+     "medium": {
+      "enum": [
+       "UPI",
+       "NEFT",
+       "RTGS",
+       "IMPS",
+       "CASH",
+       "CHEQUE"
+      ],
+      "title": "Medium",
+      "type": "string"
+     },
+     "party_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Party Id",
+      "type": "string"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "CLEARED",
+         "PENDING"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "required": [
+     "party_id",
+     "direction",
+     "amount_paise",
+     "date",
+     "medium"
+    ],
+    "title": "PaymentBody",
+    "type": "object"
+   },
+   "PaymentCheckBody": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 9000000000000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Paise"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Id"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     }
+    },
+    "title": "PaymentCheckBody",
+    "type": "object"
+   },
+   "PrefsBody": {
+    "additionalProperties": false,
+    "properties": {
+     "density": {
+      "anyOf": [
+       {
+        "enum": [
+         "auto",
+         "simple",
+         "instrument"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Density"
+     },
+     "high_contrast": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "High Contrast"
+     },
+     "language_assistant": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "ta",
+         "hi",
+         "te",
+         "kn",
+         "ml",
+         "pa",
+         "de",
+         "es",
+         "zh"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language Assistant"
+     },
+     "language_messages": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "ta",
+         "hi"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language Messages"
+     },
+     "language_ui": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "ta",
+         "hi"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language Ui"
+     },
+     "large_targets": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Large Targets"
+     },
+     "number_format": {
+      "anyOf": [
+       {
+        "enum": [
+         "indian",
+         "international"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number Format"
+     },
+     "read_aloud": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read Aloud"
+     },
+     "reduce_motion": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reduce Motion"
+     },
+     "text_size": {
+      "anyOf": [
+       {
+        "enum": [
+         "S",
+         "M",
+         "L",
+         "XL"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text Size"
+     },
+     "theme": {
+      "anyOf": [
+       {
+        "enum": [
+         "night",
+         "day",
+         "lamp"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Theme"
+     }
+    },
+    "title": "PrefsBody",
+    "type": "object"
+   },
+   "PromiseBody": {
+    "additionalProperties": false,
+    "properties": {
+     "promised_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promised Date"
+     }
+    },
+    "required": [
+     "promised_date"
+    ],
+    "title": "PromiseBody",
+    "type": "object"
+   },
+   "ReceivableFact": {
+    "additionalProperties": false,
+    "properties": {
+     "already_collected": {
+      "default": false,
+      "title": "Already Collected",
+      "type": "boolean"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "customer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer"
+     },
+     "expected_collection_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Collection Date"
+     },
+     "source_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Reference"
+     }
+    },
+    "title": "ReceivableFact",
+    "type": "object"
+   },
+   "RecipeBody": {
+    "additionalProperties": false,
+    "properties": {
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/RecipeLine"
+      },
+      "maxItems": 20,
+      "title": "Lines",
+      "type": "array"
+     },
+     "production_cost_paise": {
+      "anyOf": [
+       {
+        "maximum": 10000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Production Cost Paise"
+     },
+     "production_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Production Days"
+     }
+    },
+    "required": [
+     "lines"
+    ],
+    "title": "RecipeBody",
+    "type": "object"
+   },
+   "RecipeLine": {
+    "additionalProperties": false,
+    "properties": {
+     "material_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Material Id",
+      "type": "string"
+     },
+     "qty_per_piece": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000.0,
+      "title": "Qty Per Piece",
+      "type": "integer"
+     },
+     "wastage_bp": {
+      "maximum": 5000.0,
+      "minimum": 0.0,
+      "title": "Wastage Bp",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "material_id",
+     "qty_per_piece",
+     "wastage_bp"
+    ],
+    "title": "RecipeLine",
+    "type": "object"
+   },
+   "RecurringBody": {
+    "additionalProperties": false,
+    "properties": {
+     "active": {
+      "default": true,
+      "title": "Active",
+      "type": "boolean"
+     },
+     "amount_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000.0,
+      "title": "Amount Paise",
+      "type": "integer"
+     },
+     "day_of_month": {
+      "maximum": 31.0,
+      "minimum": 1.0,
+      "title": "Day Of Month",
+      "type": "integer"
+     },
+     "label": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "amount_paise",
+     "day_of_month"
+    ],
+    "title": "RecurringBody",
+    "type": "object"
+   },
+   "ReleaseCondition": {
+    "enum": [
+     "INDEPENDENT",
+     "FULL_PAYMENT",
+     "OTHER"
+    ],
+    "title": "ReleaseCondition",
+    "type": "string"
+   },
+   "Scenario": {
+    "additionalProperties": false,
+    "properties": {
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "changes": {
+      "items": {
+       "discriminator": {
+        "mapping": {
+         "ADD_CREDIT_BRIDGE": "#/components/schemas/AddCreditBridge",
+         "DELAY_ARRIVAL": "#/components/schemas/DelayArrival",
+         "MOVE_RECEIPT_DATE": "#/components/schemas/MoveReceiptDate",
+         "SPLIT_CUSTOMER_COLLECTION": "#/components/schemas/SplitCustomerCollection",
+         "SPLIT_SUPPLIER_PAYMENT": "#/components/schemas/SplitSupplierPayment"
+        },
+        "propertyName": "type"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/MoveReceiptDate"
+        },
+        {
+         "$ref": "#/components/schemas/DelayArrival"
+        },
+        {
+         "$ref": "#/components/schemas/SplitCustomerCollection"
+        },
+        {
+         "$ref": "#/components/schemas/SplitSupplierPayment"
+        },
+        {
+         "$ref": "#/components/schemas/AddCreditBridge"
+        }
+       ]
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "scenario_id"
+    ],
+    "title": "Scenario",
+    "type": "object"
+   },
+   "ScenarioBody": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 9000000000000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Paise"
+     },
+     "date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Id"
+     },
+     "facility_id": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Facility Id"
+     },
+     "fix_id": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Id"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "enum": [
+         "MOVE_RECEIPT_DATE",
+         "DELAY_ARRIVAL",
+         "SPLIT_CUSTOMER_COLLECTION",
+         "SPLIT_SUPPLIER_PAYMENT",
+         "ADD_CREDIT_BRIDGE",
+         "EXTENSION",
+         "ADD_PAYMENT",
+         "PAY_EARLY"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     }
+    },
+    "title": "ScenarioBody",
+    "type": "object"
+   },
+   "SchedulingPolicy": {
+    "additionalProperties": false,
+    "properties": {
+     "description": {
+      "default": "Eligible resource-adding events execute first. Consuming events are then tried greedily by order priority, event priority, original due date, and stable event ID; infeasible events are skipped without implicit reservation.",
+      "title": "Description",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/SchedulingPolicyName",
+      "default": "GREEDY_DAILY"
+     }
+    },
+    "title": "SchedulingPolicy",
+    "type": "object"
+   },
+   "SchedulingPolicyName": {
+    "enum": [
+     "GREEDY_DAILY"
+    ],
+    "title": "SchedulingPolicyName",
+    "type": "string"
+   },
+   "SetupApproveBody": {
+    "additionalProperties": false,
+    "properties": {
+     "approval": {
+      "maxLength": 20,
+      "title": "Approval",
+      "type": "string"
+     },
+     "draft_id": {
+      "maxLength": 60,
+      "title": "Draft Id",
+      "type": "string"
+     },
+     "draft_version": {
+      "exclusiveMinimum": 0.0,
+      "title": "Draft Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "draft_id",
+     "draft_version",
+     "approval"
+    ],
+    "title": "SetupApproveBody",
+    "type": "object"
+   },
+   "SetupCsvApproveBody": {
+    "additionalProperties": false,
+    "properties": {
+     "approval": {
+      "const": "APPROVE",
+      "title": "Approval",
+      "type": "string"
+     },
+     "draft_id": {
+      "maxLength": 60,
+      "title": "Draft Id",
+      "type": "string"
+     },
+     "draft_version": {
+      "exclusiveMinimum": 0.0,
+      "title": "Draft Version",
+      "type": "integer"
+     },
+     "mode": {
+      "enum": [
+       "replace",
+       "merge"
+      ],
+      "title": "Mode",
+      "type": "string"
+     }
+    },
+    "required": [
+     "draft_id",
+     "draft_version",
+     "mode",
+     "approval"
+    ],
+    "title": "SetupCsvApproveBody",
+    "type": "object"
+   },
+   "SetupDraftBody": {
+    "additionalProperties": false,
+    "properties": {
+     "reviewed_facts": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BusinessFacts"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "source_text": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Source Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_text"
+    ],
+    "title": "SetupDraftBody",
+    "type": "object"
+   },
+   "SetupPatchBody": {
+    "additionalProperties": false,
+    "properties": {
+     "facts": {
+      "$ref": "#/components/schemas/BusinessFacts"
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "title": "SetupPatchBody",
+    "type": "object"
+   },
+   "SignupBody": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Email",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 8,
+      "title": "Password",
+      "type": "string"
+     },
+     "password_confirmation": {
+      "maxLength": 200,
+      "minLength": 8,
+      "title": "Password Confirmation",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "email",
+     "password",
+     "password_confirmation"
+    ],
+    "title": "SignupBody",
+    "type": "object"
+   },
+   "SimulationRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "include_execution_log": {
+      "default": false,
+      "title": "Include Execution Log",
+      "type": "boolean"
+     },
+     "policy": {
+      "$ref": "#/components/schemas/SchedulingPolicy"
+     },
+     "scenario": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Scenario"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "snapshot": {
+      "$ref": "#/components/schemas/BusinessSnapshot"
+     }
+    },
+    "required": [
+     "snapshot"
+    ],
+    "title": "SimulationRequest",
+    "type": "object"
+   },
+   "SplitCustomerCollection": {
+    "additionalProperties": false,
+    "properties": {
+     "customer_agreement_assumption": {
+      "title": "Customer Agreement Assumption",
+      "type": "string"
+     },
+     "deposit_amount_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000000.0,
+      "title": "Deposit Amount Paise",
+      "type": "integer"
+     },
+     "deposit_date": {
+      "format": "date",
+      "title": "Deposit Date",
+      "type": "string"
+     },
+     "deposit_event_id": {
+      "title": "Deposit Event Id",
+      "type": "string"
+     },
+     "event_id": {
+      "title": "Event Id",
+      "type": "string"
+     },
+     "type": {
+      "const": "SPLIT_CUSTOMER_COLLECTION",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "event_id",
+     "deposit_event_id",
+     "deposit_amount_paise",
+     "deposit_date",
+     "customer_agreement_assumption"
+    ],
+    "title": "SplitCustomerCollection",
+    "type": "object"
+   },
+   "SplitSupplierPayment": {
+    "additionalProperties": false,
+    "properties": {
+     "event_id": {
+      "title": "Event Id",
+      "type": "string"
+     },
+     "instalments": {
+      "items": {
+       "$ref": "#/components/schemas/SupplierInstalment"
+      },
+      "minItems": 2,
+      "title": "Instalments",
+      "type": "array"
+     },
+     "release_policy": {
+      "default": "FULL_PAYMENT",
+      "enum": [
+       "FULL_PAYMENT",
+       "RELEASE_AFTER_FIRST_INSTALMENT"
+      ],
+      "title": "Release Policy",
+      "type": "string"
+     },
+     "supplier_agreement_assumption": {
+      "title": "Supplier Agreement Assumption",
+      "type": "string"
+     },
+     "type": {
+      "const": "SPLIT_SUPPLIER_PAYMENT",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "event_id",
+     "instalments",
+     "supplier_agreement_assumption"
+    ],
+    "title": "SplitSupplierPayment",
+    "type": "object"
+   },
+   "StageBody": {
+    "additionalProperties": false,
+    "description": "Any stage before PAID, forward or back. Going back undoes what the forward step recorded.",
+    "properties": {
+     "stage": {
+      "enum": [
+       "PLANNED",
+       "MATERIALS_READY",
+       "IN_PRODUCTION",
+       "READY",
+       "DELIVERED"
+      ],
+      "title": "Stage",
+      "type": "string"
+     }
+    },
+    "required": [
+     "stage"
+    ],
+    "title": "StageBody",
+    "type": "object"
+   },
+   "SupplierInstalment": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000000.0,
+      "title": "Amount Paise",
+      "type": "integer"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "earliest_date": {
+      "format": "date",
+      "title": "Earliest Date",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "amount_paise",
+     "earliest_date"
+    ],
+    "title": "SupplierInstalment",
+    "type": "object"
+   },
+   "SupplierPurchaseFact": {
+    "additionalProperties": false,
+    "properties": {
+     "already_paid": {
+      "default": false,
+      "title": "Already Paid",
+      "type": "boolean"
+     },
+     "arrival_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Arrival Date"
+     },
+     "contractual_due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contractual Due Date"
+     },
+     "earliest_payment_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Earliest Payment Date"
+     },
+     "lead_time_days": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Time Days"
+     },
+     "materials": {
+      "items": {
+       "$ref": "#/components/schemas/InventoryFact"
+      },
+      "title": "Materials",
+      "type": "array"
+     },
+     "outstanding_payment": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "release_condition": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReleaseCondition"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "source_reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Reference"
+     },
+     "supplier": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supplier"
+     }
+    },
+    "title": "SupplierPurchaseFact",
+    "type": "object"
+   },
+   "TxnStatusBody": {
+    "additionalProperties": false,
+    "properties": {
+     "status": {
+      "enum": [
+       "CLEARED",
+       "BOUNCED"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "TxnStatusBody",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Ripple API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/alerts": {
+   "get": {
+    "operationId": "get_alerts_api_alerts_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Alerts"
+   }
+  },
+  "/api/assistant/chat": {
+   "post": {
+    "operationId": "assistant_chat_api_assistant_chat_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Assistant Chat"
+   }
+  },
+  "/api/auth/demo": {
+   "post": {
+    "description": "A private copy of the demo business for this visitor, deleted after 24 hours.",
+    "operationId": "demo_api_auth_demo_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Demo"
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "operationId": "login_api_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login"
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "operationId": "logout_api_auth_logout_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Logout"
+   }
+  },
+  "/api/auth/logout-all": {
+   "post": {
+    "operationId": "logout_all_api_auth_logout_all_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Logout All"
+   }
+  },
+  "/api/auth/signup": {
+   "post": {
+    "operationId": "signup_api_auth_signup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignupBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Signup"
+   }
+  },
+  "/api/book/summary": {
+   "get": {
+    "operationId": "book_summary_api_book_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Book Summary"
+   }
+  },
+  "/api/catalogue": {
+   "get": {
+    "operationId": "catalogue_api_catalogue_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Catalogue"
+   }
+  },
+  "/api/data/load-demo": {
+   "post": {
+    "operationId": "load_demo_api_data_load_demo_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Load Demo"
+   }
+  },
+  "/api/data/reset": {
+   "post": {
+    "operationId": "reset_data_api_data_reset_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reset Data"
+   }
+  },
+  "/api/engine/day/{day}": {
+   "get": {
+    "operationId": "engine_day_api_engine_day__day__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "day",
+      "required": true,
+      "schema": {
+       "title": "Day",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "scenario",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 80,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Engine Day"
+   }
+  },
+  "/api/engine/graph": {
+   "get": {
+    "operationId": "engine_graph_api_engine_graph_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "view",
+      "required": false,
+      "schema": {
+       "default": "network",
+       "enum": [
+        "network",
+        "flow"
+       ],
+       "title": "View",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "scenario",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 80,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Engine Graph"
+   }
+  },
+  "/api/engine/run": {
+   "get": {
+    "operationId": "engine_run_api_engine_run_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "scenario",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 80,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Engine Run"
+   }
+  },
+  "/api/engine/scenario": {
+   "post": {
+    "operationId": "engine_scenario_api_engine_scenario_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Engine Scenario"
+   }
+  },
+  "/api/engine/scenario/chance": {
+   "post": {
+    "description": "Just the shortfall-chance status of a scenario: cheap to poll while the risk run finishes (no engine run here).",
+    "operationId": "engine_scenario_chance_api_engine_scenario_chance_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Engine Scenario Chance"
+   }
+  },
+  "/api/export": {
+   "get": {
+    "operationId": "export_all_api_export_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Export All"
+   }
+  },
+  "/api/export/company/datasheet.csv": {
+   "get": {
+    "description": "The whole business on one sheet: profile, position, forecast, parties, orders, stock, settings.",
+    "operationId": "export_company_datasheet_api_export_company_datasheet_csv_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Export Company Datasheet"
+   }
+  },
+  "/api/export/party/{party_id}/datasheet.csv": {
+   "get": {
+    "description": "One customer or one supplier: profile, summary, invoices, payments, orders, forecast and notes.",
+    "operationId": "export_party_datasheet_api_export_party__party_id__datasheet_csv_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "party_id",
+      "required": true,
+      "schema": {
+       "title": "Party Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Export Party Datasheet"
+   }
+  },
+  "/api/export/transactions.csv": {
+   "get": {
+    "operationId": "export_transactions_api_export_transactions_csv_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Export Transactions"
+   }
+  },
+  "/api/fixes": {
+   "get": {
+    "operationId": "list_fixes_api_fixes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Fixes"
+   }
+  },
+  "/api/fixes/evaluate": {
+   "post": {
+    "operationId": "evaluate_fix_api_fixes_evaluate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evaluate Fix"
+   }
+  },
+  "/api/guard": {
+   "get": {
+    "operationId": "get_guard_api_guard_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "yield_bp",
+      "required": false,
+      "schema": {
+       "default": 650,
+       "maximum": 3000,
+       "minimum": 0,
+       "title": "Yield Bp",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Guard"
+   }
+  },
+  "/api/guard/flags/review": {
+   "post": {
+    "operationId": "guard_review_api_guard_flags_review_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FlagReviewBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Guard Review"
+   }
+  },
+  "/api/guard/missed": {
+   "post": {
+    "operationId": "guard_missed_api_guard_missed_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MissedBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Guard Missed"
+   }
+  },
+  "/api/guard/payment-check": {
+   "post": {
+    "operationId": "guard_payment_check_api_guard_payment_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaymentCheckBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Guard Payment Check"
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Health Api Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/inventory": {
+   "get": {
+    "operationId": "get_inventory_api_inventory_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Inventory"
+   }
+  },
+  "/api/inventory/summary": {
+   "get": {
+    "operationId": "inventory_summary_api_inventory_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Inventory Summary"
+   }
+  },
+  "/api/invoices": {
+   "post": {
+    "operationId": "post_invoice_api_invoices_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InvoiceBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Invoice"
+   }
+  },
+  "/api/invoices/{invoice_id}": {
+   "patch": {
+    "operationId": "patch_invoice_api_invoices__invoice_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PromiseBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Invoice"
+   }
+  },
+  "/api/materials": {
+   "post": {
+    "operationId": "post_material_api_materials_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Material"
+   }
+  },
+  "/api/materials/{material_id}": {
+   "delete": {
+    "operationId": "remove_material_api_materials__material_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "material_id",
+      "required": true,
+      "schema": {
+       "title": "Material Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Material"
+   },
+   "patch": {
+    "operationId": "patch_material_api_materials__material_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "material_id",
+      "required": true,
+      "schema": {
+       "title": "Material Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Material"
+   }
+  },
+  "/api/me": {
+   "get": {
+    "operationId": "me_api_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me"
+   }
+  },
+  "/api/me/prefs": {
+   "put": {
+    "operationId": "put_prefs_api_me_prefs_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrefsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Prefs"
+   }
+  },
+  "/api/messages/draft": {
+   "post": {
+    "operationId": "draft_message_api_messages_draft_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DraftBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Draft Message"
+   }
+  },
+  "/api/orders/what-if": {
+   "post": {
+    "operationId": "orders_what_if_api_orders_what_if_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewSalesOrder"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Orders What If"
+   }
+  },
+  "/api/parties": {
+   "get": {
+    "operationId": "list_parties_api_parties_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "SUPPLIER",
+          "CUSTOMER"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Parties"
+   },
+   "post": {
+    "operationId": "create_party_api_parties_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Party"
+   }
+  },
+  "/api/parties/{party_id}": {
+   "get": {
+    "operationId": "get_party_api_parties__party_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "party_id",
+      "required": true,
+      "schema": {
+       "title": "Party Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Party"
+   },
+   "patch": {
+    "operationId": "patch_party_api_parties__party_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "party_id",
+      "required": true,
+      "schema": {
+       "title": "Party Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartyPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Party"
+   }
+  },
+  "/api/parties/{party_id}/notes": {
+   "post": {
+    "operationId": "post_note_api_parties__party_id__notes_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "party_id",
+      "required": true,
+      "schema": {
+       "title": "Party Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Note"
+   }
+  },
+  "/api/purchase-orders": {
+   "get": {
+    "operationId": "purchase_orders_api_purchase_orders_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Purchase Orders"
+   },
+   "post": {
+    "operationId": "post_purchase_order_api_purchase_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewPurchaseOrder"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Purchase Order"
+   }
+  },
+  "/api/purchase-orders/{po_id}": {
+   "patch": {
+    "operationId": "patch_purchase_order_api_purchase_orders__po_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "po_id",
+      "required": true,
+      "schema": {
+       "title": "Po Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/POStatusBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Purchase Order"
+   }
+  },
+  "/api/recipes/{product_id}": {
+   "get": {
+    "operationId": "get_recipe_api_recipes__product_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Recipe"
+   },
+   "put": {
+    "operationId": "put_recipe_api_recipes__product_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "product_id",
+      "required": true,
+      "schema": {
+       "title": "Product Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecipeBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Recipe"
+   }
+  },
+  "/api/risk/forecast": {
+   "get": {
+    "operationId": "risk_forecast_api_risk_forecast_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Risk Forecast"
+   }
+  },
+  "/api/sales-orders": {
+   "get": {
+    "operationId": "sales_orders_api_sales_orders_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sales Orders"
+   },
+   "post": {
+    "operationId": "post_sales_order_api_sales_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewSalesOrder"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Sales Order"
+   }
+  },
+  "/api/sales-orders/{so_id}": {
+   "patch": {
+    "operationId": "patch_sales_order_api_sales_orders__so_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "so_id",
+      "required": true,
+      "schema": {
+       "title": "So Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StageBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Sales Order"
+   }
+  },
+  "/api/sessions": {
+   "get": {
+    "operationId": "sessions_api_sessions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sessions"
+   }
+  },
+  "/api/settings": {
+   "get": {
+    "operationId": "get_settings_api_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Settings"
+   }
+  },
+  "/api/settings/business": {
+   "put": {
+    "operationId": "put_business_api_settings_business_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BusinessBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Business"
+   }
+  },
+  "/api/settings/facilities": {
+   "post": {
+    "operationId": "post_facility_api_settings_facilities_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FacilityBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Facility"
+   }
+  },
+  "/api/settings/facilities/{row_id}": {
+   "delete": {
+    "operationId": "delete_facility_api_settings_facilities__row_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Facility"
+   }
+  },
+  "/api/settings/money": {
+   "put": {
+    "operationId": "put_money_api_settings_money_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MoneyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Money"
+   }
+  },
+  "/api/settings/recurring": {
+   "post": {
+    "operationId": "post_recurring_api_settings_recurring_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecurringBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Recurring"
+   }
+  },
+  "/api/settings/recurring/{row_id}": {
+   "delete": {
+    "operationId": "delete_recurring_api_settings_recurring__row_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Recurring"
+   }
+  },
+  "/api/setup/approve": {
+   "post": {
+    "operationId": "setup_approve_api_setup_approve_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupApproveBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Approve"
+   }
+  },
+  "/api/setup/csv-template": {
+   "get": {
+    "operationId": "setup_csv_template_api_setup_csv_template_get",
+    "responses": {
+     "200": {
+      "content": {
+       "text/plain": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Setup Csv Template"
+   }
+  },
+  "/api/setup/csv/approve": {
+   "post": {
+    "operationId": "setup_csv_approve_api_setup_csv_approve_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupCsvApproveBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Csv Approve"
+   }
+  },
+  "/api/setup/csv/preview": {
+   "post": {
+    "operationId": "setup_csv_preview_api_setup_csv_preview_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Setup Csv Preview"
+   }
+  },
+  "/api/setup/draft": {
+   "post": {
+    "operationId": "setup_draft_api_setup_draft_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupDraftBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Draft"
+   }
+  },
+  "/api/setup/draft/{draft_id}": {
+   "patch": {
+    "operationId": "setup_patch_api_setup_draft__draft_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "title": "Draft Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupPatchBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Patch"
+   }
+  },
+  "/api/simulation/compare": {
+   "post": {
+    "operationId": "simulation_compare_api_simulation_compare_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComparisonRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Simulation Compare"
+   }
+  },
+  "/api/simulation/run": {
+   "post": {
+    "operationId": "simulation_run_api_simulation_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SimulationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Simulation Run"
+   }
+  },
+  "/api/snapshot/approve": {
+   "post": {
+    "operationId": "setup_approve_api_snapshot_approve_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupApproveBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Approve"
+   }
+  },
+  "/api/snapshot/draft": {
+   "post": {
+    "operationId": "setup_draft_api_snapshot_draft_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupDraftBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Draft"
+   }
+  },
+  "/api/stock-movements": {
+   "get": {
+    "operationId": "stock_movements_api_stock_movements_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Stock Movements"
+   },
+   "post": {
+    "operationId": "post_movement_api_stock_movements_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MovementBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Movement"
+   }
+  },
+  "/api/team": {
+   "post": {
+    "operationId": "invite_api_team_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InviteBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Invite"
+   }
+  },
+  "/api/team/{user_id}": {
+   "delete": {
+    "operationId": "remove_member_api_team__user_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Member"
+   }
+  },
+  "/api/today": {
+   "get": {
+    "operationId": "get_today_api_today_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Today"
+   }
+  },
+  "/api/transactions": {
+   "get": {
+    "operationId": "list_transactions_api_transactions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "party",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 160,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Party"
+      }
+     },
+     {
+      "in": "query",
+      "name": "medium",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 10,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Medium"
+      }
+     },
+     {
+      "in": "query",
+      "name": "direction",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "IN",
+          "OUT"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Direction"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Transactions"
+   },
+   "post": {
+    "operationId": "post_transaction_api_transactions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaymentBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Transaction"
+   }
+  },
+  "/api/transactions/{txn_id}": {
+   "patch": {
+    "operationId": "patch_transaction_api_transactions__txn_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "txn_id",
+      "required": true,
+      "schema": {
+       "title": "Txn Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TxnStatusBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Transaction"
+   }
+  },
+  "/api/voice/calls": {
+   "get": {
+    "operationId": "list_calls_api_voice_calls_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "invoice_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Invoice Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response List Calls Api Voice Calls Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Calls"
+   },
+   "post": {
+    "operationId": "create_call_api_voice_calls_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CallBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Call Api Voice Calls Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Call"
+   }
+  },
+  "/api/voice/calls/preview": {
+   "post": {
+    "operationId": "preview_call_api_voice_calls_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InvoiceIdBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Preview Call Api Voice Calls Preview Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview Call"
+   }
+  },
+  "/api/voice/calls/{call_id}": {
+   "get": {
+    "operationId": "get_call_api_voice_calls__call_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "call_id",
+      "required": true,
+      "schema": {
+       "title": "Call Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Call Api Voice Calls  Call Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Call"
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Health Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/webhooks/bolna": {
+   "post": {
+    "operationId": "bolna_webhook_webhooks_bolna_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "token",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Token",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Bolna Webhook Webhooks Bolna Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Bolna Webhook"
+   }
+  }
+ }
+}

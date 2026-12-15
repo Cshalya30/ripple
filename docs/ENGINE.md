@@ -8,6 +8,9 @@ expose the results.
 The contract is `simulation.contract.v1`. The current engine version is
 `simulation-engine.v1.0.0`.
 
+More detail lives in [engine/](engine/): the pure-engine [contract](engine/CONTRACT.md), runnable
+[examples](engine/EXAMPLES.md), the [fixtures](engine/FIXTURES.md) and the [intake flow](engine/INTAKE.md).
+
 ## What the engine is for
 
 The engine plays a business forward one calendar day at a time. It answers:
@@ -19,7 +22,9 @@ The engine plays a business forward one calendar day at a time. It answers:
 - Which orders or commitments are late or unresolved?
 - What is the first cash shortfall or safety-buffer breach?
 
-It is a deterministic greedy scheduler, not an optimiser. The same validated
+It is a deterministic greedy scheduler, not an optimiser. That was a deliberate choice: an owner can follow why each payment
+waited, the same data always gives the same answer, a run takes milliseconds, and every rule is easy to test. The cost is that
+the schedule is not guaranteed to be the best possible one, and a snapshot is capped at 500 events. The same validated
 snapshot, scenario, and scheduling policy always produce the same result.
 Amounts are integer paise, quantities are integer units, and dates are ISO
 calendar dates. The browser does not calculate forecasts or money.
@@ -275,12 +280,45 @@ It also identifies the first shortfall, safety-buffer breach, lowest net
 position, runway, and blocker explanations. This is server-side projection of
 engine output; it is not a second forecast engine.
 
-Risk is a wrapper around the deterministic core. It samples customer payment
-delays from customer history, shrunk toward pooled history, creates an ordinary
-snapshot for each sample, and calls `simulate`. A deterministic seed makes a
-given run reproducible. Risk reports shortfall/buffer probabilities at 30, 60,
-and 90 days, p10/p50/p90 net-position fan data, expected shortfall, and
-drivers. Supplier-side dates are not sampled in v1.
+### Monte Carlo risk
+
+Risk is **not a trained model**. It is a Monte Carlo simulation (`services/risk.py`, `services/position.py`) wrapped around
+the deterministic engine:
+
+1. **History.** For every paid customer invoice, the delay is `paid_date - due_date` in days (negative means early).
+2. **Per-customer mix.** A customer with `n` paid invoices draws from their own delays with weight `n / (n + 5)`, and from
+   all customers' pooled delays otherwise (so a customer with no history uses the pool). The pool also contains the
+   customer's own delays.
+3. **Sampling.** Each sample draws one delay for every open receivable (or receipt-after-delivery), resamples until it is at
+   least as long as the days an already-overdue invoice has been late, builds an ordinary snapshot with those receipt dates,
+   and runs `simulate`. The default is **N = 200** samples; a given snapshot, scenario and seed always give the same numbers
+   (`RISK_SAMPLES`, `RISK_DRIVER_SAMPLES`, `RISK_FIX_SAMPLES` change the counts).
+4. **Outputs.** The probability of a shortfall or buffer breach within 30, 60 and 90 days, **p10 / p50 / p90** net position
+   per day (the fan), the distribution of the first shortfall day, and a set of sample paths for the chart.
+5. **Drivers.** For each customer, the engine is re-run on the same random draws with only that customer paying on terms
+   (common random numbers, 30 samples by default). The customer's share is the part of the expected shortfall that
+   disappears.
+6. **Minimum history.** Risk needs at least **20 paid customer invoices** in total; otherwise the status is
+   `INSUFFICIENT_HISTORY` and no probability is shown.
+
+What is **not** sampled: supplier payment dates, production durations, stock arrivals and expenses. Only the customer
+receipts are uncertain. The probability is therefore "if customers keep paying the way they have", not a forecast of
+everything that could go wrong. A scenario or fix is judged by re-running the same samples on the edited snapshot.
+
+### Fix terms are defaults
+
+`services/fixes.py` generates candidate fixes and evaluates each one with an actual engine run on an edited copy of the
+snapshot. The commercial terms it assumes are **hardcoded illustrative defaults**, not negotiated or market rates:
+
+| Fix | Default | Constant |
+| --- | --- | --- |
+| Early-payment discount offered to a customer | 2% (200 bp) | `DISCOUNT_BP` |
+| Invoice finance: advance | 90% of the invoice (9,000 bp) | `FINANCE_ADVANCE_BP` |
+| Invoice finance: fee | 1.5% per 30 days on the advance (150 bp) | `FINANCE_FEE_BP_PER_30D` |
+| Supplier payment extension | 10 days | `EXTENSION_DAYS` |
+| Customer deposit | 30% of the order, requested 5 days out | inline in `fixes.py` |
+
+Each fix states its assumptions beside it in the UI. Making these terms configurable per business is on the roadmap.
 
 ## HTTP API
 
@@ -396,6 +434,7 @@ receive redacted money fields through the role projection.
 - `backend/app/snapshot/builder.py` — records-to-snapshot conversion and metadata
 - `backend/app/services/runs.py` — baseline cache, persistence, and derived position
 - `backend/app/services/risk.py` — sampled delays around the deterministic core
+- `backend/app/services/position.py` — payment-delay history, shrinkage and the net-position model
 - `backend/app/services/fixes.py` — candidate generation and actual fix evaluation
 - `backend/app/services/views.py` — engine-backed UI view models
 - `backend/app/api/app_routes.py` — mounted product and pure-engine endpoints
