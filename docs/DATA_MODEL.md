@@ -79,6 +79,7 @@ Generated from `SCHEMA` by `python -m scripts.gen_docs`.
 | `msme_alerts` | INTEGER |  | `1` |  |
 | `is_sandbox` | INTEGER |  | `0` |  |
 | `data_version` | INTEGER |  | `0` |  |
+| `seeded_data_version` | INTEGER | yes |  |  |
 | `created_at` | TEXT |  |  | timestamp |
 | `updated_at` | TEXT |  |  | timestamp |
 
@@ -450,6 +451,7 @@ erDiagram
     integer msme_alerts
     integer is_sandbox
     integer data_version
+    integer seeded_data_version
     text created_at
     text updated_at
   }

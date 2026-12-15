@@ -319,7 +319,7 @@ and `voice_call`. Every table and column: [docs/DATA_MODEL.md](docs/DATA_MODEL.m
 ## API overview
 
 Three routers; every route is under `/api` except the Bolna webhook. Full tables: [docs/API.md](docs/API.md). OpenAPI:
-[docs/openapi.json](docs/openapi.json), or `/docs` on a running server.
+[docs/openapi.json](docs/openapi.json) (the running server does not serve `/docs`).
 
 | Group | Main endpoints | Who |
 | --- | --- | --- |
@@ -369,14 +369,23 @@ npm run dev
 ```bash
 # Docker
 docker build -t ripple .
-docker run -p 8000:8000 -v ripple-data:/data -e TRUST_PROXY=0 -e DEMO_PASSWORD='choose-one' ripple
+docker run -p 8000:8000 -v ripple-data:/data -e TRUST_PROXY=0 ripple
 ```
 
 The app does **not** load `.env` by itself (only Munim reads it for its own settings). Pass it with `uvicorn --env-file .env`
-or `docker run --env-file .env`. Without a proxy set `TRUST_PROXY=0`; behind one, keep `TRUST_PROXY=1` and set
-`TRUSTED_PROXY_HOPS` to the number of proxies. Without `GROQ_API_KEY`, Munim answers from templates and Setup accepts only
-reviewed facts. The shared demo accounts (`owner@`, `accountant@`, `supervisor@ripple.demo`) use `DEMO_PASSWORD`; its built-in
-default is public in the source, so always set your own in a deployment.
+or `docker run --env-file .env`. Without `GROQ_API_KEY`, Munim answers from templates and Setup accepts only reviewed facts.
+
+**Proxy settings matter.** Rate limits and the Bolna webhook allowlist use the client address, and cookies use the request
+scheme. The app is the only place `X-Forwarded-For` and `X-Forwarded-Proto` are read (the Docker image starts uvicorn with
+`--no-proxy-headers`), and it believes them only when `TRUST_PROXY=1`. With no proxy in front, set `TRUST_PROXY=0` (the
+`docker run` above does). Behind Railway or Render, use `TRUST_PROXY=1` and `TRUSTED_PROXY_HOPS=1`; if you are unsure how many
+proxies sit in front, set `RIPPLE_DEBUG_IP=1` temporarily and open `/api/debug/ip` to see the client address the app picks, then
+unset it.
+
+**The shared demo accounts** (`owner@`, `accountant@`, `supervisor@ripple.demo`) have no built-in password. They accept a password
+only when `DEMO_PASSWORD` is set; leave it unset on a public deployment, where visitors use **Open demo business** (a private copy).
+The shared business is protected from bulk or destructive changes and is restored to its seeded state when its records change
+(`SHARED_DEMO_RESEED_HOURS`, default 24, 0 = off).
 
 ### Environment variables
 
@@ -385,10 +394,12 @@ Live variables only; see [.env.example](.env.example).
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | `data/ripple.db` | SQLite file (`/data/ripple.db` in the Docker image) |
-| `DEMO_PASSWORD` | built-in default | Password of the three shared demo accounts |
+| `DEMO_PASSWORD` | none | Password of the three shared demo accounts. Unset or empty: they cannot sign in with a password ("Open demo business" still works) |
+| `SHARED_DEMO_RESEED_HOURS` | `24` | How often the shared demo is restored if its records changed; `0` = off |
 | `GROQ_API_KEY` | none | Enables intake reading and AI Munim. Optional |
 | `GROQ_MODEL`, `ASSISTANT_MODEL`, `ASSISTANT_PROVIDER`, `SNAPSHOT_EXTRACTOR` | `openai/gpt-oss-20b` (intake), `openai/gpt-oss-120b` (Munim), `groq`, `groq` | Models and providers (`ASSISTANT_PROVIDER=none` forces templates). Munim uses `ASSISTANT_MODEL`, then `GROQ_MODEL`, then its default |
-| `TRUST_PROXY`, `TRUSTED_PROXY_HOPS` | `1`, `1` | How the client address is read for rate limits |
+| `TRUST_PROXY`, `TRUSTED_PROXY_HOPS` | `1`, `1` | Whether `X-Forwarded-For` / `-Proto` are believed, and how many proxies are in front. `TRUST_PROXY=0` when there is no proxy |
+| `RIPPLE_DEBUG_IP` | unset | `1` serves `GET /api/debug/ip` (what the app sees of the client address). Temporary; leave unset |
 | `COOKIE_SECURE` | `auto` | `auto`, `true` or `false` |
 | `ALLOWED_ORIGINS` | empty | Only if the frontend is on another origin |
 | `PUBLIC_BASE_URL` | empty | Site address for the share image and sitemap; Ripple Voice needs it for its webhook URL |
@@ -402,8 +413,9 @@ Live variables only; see [.env.example](.env.example).
 ### Deployment
 
 The repo ships a `Dockerfile` and `railway.json` for [Railway](https://railway.app): create a service from the repo, attach a
-persistent volume at `/data`, set `DEMO_PASSWORD` (and optionally `GROQ_API_KEY`), and keep **one replica** (rate limits, the run
-cache, risk jobs and intake drafts live in process memory). The health check is `GET /api/health`. Render, Fly.io or any VM
+persistent volume at `/data`, set `TRUST_PROXY=1` and `TRUSTED_PROXY_HOPS=1` (Railway and Render put one proxy in front), leave
+`DEMO_PASSWORD` unset, and keep **one replica** (rate limits, the run cache, risk jobs and intake drafts live in process
+memory). Optionally set `GROQ_API_KEY`. The health check is `GET /api/health`. Render, Fly.io or any VM
 with Docker works the same way. No public instance is running right now.
 
 ## Testing

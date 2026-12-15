@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased: repository cleanup
+## Unreleased
+
+### Security fixes before the public demo
+
+- Fixed: the shared demo business could be replaced or wiped through `/api/data/load-demo`, `/api/setup/approve` and `/api/setup/csv/approve`. Every destructive or bulk route now refuses the shared demo (`SHARED_DEMO_PROTECTED`): those three plus the business, money, recurring-expense and facility settings, and placing voice calls. The guard moved to `core/auth.py` (`not_shared_demo`, `SHARED_DEMO_BUSINESS`).
+- Changed: the shared demo accounts (`owner@`, `accountant@`, `supervisor@ripple.demo`) have **no built-in password**. They accept a password only when `DEMO_PASSWORD` is set; otherwise the answer is the same as for a wrong password. "Open demo business" is unaffected. A leftover `DEMO_PASSWORD` change now also re-hashes the stored password at startup.
+- Added: the shared demo is restored to its seeded state when its records changed, at startup and every `SHARED_DEMO_RESEED_HOURS` (default 24, 0 = off). `data_version` only ever increases. New column `business.seeded_data_version`.
+- Fixed: forwarded headers were trusted from any sender. The Docker image starts uvicorn with `--no-proxy-headers`; `client_ip` and the new `request_is_https` in `core/auth.py` are the only readers, and believe `X-Forwarded-*` only when `TRUST_PROXY=1`. The Bolna webhook allowlist, HSTS and the session cookie's `Secure` flag use them.
+- Added: `GET /api/debug/ip` (off unless `RIPPLE_DEBUG_IP=1`) to check `TRUSTED_PROXY_HOPS` behind a platform proxy.
+- Fixed: the Bolna webhook token is compared in constant time and masked in uvicorn's access log.
+- Changed: the invite response carries `Cache-Control: no-store`.
+- Fixed docs: the running server does not serve `/docs`; `docs/openapi.json` is the reference.
+
+### Repository cleanup
 
 - Removed the non-functional "RipplePay" gateway tab and its CSS.
 - Removed dead legacy backend modules (`api/{routes,forecast,importer,store,config,models}.py`, `assistant/`) and the dependencies only they used (langchain, openpyxl, python-multipart, faster-whisper).
