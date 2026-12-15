@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Polish
+
+- Added: Dependabot, CI concurrency and job timeouts, README contact slot, `main` branch badge.
+- Changed: the shell, Today, Book, Khata and the voice-call dialog read their strings from `lib/i18n.ts` (English, Tamil, Hindi); a vitest check keeps the three dictionaries in step. The UI claim stays "partial".
+- Added: a startup warning when the app looks deployed and `PUBLIC_BASE_URL` is unset (link previews would have no image).
+- Changed: `.env` is loaded once at startup (`core/env.py`); real environment variables win; Munim's private `.env` reader is removed.
+
 ### Security fixes before the public demo
 
 - Fixed: the shared demo business could be replaced or wiped through `/api/data/load-demo`, `/api/setup/approve` and `/api/setup/csv/approve`. Every destructive or bulk route now refuses the shared demo (`SHARED_DEMO_PROTECTED`): those three plus the business, money, recurring-expense and facility settings, and placing voice calls. The guard moved to `core/auth.py` (`not_shared_demo`, `SHARED_DEMO_BUSINESS`).
@@ -21,7 +28,7 @@
 - Fixed: `PATCH /api/parties/{id}` with `{"name": null}` returned 500; it is now a 422.
 - Fixed: voice calls from demo and sandbox businesses are refused unless `DEMO_PHONE_OVERRIDE` is set.
 - Changed: tax references now cite Section 37(2)(g) of the Income-tax Act, 2025 (earlier 43B(h)); all statute references carry a `TODO(CA)`.
-- Changed: `DEMO_PASSWORD` has no default in `.env.example`; an empty value falls back to the built-in default instead of an empty password.
+- Changed: `DEMO_PASSWORD` is not set in `.env.example` (superseded by the security fixes above: there is now no built-in default at all).
 - Changed: dependencies and Docker base images are pinned; hackathon-round test files renamed.
 - Added: CI, docs (`docs/ARCHITECTURE.md`, `DATA_MODEL.md`, `API.md`, `openapi.json`, `KNOWN_ISSUES.md`), screenshots, `scripts/gen_docs.py`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates.
 - Rewrote the README.

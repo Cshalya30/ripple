@@ -6,7 +6,7 @@
 
 **Cash-aware order planning for Indian small manufacturers: simulate cash day by day and decide whom to chase, which order to push and what to fund.**
 
-[![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml)
+[![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml?query=branch%3Amain)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
 ![Node 22](https://img.shields.io/badge/node-22-green)
 ![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
@@ -309,7 +309,7 @@ and `voice_call`. Every table and column: [docs/DATA_MODEL.md](docs/DATA_MODEL.m
 | Data fetching / state | TanStack Query 5.104, Zustand 5.0 | Server state cached by key; a small client store | |
 | Routing | React Router 6.30 | Stable | An advisory needs v7 to fix (see [Known issues](docs/KNOWN_ISSUES.md)) |
 | Flow diagram | @xyflow/react 12.12 | The Engine's flow view; layout is computed on the server | |
-| i18n | i18next 26 + react-i18next | UI in English, Tamil and Hindi | Three UI languages only |
+| i18n | i18next 26 + react-i18next | UI in English, Tamil and Hindi (partial) | Three UI languages only; some screens and server-written sentences are still English |
 | Palette and dialogs | cmdk 1.1, Radix Dialog and Popover | Accessible primitives | |
 | Charts | Hand-drawn SVG | A few chart types with exact control over the runway, fan and markers; no extra dependency | More code to maintain than a library |
 | LLM | Groq: `openai/gpt-oss-20b` for intake, `openai/gpt-oss-120b` for Munim | Low latency and cost for short, tool-using answers | A hosted dependency; both features fall back to reviewed facts and templates without a key |
@@ -353,7 +353,7 @@ Requirements: Python 3.14 (the Docker image uses 3.14.5) and Node 22.
 # backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --env-file .env   # drop --env-file if you have no .env
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000   # reads .env from the repo root if there is one
 ```
 
 Open http://127.0.0.1:8000 and press **Open demo business** (this needs the built frontend, next step). The demo is seeded on
@@ -372,8 +372,10 @@ docker build -t ripple .
 docker run -p 8000:8000 -v ripple-data:/data -e TRUST_PROXY=0 ripple
 ```
 
-The app does **not** load `.env` by itself (only Munim reads it for its own settings). Pass it with `uvicorn --env-file .env`
-or `docker run --env-file .env`. Without `GROQ_API_KEY`, Munim answers from templates and Setup accepts only reviewed facts.
+On startup the app loads `.env` from the repo root if it exists (copy `.env.example`). Real environment variables always win over
+the file, which is also how a platform like Railway sets them; `RIPPLE_ENV_FILE` points at another file, or empty to load none. The
+Docker image does not contain `.env` (see `.dockerignore`): pass variables with `docker run -e` or `--env-file`. Without
+`GROQ_API_KEY`, Munim answers from templates and Setup accepts only reviewed facts.
 
 **Proxy settings matter.** Rate limits and the Bolna webhook allowlist use the client address, and cookies use the request
 scheme. The app is the only place `X-Forwarded-For` and `X-Forwarded-Proto` are read (the Docker image starts uvicorn with
@@ -402,7 +404,8 @@ Live variables only; see [.env.example](.env.example).
 | `RIPPLE_DEBUG_IP` | unset | `1` serves `GET /api/debug/ip` (what the app sees of the client address). Temporary; leave unset |
 | `COOKIE_SECURE` | `auto` | `auto`, `true` or `false` |
 | `ALLOWED_ORIGINS` | empty | Only if the frontend is on another origin |
-| `PUBLIC_BASE_URL` | empty | Site address for the share image and sitemap; Ripple Voice needs it for its webhook URL |
+| `PUBLIC_BASE_URL` | empty | The public URL. Without it, link previews on WhatsApp and LinkedIn show no image; also used for the sitemap and Ripple Voice's webhook URL |
+| `RIPPLE_ENV` | unset | `production` makes the app treat itself as deployed (it also detects Railway, Render, Fly and Docker) |
 | `RISK_SAMPLES`, `RISK_DRIVER_SAMPLES`, `RISK_FIX_SAMPLES` | `200`, `30`, `100` | Monte Carlo sample counts |
 | `RISK_PROCESSES`, `RISK_WORKERS` | `1`, `1` | Risk worker processes (0 = in the API process) and threads |
 | `MAX_SANDBOXES` | `400` | Cap on live demo copies |
@@ -416,7 +419,8 @@ The repo ships a `Dockerfile` and `railway.json` for [Railway](https://railway.a
 persistent volume at `/data`, set `TRUST_PROXY=1` and `TRUSTED_PROXY_HOPS=1` (Railway and Render put one proxy in front), leave
 `DEMO_PASSWORD` unset, and keep **one replica** (rate limits, the run cache, risk jobs and intake drafts live in process
 memory). Optionally set `GROQ_API_KEY`. The health check is `GET /api/health`. Render, Fly.io or any VM
-with Docker works the same way. No public instance is running right now.
+with Docker works the same way. Set `PUBLIC_BASE_URL` to the public URL, or link previews on WhatsApp and LinkedIn show no image
+(the app logs a warning at startup when it looks deployed and the variable is missing). No public instance is running right now.
 
 ## Testing
 
@@ -468,7 +472,7 @@ Ripple is at the **pre-pilot** stage. Honestly:
 - **Risk samples only customer receipts**, and needs at least 20 paid invoices.
 - **Ripple Voice is experimental** and has never been run against a live Bolna account.
 - **Single node.** SQLite, in-memory state, one worker; there are no real database migrations and no foreign keys.
-- **UI in three languages** (English, Tamil, Hindi), with some strings still English (for example the "Call customer" button). **Voice input and the Munim assistant accept 10 language codes** (English, Hindi, Tamil, Telugu, Kannada, Malayalam, Punjabi, German, Spanish, Chinese) through the browser's speech API; reminder and assistant fallback templates exist for English, Tamil and Hindi.
+- **UI in three languages, partial** (English, Tamil, Hindi): the shell, Today, Book, Khata and the voice-call dialog are translated, but Engine, Orders, Inventory, Settings, Setup, the Munim panel, server-written sentences (headlines, "why the dip", Guard reasons) and some long explanations are still English. The Tamil and Hindi text has not been reviewed by a native speaker. **Voice input and the Munim assistant accept 10 language codes** (English, Hindi, Tamil, Telugu, Kannada, Malayalam, Punjabi, German, Spanish, Chinese) through the browser's speech API; reminder and assistant fallback templates exist for English, Tamil and Hindi.
 - **Tax references need a CA's check.** The text now cites Section 37(2)(g) of the Income-tax Act, 2025 (earlier Sec 43B(h) of the 1961 Act), and Guard cites s.269ST and s.40A(3). All are marked `TODO(CA): verify`.
 
 Open issues and bugs: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
@@ -481,7 +485,10 @@ It began at the M#2026 hackathon, where team HitNRun built the first version and
 everyone on that team. The hackathon-era repository is preserved: the `hackathon-final` tag and the `archive/hackathon-2026`
 branch hold exactly what was there before this cleanup, including the audit reports and patches removed from `main`.
 
-Contact: `<add founders' email>`
+## Contact
+
+- Chirantan Shalya (CEO): <!-- TODO: founder email --> _email to be added_
+- Parthiv Prashant (CTO): <!-- TODO: founder email --> _email to be added_
 
 ## License
 

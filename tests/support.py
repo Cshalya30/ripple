@@ -8,6 +8,7 @@ os.environ["ASSISTANT_PROVIDER"] = "none"  # Munim also reads .env; keep it on t
 # The app has no built-in demo password (the source is public); the tests set one so they can sign in to the shared demo accounts.
 DEMO_PASSWORD = "ripple-demo-2026"
 os.environ["DEMO_PASSWORD"] = DEMO_PASSWORD
+os.environ["RIPPLE_ENV_FILE"] = ""  # never read a developer's own .env in tests
 # Every signed_in() re-enters app startup. Many tests edit the shared demo and expect it to stay edited for the next test, so the
 # self-heal is off here; tests/test_security.py turns it on explicitly.
 os.environ["SHARED_DEMO_RESEED_HOURS"] = "0"

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api, errorText } from '../lib/api'
 import { dayDate, rupees } from '../lib/format'
 import { useWrite } from '../lib/queries'
@@ -7,28 +8,14 @@ import { useUI } from '../lib/store'
 import type { VoiceCall, VoiceCallPreview } from '../lib/types'
 import { Dialog, ErrorNote, Skeleton } from './ui'
 
-const BLOCK_REASON: Record<string, string> = {
-  DO_NOT_CALL: 'This customer asked not to be called again.',
-  DISPUTED: 'This invoice is marked disputed; call them yourself instead.',
-  NOT_OVERDUE: 'This invoice is not overdue yet.',
-  NO_PHONE: 'There is no phone number on file for this customer.',
-  ALREADY_CALLED_TODAY: 'This invoice has already been called today.',
-  OUTSIDE_CALL_WINDOW: 'Calls are only placed between 09:00 and 19:00.',
-}
+const BLOCK_REASONS = ['DO_NOT_CALL', 'DISPUTED', 'NOT_OVERDUE', 'NO_PHONE', 'ALREADY_CALLED_TODAY', 'OUTSIDE_CALL_WINDOW']
 
-const OUTCOME_LABEL: Record<string, string> = {
-  promised: 'Promised to pay',
-  partial: 'Will pay part now',
-  disputed: 'Disputed the invoice',
-  callback: 'Asked to be called back',
-  refused: 'Asked not to be called again',
-  wrong_person: 'Reached the wrong person',
-  NA: 'No clear outcome',
-}
+const OUTCOMES = ['promised', 'partial', 'disputed', 'callback', 'refused', 'wrong_person', 'NA']
 
 const TERMINAL = new Set(['completed', 'no_answer', 'busy', 'failed'])
 
 export function VoiceCallDialog() {
+  const { t } = useTranslation()
   const invoiceId = useUI((s) => s.voiceCallInvoiceId)
   const close = useUI((s) => s.openVoiceCall)
   const toast = useUI((s) => s.toast)
@@ -62,7 +49,7 @@ export function VoiceCallDialog() {
   }
 
   return (
-    <Dialog open onClose={reset} title={`Call customer${data ? ` · ${data.customer_name}` : ''}`}
+    <Dialog open onClose={reset} title={`${t('voiceDialog.title')}${data ? ` · ${data.customer_name}` : ''}`}
       description="The owner approves, Ripple dials. The result writes the promised date and the forecast re-runs.">
       {!callId && (
         <>
@@ -88,17 +75,17 @@ export function VoiceCallDialog() {
                 <div className="micro faint" style={{ marginTop: 6 }}>{data.opening_en}</div>
               </div>
               {data.blocked_by ? (
-                <ErrorNote text={BLOCK_REASON[data.blocked_by] ?? `Blocked: ${data.blocked_by}`} />
+                <ErrorNote text={BLOCK_REASONS.includes(data.blocked_by) ? t(`voiceDialog.blocked_${data.blocked_by}`) : `Blocked: ${data.blocked_by}`} />
               ) : (
                 <label className="check small">
                   <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
-                  I approve this call on my behalf.
+                  {t('voiceDialog.approve')}
                 </label>
               )}
             </div>
           )}
           <div className="dialog-actions">
-            <button className="btn btn-secondary" onClick={reset}>Cancel</button>
+            <button className="btn btn-secondary" onClick={reset}>{t('common.cancel')}</button>
             <button className="btn btn-primary" disabled={!data || !!data.blocked_by || !approved || place.isPending}
               onClick={async () => {
                 try {
@@ -108,7 +95,7 @@ export function VoiceCallDialog() {
                   toast(errorText(err))
                 }
               }}>
-              {place.isPending ? 'Calling…' : 'Approve and call'}
+              {place.isPending ? t('voiceDialog.calling') : t('voiceDialog.approveAndCall')}
             </button>
           </div>
         </>
@@ -121,6 +108,7 @@ export function VoiceCallDialog() {
 }
 
 function CallResult({ call, onClose }: { call?: VoiceCall; onClose: () => void }) {
+  const { t } = useTranslation()
   const [showTranscript, setShowTranscript] = useState(false)
   if (!call) return <Skeleton h={120} />
   const live = !TERMINAL.has(call.status)
@@ -128,12 +116,12 @@ function CallResult({ call, onClose }: { call?: VoiceCall; onClose: () => void }
     <div className="stack" style={{ gap: 10 }}>
       <p className="row" style={{ margin: 0, gap: 6 }}>
         <span className={`badge ${live ? '' : 'level-ok'}`}>
-          {live ? call.status.replace('_', ' ') : (OUTCOME_LABEL[call.outcome ?? ''] ?? call.status.replace('_', ' '))}
+          {live ? call.status.replace('_', ' ') : (OUTCOMES.includes(call.outcome ?? '') ? t(`voiceDialog.outcome_${call.outcome}`) : call.status.replace('_', ' '))}
         </span>
         {call.is_replay && <span className="badge level-watch">Replay — not a live call</span>}
       </p>
-      {call.status === 'no_answer' && <p className="muted small">No answer. Try again later, or chase another way.</p>}
-      {call.status === 'failed' && <p className="muted small">The call could not be placed.</p>}
+      {call.status === 'no_answer' && <p className="muted small">{t('voiceDialog.noAnswer')}</p>}
+      {call.status === 'failed' && <p className="muted small">{t('voiceDialog.failed')}</p>}
       {call.promised_date && <p className="small">Promised to pay by <strong>{dayDate(call.promised_date)}</strong>.</p>}
       {call.partial_amount_paise != null && (
         <p className="small">Agreed to pay {rupees(call.partial_amount_paise)}{call.partial_date ? ` by ${dayDate(call.partial_date)}` : ''}.</p>
@@ -151,16 +139,16 @@ function CallResult({ call, onClose }: { call?: VoiceCall; onClose: () => void }
       {call.transcript && (
         <div>
           <button className="btn btn-sm btn-quiet" onClick={() => setShowTranscript(!showTranscript)}>
-            {showTranscript ? 'Hide transcript' : 'Show transcript'}
+            {showTranscript ? t('voiceDialog.hideTranscript') : t('voiceDialog.showTranscript')}
           </button>
           {showTranscript && <div className="notice micro" style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{call.transcript}</div>}
         </div>
       )}
       {call.recording_url && (
-        <a className="btn btn-sm btn-secondary" href={call.recording_url} target="_blank" rel="noopener noreferrer">Play recording</a>
+        <a className="btn btn-sm btn-secondary" href={call.recording_url} target="_blank" rel="noopener noreferrer">{t('voiceDialog.playRecording')}</a>
       )}
       <div className="dialog-actions">
-        <button className="btn btn-primary" onClick={onClose}>Close</button>
+        <button className="btn btn-primary" onClick={onClose}>{t('common.close')}</button>
       </div>
     </div>
   )

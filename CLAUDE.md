@@ -16,7 +16,7 @@ either, and never rewrite published history.
 # Backend (from the repo root; the module path is backend.app.main)
 python -m pip install -r requirements-dev.txt   # requirements.txt plus pytest
 uvicorn backend.app.main:app --reload          # http://127.0.0.1:8000, SQLite at data/ripple.db, demo seeded on start
-                                               # (add --env-file .env: the app does not load .env itself)
+                                               # (loads ./.env at startup; real env vars win; RIPPLE_ENV_FILE overrides the path)
 
 # Frontend
 cd frontend && npm ci

@@ -29,8 +29,8 @@ export function Today() {
       <div className="page">
         {empty ? (
           <div className="empty">
-            <p className="lead">Set up your khata to see today.</p>
-            <div className="row"><Link className="btn btn-primary" to="/setup">Describe your business</Link></div>
+            <p className="lead">{t('todayPage.setUp')}</p>
+            <div className="row"><Link className="btn btn-primary" to="/setup">{t('todayPage.describe')}</Link></div>
           </div>
         ) : <ErrorNote text={`Couldn't reach the engine. ${errorText(today.error)}`} retry={() => today.refetch()} />}
       </div>
@@ -43,7 +43,7 @@ export function Today() {
     <div className="page">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
         <span className="lead" style={{ fontWeight: 600 }}>{dayDate(d.date)}</span>
-        <span className="mono small faint">Day 0 of {d.horizon_days}</span>
+        <span className="mono small faint">{t('todayPage.dayOf', { day: 0, total: d.horizon_days })}</span>
       </div>
 
       <Headline data={d} />
@@ -80,7 +80,7 @@ export function Today() {
       )}
       <p className="micro faint" style={{ marginTop: 24 }}>
         Every figure on this page comes from engine run {d.run.run_id} at {clock(d.run.created_at)}.{' '}
-        <button className="btn-quiet micro" style={{ border: 0, background: 'none', cursor: 'pointer' }} onClick={() => navigate('/app/engine')}>Open the engine</button>
+        <button className="btn-quiet micro" style={{ border: 0, background: 'none', cursor: 'pointer' }} onClick={() => navigate('/app/engine')}>{t('todayPage.openEngine')}</button>
       </p>
     </div>
   )
@@ -151,7 +151,7 @@ function DoToday({ items }: { items: any[] }) {
           {a.kind === 'CHASE' && (
             <div className="row" style={{ gap: 6 }}>
               <button className="btn btn-secondary" onClick={() => ui.openComposer({ partyId: a.party_id, intent: 'reminder', invoiceId: a.invoice_id })}>{t('common.remind')}</button>
-              <button className="btn btn-secondary" onClick={() => ui.openVoiceCall(a.invoice_id)}>Call customer</button>
+              <button className="btn btn-secondary" onClick={() => ui.openVoiceCall(a.invoice_id)}>{t('todayPage.callCustomer')}</button>
             </div>
           )}
           {a.kind === 'PAY' && <button className="btn btn-secondary" onClick={() => ui.openPayment({ partyId: a.party_id, invoiceId: a.invoice_id, amountPaise: a.amount_paise, direction: 'OUT' })}>{t('common.markPaid')}</button>}
@@ -168,7 +168,7 @@ function Week({ days }: { days: TodayData['week'] }) {
   const cell = (key: number, paise: number, dir: 'IN' | 'OUT', title: string, blocked = false) => (
     <td key={key} className="money" title={title} style={{ padding: '0 4px' }}>
       {paise ? <span className={dir === 'IN' ? 'amt-in' : 'amt-out'}>{dir === 'IN' ? '+' : ''}{compact(dir === 'IN' ? paise : -paise)}</span>
-        : blocked ? <span className="amt-out" title="Due but cannot be paid">✕</span> : <span className="faint">·</span>}
+        : blocked ? <span className="amt-out" title={t('todayPage.blockedTitle')}>✕</span> : <span className="faint">·</span>}
     </td>
   )
   return (
@@ -192,16 +192,17 @@ function Week({ days }: { days: TodayData['week'] }) {
           </tr>
         </tbody>
       </table>
-      <p className="micro faint" style={{ marginTop: 6 }}>Amounts abbreviated here only; hover a day for the full figures.</p>
+      <p className="micro faint" style={{ marginTop: 6 }}>{t('todayPage.abbreviated')}</p>
     </div>
   )
 }
 
 function Changes({ changes }: { changes: NonNullable<TodayData['changes']> }) {
+  const { t: tr } = useTranslation()
   const runwayDelta = changes.runway_before !== null && changes.runway_after !== null ? changes.runway_after - changes.runway_before : null
-  const runwayText = changes.runway_before === changes.runway_after ? 'Runway unchanged.'
-    : changes.runway_after === null ? 'No shortfall in the forecast any more.'
-      : runwayDelta !== null ? `Runway ${runwayDelta > 0 ? '+' : '−'}${Math.abs(runwayDelta)} days.` : `Runway now ${changes.runway_after} days.`
+  const runwayText = changes.runway_before === changes.runway_after ? tr('todayPage.runwayUnchanged')
+    : changes.runway_after === null ? tr('todayPage.noShortfallAny')
+      : runwayDelta !== null ? tr(runwayDelta > 0 ? 'todayPage.runwayUp' : 'todayPage.runwayDown', { days: Math.abs(runwayDelta) }) : tr('todayPage.runwayNow', { days: changes.runway_after })
   return (
     <div className="stack" style={{ gap: 4 }}>
       {changes.transactions.map((t, i) => (
@@ -211,19 +212,20 @@ function Changes({ changes }: { changes: NonNullable<TodayData['changes']> }) {
         </p>
       ))}
       <p style={{ margin: 0 }} className="muted">{runwayText}{changes.lowest_before_paise !== null && changes.lowest_after_paise !== null && changes.lowest_before_paise !== changes.lowest_after_paise
-        ? ` Lowest point ${rupees(changes.lowest_before_paise)} → ${rupees(changes.lowest_after_paise)}.` : ''}</p>
+        ? ` ${tr('todayPage.lowestPoint', { from: rupees(changes.lowest_before_paise), to: rupees(changes.lowest_after_paise) })}` : ''}</p>
     </div>
   )
 }
 
 /** One line from the Risk and Finance engine; the detail lives in Book. */
 function GuardStrip({ brief }: { brief: GuardBrief }) {
-  const word = { ok: 'All clear', watch: 'Keep an eye on it', act: 'Act this week' }[brief.verdict.level]
+  const { t } = useTranslation()
+  const word = t({ ok: 'todayPage.verdictOk', watch: 'todayPage.verdictWatch', act: 'todayPage.verdictAct' }[brief.verdict.level])
   return (
-    <Link to="/app/book?tab=risk" className={`guard-strip-link level-${brief.verdict.level}`} aria-label="Open Risk and Finance">
+    <Link to="/app/book?tab=risk" className={`guard-strip-link level-${brief.verdict.level}`} aria-label={t('todayPage.openRiskAria')}>
       <span className="guard-light" aria-hidden="true" />
       <span className="grow">
-        <strong>Risk &amp; Finance: {word}.</strong>{' '}
+        <strong>{t('todayPage.riskFinance', { word })}</strong>{' '}
         <span className="muted">{brief.verdict.reasons[0]}</span>
       </span>
       <span aria-hidden="true">›</span>
