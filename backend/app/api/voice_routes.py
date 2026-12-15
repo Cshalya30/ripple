@@ -4,13 +4,14 @@ main.py, outside /api, because Bolna cannot send the `X-Ripple` CSRF header the 
 """
 from __future__ import annotations
 
+import hmac
 import os
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import Field
 
-from ..core.auth import FINANCE, OWNER, Principal
+from ..core.auth import FINANCE, OWNER, Principal, client_ip, not_shared_demo
 from .app_routes import Id, Strict, after_write
 from ..voice import service as voice_service
 from ..voice.guardrails import GuardrailError
@@ -48,6 +49,7 @@ def preview_call(body: InvoiceIdBody, principal: Principal = Depends(FINANCE)) -
 
 @router.post("/voice/calls")
 def create_call(body: CallBody, principal: Principal = Depends(OWNER)) -> dict[str, Any]:
+    not_shared_demo(principal)
     if not body.approved:
         raise HTTPException(status_code=422, detail={"code": "APPROVAL_REQUIRED"})
     try:
@@ -76,15 +78,16 @@ def list_calls(invoice_id: str | None = Query(default=None), principal: Principa
 def _check_webhook_source(request: Request) -> None:
     if os.getenv("BOLNA_IP_ALLOWLIST", "false").lower() not in ("1", "true", "yes"):
         return
-    ip = request.client.host if request.client else None
-    if ip not in WEBHOOK_IPS:
+    if client_ip(request) not in WEBHOOK_IPS:  # honours TRUST_PROXY and TRUSTED_PROXY_HOPS, so a forged header cannot pass
         raise HTTPException(status_code=403, detail={"code": "UNKNOWN_SOURCE"})
 
 
 @webhook_router.post("/webhooks/bolna")
 async def bolna_webhook(request: Request, background: BackgroundTasks, token: str = Query(default="")) -> dict[str, Any]:
     expected = os.getenv("BOLNA_WEBHOOK_SECRET", "")
-    if not expected or token != expected:
+    # Constant-time comparison, so response timing does not leak the secret. (Bolna's custom-header support is unknown, so the
+    # token stays in the query string; the access log redacts it, see main.RedactWebhookToken.)
+    if not expected or not hmac.compare_digest(token.encode(), expected.encode()):
         raise HTTPException(status_code=403, detail={"code": "BAD_WEBHOOK_TOKEN"})
     _check_webhook_source(request)
     payload = await request.json()
