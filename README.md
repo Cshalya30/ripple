@@ -6,7 +6,7 @@
 
 **Cash-aware order planning for Indian small manufacturers: simulate cash day by day and decide whom to chase, which order to push and what to fund.**
 
-[![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml)
+[![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml?query=branch%3Amain)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
 ![Node 22](https://img.shields.io/badge/node-22-green)
 ![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
@@ -481,7 +481,10 @@ It began at the M#2026 hackathon, where team HitNRun built the first version and
 everyone on that team. The hackathon-era repository is preserved: the `hackathon-final` tag and the `archive/hackathon-2026`
 branch hold exactly what was there before this cleanup, including the audit reports and patches removed from `main`.
 
-Contact: `<add founders' email>`
+## Contact
+
+- Chirantan Shalya (CEO): <!-- TODO: founder email --> _email to be added_
+- Parthiv Prashant (CTO): <!-- TODO: founder email --> _email to be added_
 
 ## License
 
