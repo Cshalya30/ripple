@@ -1,327 +1,477 @@
-# Repository Guidelines
+<div align="center">
 
-Please follow these guidelines throughout the Bug Bounty event.
-
-### 1. Branch Rules
-- Each team must maintain a single repository with three branches: `main`, `bugbounty`, and `fixing`.
-- `main` is for ongoing development, `bugbounty` is for deployment and peer testing, and `fixing` is for bug fixes.
-- Keep `main` and `bugbounty` in sync until the Attack Phase begins.
-- **Never delete the `bugbounty` or `fixing` branches.**
-
-### 2. Attack Phase (12:00 AM – 2:00 AM)
-- The `bugbounty` branch will be frozen at the start of the Attack Phase. No changes or commits are allowed to this branch after the phase begins.
-- Only the code on the `bugbounty` branch will be deployed for peer testing.
-- Development may continue on `main`.
-- Test only assigned projects and follow the event's testing guidelines.
-
-### 3. Fixing Phase (2:00 AM – 3:30 AM)
-- **Create the `fixing` branch directly from `bugbounty`** at the start of the Fixing Phase. Do not create it from `main` or any other branch.
-- Commit all bug fixes to the `fixing` branch only.
-- Keep `bugbounty` frozen throughout the Fixing Phase and subsequent evaluation.
-- All fixing work must stop when the Fixing Phase ends at 3:30 AM.
-- **Do not make any commits to the `fixing` branch after the Fixing Phase ends.** Post-deadline commits may result in disqualification from the Bug Bounty round.
-- Merge validated fixes into `main` only after the Fixing Phase ends.
-- Update `bugbounty` only after the organizers explicitly announce that evaluation is complete and development may resume.
-
-### 4. Bug Reporting Rules
-- Each team may report a maximum of **10 bugs overall**, with a maximum of **4 bugs per target team**.
-- Bug reports must be clear and reproducible.
-- Report critical vulnerabilities or exposed data privately to the organizers.
-
-### 5. Important
-- **Do not modify the `bugbounty` branch after the Attack Phase begins.** Unauthorized changes may result in disqualification from the Bug Bounty round.
-- **Do not commit to the `fixing` branch after the Fixing Phase ends at 3:30 AM.** Violations may result in disqualification from the Bug Bounty round.
-- Do not modify another team's branches or attempt to bypass repository restrictions.
-- Test only assigned projects and authorized accounts. Destructive testing, denial-of-service attacks, phishing, malware deployment, and attempts to access unrelated systems are prohibited.
-
-All teams are expected to follow these rules strictly throughout the event.
-
----
+<img src="frontend/public/og-image.png" alt="Ripple: cash-aware planning for Indian small manufacturers" width="720">
 
 # Ripple
 
-**See how one late payment travels through your business, before it does.**
+**Cash-aware order planning for Indian small manufacturers: simulate cash day by day and decide whom to chase, which order to push and what to fund.**
 
-Manipal Hackathon 2026 (M#26), Round 2, Microfinance track: "The Supplier-Business-Customer Loop".
-Team HitNRun: Chirantan (lead), Aman, Moksha, Nandini, John.
+[![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml)
+![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
+![Node 22](https://img.shields.io/badge/node-22-green)
+![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)
 
-## What it is
+</div>
 
-A small manufacturer pays suppliers on their terms and is paid by customers on theirs. Every order draws on one
-shared pool of cash and one shared pool of material, so a single late payment can stall an unrelated order weeks later.
+Ripple keeps a small manufacturer's khata (customers, suppliers, invoices, orders, stock, payments) and then **plays the
+business forward day by day** with a deterministic engine. It shows the day cash first runs short, why, and what would fix
+it: each candidate fix is checked by re-running the engine, not by a rule of thumb. A Monte Carlo layer estimates how likely
+a shortfall is, using each customer's own payment history.
 
-Ripple keeps the owner's khata (parties, invoices, orders, stock, payments), turns it into a structured snapshot,
-and plays the business forward day by day with a **deterministic engine**. It shows the exact day cash runs short,
-the chain of events that causes it, how likely that is given each customer's real payment habits, which fix closes
-the gap and at what cost, and drafts the WhatsApp message to make the fix happen.
+> **Status: pre-pilot.** Ripple has no users or customers yet. The demo business is synthetic data. See
+> [Status and known limitations](#status-and-known-limitations).
 
-- **Every amount and date on screen comes from the engine or the records.** The browser only formats integer paise.
-- **Risk wraps the engine; it is not a model.** Each customer's payment delay is sampled from their own history
-  (shrunk towards everyone's history) and the same deterministic engine re-runs once per sample.
-- **The engine shows how it decides.** The Decisions view replays the engine's own execution log for any day.
-- **Munim**, the assistant, answers only from tool results; a grounding check rejects any number not in them.
+---
 
-## Live deployment and test accounts
+## The problem
 
-Live URL: _add after deploying (see Deployment)._
+Picture a corrugated-box maker in an industrial area like Peenya, Bengaluru, running on a bank cash-credit limit and their own
+funds. (This is an illustration, not a customer.) Customers pay late: the Recordent 2026 SME receivables report, as covered by
+the press ([Media Brief](https://mediabrief.com/recordent-report-highlights-working-capital-stress-for-indian-smes-as-average-overdue-receivables-cross-%E2%82%B93-83-crore/),
+[Telangana Today](https://telanganatoday.com/indian-msmes-face-mounting-delayed-payments-recordent-report-reveals)),
+puts the average invoice payment cycle for Indian MSMEs at **73 days**, against a legal limit of 45 days (Section 15,
+MSMED Act, 2006) and credit periods that are mostly 0 to 30 days. We have not read the report itself.
 
-| How | Credentials | Sees |
-|---|---|---|
-| "Open demo business" on the sign-in page | none | A private copy of the demo business, deleted after 24 hours |
-| Owner | `owner@ripple.demo` / `ripple-demo-2026` | Everything (shared demo business) |
-| Accountant | `accountant@ripple.demo` / `ripple-demo-2026` | Everything except team settings |
-| Supervisor | `supervisor@ripple.demo` / `ripple-demo-2026` | Orders and inventory only; the server removes every amount |
+Every morning the owner has to decide how much cash to arrange this week, whom to chase, which supplier to stretch (the
+raw-material supplier cannot be stretched), and which customer's order to push or hold. Today that is decided in their head,
+in Tally and on WhatsApp.
 
-The password comes from `DEMO_PASSWORD`. No admin or infrastructure credentials are needed to evaluate.
+### A worked example from the demo data
 
-## Screens
+The demo business, *Mahalakshmi Fabrics* (a synthetic textile maker, date pinned to 14 October 2026), has ₹2,30,000 in cash,
+₹7,86,000 to receive from 8 customers and ₹7,09,000 to pay 6 suppliers. The engine plays the next 90 days:
 
-| Route | Purpose |
-|---|---|
-| `/app/today` | Morning view: headline sentence, position strip, ranked actions, this week, one line from the Risk and Finance engine, what changed |
-| `/app/engine` | Network (suppliers left, customers right, by exposure), Flow (the event graph the engine runs, with waiting bars and the cash and stock pools; the chosen day is lit, with numbered events and a day brief), Decisions (one day of the engine's loop), Timeline with play, pause and step, Inspector, Table, what-if scenarios with an impact panel and a baseline overlay |
-| `/app/book` | Three tabs. **Position**: net today in one line, runway fan chart, risk at a glance, why the dip, ways to fix. **Risk & Finance**: the Risk and Finance engine (below). **Ledger**: transactions |
-| `/app/khata` | Customers and suppliers, party drawer, reminders, 45-day MSME clock, one-click CSV datasheet per customer or supplier |
-| `/app/orders` | Sales orders with forecast delivery and Undo (a step back removes exactly the records the step created), purchase orders with Undo received / Undo payment / Reopen, "Can I take this order?" |
-| `/app/inventory` | Raw materials (add, edit, delete when unused; needed, free, cover, reorder point, ABC, filters), finished goods, recipes (editable), movements |
-| `/app/settings` | Business profile (GSTIN and Udyam checked), money rules, team and access, display, language, voice (ten languages), accessibility, data (company datasheet), privacy, account |
-| `/setup` | Describe the business in words or upload a CSV, review the parsed data, approve (CSV imports can replace or merge and always ask for confirmation first) |
-| `/privacy`, `/terms`, `/login` | Public pages: what is stored and where text goes, the terms of use, sign-in, and account creation. New accounts are owners of an empty business and continue to `/setup`. Only these are in `/sitemap.xml`; `robots.txt` keeps search engines out of `/app/`, `/api/` and `/setup`. An address that is not a page shows a 404 page and returns status 404 |
+- ₹40,000 of rent and wages go out on day 32.
+- On day 34 (Tue 17 Nov) a **₹3,52,000** payment to Sharma Yarn Mills falls due. Cash cannot cover it: the engine records it **blocked, short by ₹1,39,550**, and pays it on day 41, seven days late.
+- Meanwhile **Kaveri Boutique owes ₹1,45,000, 12 days overdue**, and by its history is expected to pay on day 41.
 
-Keyboard: `/` or `Ctrl K` opens the command line (`ENG`, `BOOK`, `DAY 34`, `PAY KAVERI`, `FIX`), `M` toggles Munim.
+Ripple then tests the ways out, each with a real engine run (the terms are [illustrative defaults](#fix-terms-are-illustrative-defaults)):
 
-### CSV setup import
+| Option | Lowest net position after | Cost |
+| --- | --- | --- |
+| Ask Sharma Yarn Mills for a 10-day extension | +₹83,950 | none |
+| Draw ₹1,90,000 on the Canara Bank facility, repay 2 Jan | +₹48,950 | ₹4,313.57 interest and fee |
+| Pay Sharma Yarn Mills in two parts | +₹46,250 | none |
+| Ask Kaveri Boutique to pay early for a 2% discount | +₹2,550 | ₹2,900 discount |
+| Finance the Kaveri invoice (90% advance) | −₹9,050 (still short on day 34) | ₹2,545 fee |
+| Ask Anand Silk Emporium for a 30% deposit on SO-0111 | −₹1,07,550 (still short) | none |
 
-The owner can upload a UTF-8 CSV at `/setup`. The existing ledger headers
-(`Party name, Type, Bill amount, Received / Paid, Due date`) are supported, as
-is the downloadable Ripple template with `record_type` rows for `business`,
-`inventory`, `receivable`, `purchase`, `order`, and `expense`. Uploads are
-previewed and validated before anything is written. Replace mode resets the
-business records; merge mode keeps existing records and ignores repeated
-deterministic IDs. CSVs are limited to 2 MB and 2,000 rows.
-In the Engine: `Space` play or pause, `←` `→` one step (one day, or the next day with events when "Skip quiet days" is on), `Shift ←` `Shift →` one week, `Home` `End`, `N` next issue.
+The Risk & Finance tab adds that, if customers keep paying as they have, about **11%** of 200 simulated futures run short
+within 30 days.
 
-Datasheets (priority export): `GET /api/export/party/{id}/datasheet.csv` for one customer or supplier and `GET /api/export/company/datasheet.csv` for the business. Sectioned UTF-8 CSV with a byte-order mark, plain-rupee numbers, ISO dates, formula-safe text.
+---
 
-## Risk and Finance engine (Book > Risk & Finance)
+## What Ripple does today
 
-One engine with two halves that check each other. It reads records and the deterministic engine run; it never writes to the books.
+All of this is built and covered by tests, except where marked experimental.
 
-| Half | Part | What it does | Where it comes from |
-|---|---|---|---|
-| Risk | Predict | Chance of a shortfall in 30, 60 and 90 days, the likely day, who drives it; 36 of the simulated futures are drawn | `risk.py`: each customer's delay is drawn from their own history, the engine re-runs per sample |
-| Risk | Calculate | "Safe to spend": the most that can leave today with the buffer kept on every day up to 7, 14, 30, 45 and 60 days, from the plan and from the 1-in-10 worse future. Each payment coming due is judged: fine, tight, late or blocked | Minimum of the engine's net position (and of the risk fan's P10) minus the buffer |
-| Risk | If I make this payment | A bill: pay on the due date, now, half then the rest, ask for 14 days. A new spend: on the date, a week later, two weeks later. Each option is a real engine run, with the shortfall chance re-run per option, ranked, and openable in the Engine | `guard.payment_options`, fix kinds `PAY_EARLY` and `ADD_PAYMENT` |
-| Risk | Other signals | Customer concentration, overdue pile-up, customers paying later than before, 45-day MSME clock, stock gaps, credit backstop | Records and inventory measures |
-| Finance | Flag | Duplicate payment, paid above the bill, payment not linked to its bill, unusual amount, cash rules (s.269ST, s.40A(3)), bounced and stale cheques. The owner marks each "Looks fine" or "It's real"; false alarms, confirmed issues and misses are counted per check, and the amount check loosens after repeated "fine" | `guard.flags`, table `guard_review` |
-| Finance | Verify | Eight reconciliation checks on every load: no overpaid bill, bill status matches payments, no negative stock, received purchases have stock-in, delivered orders have stock-out and a bill, no dangling links, nothing cleared in the future, the forecast matches the current books | `guard.checks` |
-| Finance | Grow | Spare cash for N days (capital), an early-payment discount to ask a supplier for, a restock that fits (resource). Offered only inside the cautious safe amount; with the assumed yearly return editable | `guard.opportunities` |
-| Both | Trust | Back-test: how often a past payment landed inside the range predicted from earlier ones, against the 80% a 10-90 range should hit; what history the model learned from | `guard.calibration` |
+| Screen | What it does |
+| --- | --- |
+| **Today** | One headline ("Cash runs short on Tue 17 Nov: ₹1,39,550 cannot be paid unless Kaveri Boutique pays ₹1,45,000"), cash now, to receive, to pay, runway, and a "Do today" list: chase, pay, order material. |
+| **Engine** | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline with a day scrubber and an Inspector; *Decisions* replays why the engine ran or blocked each event on each day. A what-if bar runs a scenario and shows the difference. |
+| **Book** | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. |
+| **Khata** | Customers and suppliers with exposure, payment history, 45-day MSME clock and a party drawer. **Remind** opens a reminder in English, Tamil or Hindi with an Open in WhatsApp link; **Record payment**; CSV import. |
+| **Orders** | Sales and purchase orders through their stages, and **"Can I take this order?"**: add a hypothetical order and re-run the engine. |
+| **Inventory** | Materials, products, recipes (bill of materials with wastage), stock movements and what is short for confirmed orders. |
+| **Munim** | A grounded assistant: it answers cash questions from read-only tools and can open views or draft reminders. See [Munim](#munim-the-grounded-assistant). |
+| **Guard** | The payment check ("if I make this payment, what happens?"), and review of suspicious entries: duplicates, overpayments, unusual amounts, cash rules, bounced and stale cheques. Statute references in it are flagged for CA review. |
+| **Setup** | Describe the business in text (read by Groq, shown with the quotes it relied on, approved by the owner) or import a CSV. |
+| **Ripple Voice** *(experimental)* | A Bolna-powered reminder call to a customer, only after explicit owner approval and inside a call window. Never run against a live Bolna account. See [docs/voice](docs/voice/). |
 
-`GET /api/guard` returns all of it, `POST /api/guard/payment-check` runs the dynamic check, `POST /api/guard/flags/review` and `POST /api/guard/missed` record the owner's verdicts. Owner and accountant only.
+<details>
+<summary><b>Screenshots</b> (real captures of the seeded demo, 14 October 2026)</summary>
 
-Product decisions made while adding it (the site had repeated itself and had too many boxes):
-- It lives in **Book** as a tab, not a new page. Book already held the risk and the fixes; the engine completes it.
-- Today lost its three count boxes (from suppliers, to customers, money today): each repeated something in Do today, This week or Orders. It gained one line from this engine.
-- Book's position and goods strips became one sentence: Today already shows cash, receivables, payables and runway.
-- Book's risk panel became a glance with a link; the drivers and the fuller figures moved into the engine.
-- The transactions ledger got its own tab instead of sitting at the bottom of a long page.
-- Offers are never shown beyond the safe amount, so Finance cannot suggest spending cash that Risk needs.
+<table>
+<tr>
+<td width="50%"><b>Today</b><br><img src="docs/assets/screens/today.png" alt="Today page"></td>
+<td width="50%"><b>Engine: flow</b><br><img src="docs/assets/screens/engine-flow.png" alt="Engine flow view with the day scrubber"></td>
+</tr>
+<tr>
+<td><b>Engine: network</b><br><img src="docs/assets/screens/engine-network.png" alt="Engine network view"></td>
+<td><b>Engine: decisions</b><br><img src="docs/assets/screens/engine-decisions.png" alt="Decisions replay"></td>
+</tr>
+<tr>
+<td><b>Book: position</b><br><img src="docs/assets/screens/book-position.png" alt="Book position tab"></td>
+<td><b>Book: ways to fix it</b><br><img src="docs/assets/screens/book-fixes.png" alt="Fix options each evaluated by the engine"></td>
+</tr>
+<tr>
+<td><b>Risk &amp; Finance</b><br><img src="docs/assets/screens/risk-finance.png" alt="Risk and Finance tab"></td>
+<td><b>A fix compared against baseline</b><br><img src="docs/assets/screens/scenario-comparison.png" alt="Scenario comparison in the engine"></td>
+</tr>
+<tr>
+<td><b>Khata</b><br><img src="docs/assets/screens/khata.png" alt="Khata customers"></td>
+<td><b>Party drawer</b><br><img src="docs/assets/screens/party-drawer.png" alt="Party drawer"></td>
+</tr>
+<tr>
+<td><b>Reminder in Tamil</b><br><img src="docs/assets/screens/reminder-composer-tamil.png" alt="Tamil reminder composer"></td>
+<td><b>Munim</b><br><img src="docs/assets/screens/munim.png" alt="Munim answering a cash question"></td>
+</tr>
+<tr>
+<td><b>Orders</b><br><img src="docs/assets/screens/orders.png" alt="Orders"></td>
+<td><b>Can I take this order?</b><br><img src="docs/assets/screens/order-check.png" alt="Order what-if"></td>
+</tr>
+<tr>
+<td><b>Inventory</b><br><img src="docs/assets/screens/inventory.png" alt="Inventory"></td>
+<td><b>Mobile, Tamil UI</b><br><img src="docs/assets/screens/mobile-today-tamil.png" alt="Today on a phone in Tamil" width="260"></td>
+</tr>
+</table>
 
-Voice: Munim listens and speaks English, Hindi, Tamil, Telugu, Kannada, Malayalam, Punjabi, German, Spanish and Chinese through the browser's own speech services (Chrome, Edge and Safari for listening; any browser with an installed voice for reading aloud). Replies in the languages beyond English, Hindi and Tamil are written by the AI service; the template fallback exists for those three only.
+Regenerate them with `e2e/smoke.mjs` (see [Testing](#testing)).
 
-## Ripple Voice (Bolna Buildathon add-on)
+</details>
 
-A phone call that closes the loop from forecast to fact. On Today and on Book's "Why the dip," an overdue
-customer invoice that is part of the first shortfall gets a **Call customer** button. The owner reviews the
-exact Hindi opening line (with an English translation) and the current shortfall, approves the call, and a
-Bolna voice agent phones the customer, asks politely for a payment date, and never argues, threatens or
-invents a number.
+## Where it is going
 
+This is roadmap, **not built**:
+
+- Cash-aware order priority for small manufacturers, starting with carton makers: which order to push first given the cash it releases.
+- Cash-credit / overdraft limit and drawing-power modelling. Today the only financing object is a single-drawdown loan (see [Status](#status-and-known-limitations)).
+- Tally import (today: CSV only).
+- Fix terms configurable per business, replacing the hardcoded defaults: chase list by promise date, supplier stretch, CC drawdown, TReDS cost, own funds by date.
+- CA-facing outputs: stock statement, drawing-power working, CMA draft.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+  R["Records<br/>orders · invoices · stock<br/>recipes · expenses · credit"] --> S["Snapshot builder<br/>events + dependencies"]
+  S --> G["Greedy day-by-day engine<br/>deterministic"]
+  G --> P["Position<br/>net = cash − dues fallen due"]
+  G --> M["Monte Carlo risk<br/>sampled customer delays"]
+  G --> F["Fixes and scenarios<br/>edit a copy, re-run"]
+  P & M & F --> U["Today · Engine · Book<br/>Munim"]
 ```
-Owner approves  ─▶  Bolna places the call  ─▶  Bolna webhook  ─▶  invoice.promised_date written
-                                                                  ─▶  engine re-runs  ─▶  UI shows shortfall before/after
+
+**Rule: every amount and date on screen comes from the engine or the records.** The browser does not compute money, and the
+assistant may not say a number it did not get from a tool.
+
+### 1. Records become a dependency graph
+
+`snapshot/builder.py` turns the records into events with dependencies and a stable hash. A sales order is a chain; a purchase
+order is wired by the supplier's terms.
+
+```mermaid
+flowchart LR
+  PS["PRODUCTION_START"] -->|"+ production days"| PC["PRODUCTION_COMPLETE"] --> DL["DELIVERY"] -->|"+ customer terms"| CR["CASH_RECEIPT"]
 ```
 
-- **The AI never computes.** Every amount and date in the result card comes from the engine
-  (`services.runs`) or from Bolna's own call extraction, never from an estimate.
-- **Guardrails, all server-side** (`backend/app/voice/guardrails.py`): owner approval required, calls only
-  09:00–19:00 Asia/Kolkata (configurable), one call per invoice per day, blocked if the customer asked not
-  to be called again or the invoice is disputed, blocked if not yet overdue or there is no phone number.
-- **`DEMO_PHONE_OVERRIDE`**: when set, every call dials that number instead of the customer's own (for
-  rehearsals and judging); the UI shows a visible "Demo mode" badge whenever this is active.
-- **Idempotent webhook** at `POST /webhooks/bolna?token=...` (outside `/api`, since Bolna cannot send the
-  CSRF header `/api/*` requires). Bolna POSTs several times per call; repeats are no-ops. A poller
-  (`voice_service.poll_pending`) re-asks Bolna directly if no final webhook arrives within a few minutes,
-  through the exact same processing path.
-- **Setup**: `python -m scripts.bolna_setup` creates/updates the agent and its five dispositions from
-  `bolna/agent_prompt_hi.md` and `bolna/extractions.json`, and prints the `BOLNA_AGENT_ID` to put in `.env`.
-  If the Bolna API shape differs from what the script assumes, `bolna/DASHBOARD_SETUP.md` has the manual
-  steps. `python -m scripts.replay_webhook <payload.json>` replays a saved webhook for offline rehearsal —
-  it is always logged and shown in the UI as a replay, never as a live call.
-- Scope is deliberately narrow: outbound calls to customers only, Hindi only, one invoice per call, no
-  batch/bulk calling. See `PLAN_VOICE.md` for the full design, deviations from the original brief, and
-  open issues still to verify against a real Bolna account.
+```mermaid
+flowchart LR
+  P1["SUPPLIER_PAYMENT"] -->|"+ lead time"| A1["INVENTORY_ARRIVAL"]
+  A2["INVENTORY_ARRIVAL"] -->|"+ supplier terms"| P2["SUPPLIER_PAYMENT"]
+```
+
+Advance and on-delivery purchase orders pay first and then wait for the goods (top); credit purchase orders receive the goods
+and then pay after the supplier's terms (bottom). Open customer invoices become fixed-date receipts, supplier bills become
+payments on their due dates, and expenses and credit drawdowns and repayments are events too. Cycles are rejected, and a
+snapshot is capped at 500 events.
+
+### 2. The engine is deterministic and greedy
+
+For each day, the engine repeatedly runs the feasible event that sorts first, until nothing more can run:
+
+1. **Group:** inflows (receipts, arrivals, drawdowns), then goods movement (production complete, delivery), then outflows (supplier payments, expenses, production start, repayments).
+2. Within a group: lower **order priority**, then lower **event priority**, then earlier **due date**, then the event id.
+
+An event runs only when its date has come and its dependencies are satisfied. **Cash never goes below zero**: a payment that
+cannot be afforded is *blocked* with a recorded reason and retried the next day, and a later event that is affordable may run
+in the meantime.
+
+Why greedy and not an optimiser: an owner can follow why each payment waited, the same data always gives the same answer, a
+run takes about 10 ms, and every rule is easy to test. The price is that the schedule is not guaranteed optimal, and the
+500-event cap bounds the size of business it can represent.
+
+The "shortfall" the owner sees is derived afterwards in `services/runs.py`: **net position = engine cash − payments that have
+fallen due but could not be paid**. It can go below zero even though cash cannot. Details: [docs/ENGINE.md](docs/ENGINE.md).
+
+### 3. Risk is a Monte Carlo simulation, not AI
+
+Ripple does not use a trained model for risk. For each customer it takes their own paid-invoice delays (paid date minus due
+date), then runs the engine hundreds of times with sampled delays:
+
+- A customer with `n` paid invoices draws from their own history with weight `n / (n + 5)`, otherwise from every customer's pooled history. A new customer therefore starts from the pool.
+- **200 samples** by default. Overdue invoices only draw delays at least as long as they are already late.
+- Outputs: the chance of a shortfall within 30, 60 and 90 days, and **p10 / p50 / p90** net position per day.
+- **Drivers:** the engine is re-run on the same draws with only one customer paying on terms; their share of the expected shortfall is what disappears.
+- Needs **at least 20 paid customer invoices** in total, otherwise it says `INSUFFICIENT_HISTORY` and shows no probability.
+- Only customer receipts are uncertain. Supplier dates, production and expenses are **not** sampled, so the number means "if customers keep paying the way they have".
+
+Illustration (not a demo figure): a customer with `n = 10` paid invoices is drawn from their own list with probability 10/15
+and from the business-wide pool otherwise, so the sampler leans on their own habit without ignoring the business's. If their
+open invoice is already 12 days late, only delays of 12 days or more can be drawn for it.
+
+### Fix terms are illustrative defaults
+
+Candidate fixes are built in `services/fixes.py` and each is judged by an engine run on an edited copy of the snapshot. The
+commercial terms are **hardcoded illustrative defaults, not negotiated or market terms**: a 2% early-payment discount, a 90%
+invoice-finance advance at 1.5% per 30 days, a 10-day supplier extension and a 30% customer deposit. Making them
+configurable is on the roadmap.
+
+### Munim, the grounded assistant
+
+Munim answers from **15 read-only tools**: `get_position`, `get_runway`, `explain_day`, `explain_event`, `get_risk`,
+`get_guard`, `top_owed`, `get_party`, `list_due`, `run_scenario`, `list_fixes`, `draft_message`, `inventory_status`,
+`glossary`, `open_view`. It cannot change any record.
+
+**Grounding check:** every number in a reply must appear in a tool result from the same turn (single digits are exempt).
+If not, the model is asked once to rewrite, and if it still fails Ripple shows a template answer built from the same tools and
+labels it as one. Without a `GROQ_API_KEY`, Munim always answers from templates. The default model is Groq's
+`openai/gpt-oss-120b`.
+
+---
 
 ## Architecture
 
-> 🌐 **Interactive Blueprint:** Open [docs/architecture.html](docs/architecture.html) in your browser for the full interactive visual topology, engine specifications, and tech stack map.
-
-For the complete engine behavior, snapshot mapping, scheduling policy, result
-contract, scenarios, risk flow, and endpoint reference, see
-[docs/ENGINE.md](docs/ENGINE.md). The lower-level wire contract remains in
-[docs/SIMULATION_CONTRACT.md](docs/SIMULATION_CONTRACT.md).
-
-```
-Browser (React SPA) ──HTTPS, cookie session──▶ FastAPI (one service, same origin)
-                                                 ├─ records (SQLite, every row scoped by business_id)
-                                                 ├─ snapshot builder: records → BusinessSnapshot
-                                                 ├─ simulation core (deterministic contract, plus execution log)
-                                                 ├─ risk engine: samples delays, re-runs the core (worker process)
-                                                 ├─ fixes and scenarios: candidates evaluated by engine runs
-                                                 ├─ Munim: read-only tools, Groq tool calling, number grounding, templates
-                                                 └─ intake: text → facts with quotes → approval → records
+```mermaid
+flowchart LR
+  SPA["React SPA"] -->|"/api · X-Ripple: 1 · session cookie"| API["FastAPI<br/>auth · app · voice routers"]
+  API --> SV["services/"]
+  SV --> SN["snapshot/"] --> RC["records/"] --> DB[("SQLite")]
+  SV --> SIM["simulation/"]
+  SV --> RW["risk worker process"] --> SIM
+  API --> IN["intake/"] --> GQ["Groq (optional)"]
+  SV -->|Munim| GQ
+  API --> VO["voice/"] <--> BO["Bolna (optional, experimental)"]
+  SPA -.-> SP["Browser speech API"]
 ```
 
-
-Recompute pipeline: every write bumps the business's data version, which invalidates the cached run. The next read
-rebuilds the snapshot and runs the engine (about 10 ms), and a risk run is queued two seconds later in a worker process.
-Every baseline and scenario run is stored (`sim_run`) with its snapshot hash and its engine and schema versions.
-
-| Path | What |
-|---|---|
-| `backend/app/simulation/` | Engine (contract `simulation.contract.v1`), validation, transformations, comparison |
-| `backend/app/snapshot/builder.py` | Records → snapshot, stable IDs, labels (PRD 10) |
-| `backend/app/services/runs.py` | Cached baseline, net position, runway, buffer breach |
-| `backend/app/services/risk.py` | Delay sampling, Monte Carlo, drivers (PRD 11) |
-| `backend/app/services/fixes.py` | Fix candidates and their evaluation |
-| `backend/app/services/munim.py` | Assistant tools, LLM loop, grounding check, template answers |
-| `backend/app/services/messages.py` | Fixed en/ta/hi message templates, `wa.me` links |
-| `backend/app/records/seed.py` | Mahalakshmi Fabrics persona dataset (synthetic) |
-| `frontend/src/lib/format.ts` | The only place paise become rupees |
-
-## Stack and supported environments
-
-- Backend: Python 3.14 (tests pass on 3.14.5), FastAPI, Pydantic v2, SQLite through the standard library `sqlite3`,
-  Groq SDK. Passwords are hashed with `hashlib.scrypt`.
-- Frontend: React 18, Vite 5, TypeScript (strict), TanStack Query, Zustand, React Flow (`@xyflow/react`), Radix
-  Dialog and Popover, cmdk, i18next, Phosphor icons, self-hosted Anek (Latin, Tamil, Devanagari) and IBM Plex Mono.
-- Browsers: latest Chrome, Edge, Firefox and Safari, on phone (Today, Khata, Book) and desktop. Voice input needs a
-  Chromium browser and is hidden elsewhere.
-
-## Run locally
-
-Backend, from this directory:
-
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as FastAPI
+  participant R as Run cache
+  participant E as Snapshot and engine
+  B->>A: GET /api/today (session cookie)
+  A->>A: resolve user, role, business_id
+  A->>R: baseline(business_id)
+  alt cached for this data version
+    R-->>A: cached run
+  else miss
+    R->>E: build snapshot, validate, simulate
+    E-->>R: result and execution log (stored in sim_run)
+    R-->>A: run
+  end
+  A->>A: headline, do-today list, week strip, risk and Guard briefs
+  A-->>B: JSON (money removed for supervisors)
 ```
+
+| Folder | Responsibility |
+| --- | --- |
+| `backend/app/api/` | Routes: `auth_routes.py`, `app_routes.py`, `voice_routes.py` |
+| `backend/app/core/` | SQLite schema and helpers, sessions, roles, rate limits |
+| `backend/app/records/` | Every write to business records; CSV import; demo seed |
+| `backend/app/snapshot/` | Records to `BusinessSnapshot` |
+| `backend/app/simulation/` | The deterministic engine, validation, scenarios, comparison |
+| `backend/app/services/` | Cached runs, derived position, risk, fixes, Guard, Munim, message templates |
+| `backend/app/intake/` | Free text to business facts, in-memory drafts |
+| `backend/app/voice/` | Ripple Voice (experimental) |
+| `frontend/src/` | React app ([frontend/README.md](frontend/README.md)) |
+
+More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Data model
+
+SQLite with 20 tables. **Money is integer paise** (₹1,25,000 is `12500000`), rates are **basis points**, quantities are
+integers in a base unit. Integers keep money sums exact; floating point cannot. Relationships are logical (no declared foreign
+keys, enforced in application code) and every query is scoped by `business_id`.
+
+```mermaid
+erDiagram
+  business ||--o{ user : has
+  business ||--o{ party : has
+  user ||--o{ session : opens
+  party ||--o{ invoice : "billed / owes"
+  party ||--o{ sales_order : "customer"
+  party ||--o{ purchase_order : "supplier"
+  sales_order ||--o{ invoice : "order_id"
+  invoice ||--o{ txn : "paid by"
+  product ||--o{ recipe_line : needs
+  material ||--o{ recipe_line : "used in"
+  material ||--o{ purchase_order : buys
+  business ||--o{ credit_facility : has
+  business ||--o{ sim_run : stores
+  business ||--o{ risk_run : stores
+```
+
+The rest of the tables are `stock_movement`, `recurring_expense`, `scheduled_expense`, `assistant_turn`, `guard_review`
+and `voice_call`. Every table and column: [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
+
+## Tech stack
+
+| Layer | Choice (version) | Why | Trade-off |
+| --- | --- | --- | --- |
+| API | FastAPI 0.168.1, Pydantic 2.13.5, uvicorn 0.57.0 | Typed request models and automatic OpenAPI; fast enough for a 10 ms engine | One process, because state is in memory |
+| Database | SQLite (standard-library `sqlite3`) | Zero set-up, one file, enough at this scale | Single node; would move to Postgres with real migrations before multiple replicas |
+| Engine | Plain Python, no numeric library | Small, allocation-light, deterministic, easy to audit | Not an optimiser |
+| UI | React 18.3.1, TypeScript 5.6 (strict), Vite 5.4 | Familiar and type-checked | |
+| Data fetching / state | TanStack Query 5.104, Zustand 5.0 | Server state cached by key; a small client store | |
+| Routing | React Router 6.30 | Stable | An advisory needs v7 to fix (see [Known issues](docs/KNOWN_ISSUES.md)) |
+| Flow diagram | @xyflow/react 12.12 | The Engine's flow view; layout is computed on the server | |
+| i18n | i18next 26 + react-i18next | UI in English, Tamil and Hindi | Three UI languages only |
+| Palette and dialogs | cmdk 1.1, Radix Dialog and Popover | Accessible primitives | |
+| Charts | Hand-drawn SVG | A few chart types with exact control over the runway, fan and markers; no extra dependency | More code to maintain than a library |
+| LLM | Groq: `openai/gpt-oss-20b` for intake, `openai/gpt-oss-120b` for Munim | Low latency and cost for short, tool-using answers | A hosted dependency; both features fall back to reviewed facts and templates without a key |
+| Voice calls | Bolna | Hindi voice agent with webhooks | **Experimental**, never run against a live account |
+| Deployment | One Docker container, Railway | One origin, a volume for SQLite | Single replica |
+
+## API overview
+
+Three routers; every route is under `/api` except the Bolna webhook. Full tables: [docs/API.md](docs/API.md). OpenAPI:
+[docs/openapi.json](docs/openapi.json), or `/docs` on a running server.
+
+| Group | Main endpoints | Who |
+| --- | --- | --- |
+| Auth | `POST /api/auth/login`, `/auth/demo`, `/auth/signup`, `GET /api/me`, `/sessions` | public / any role |
+| Today and Book | `GET /api/today`, `/book/summary`, `/alerts`, `/risk/forecast`, `/fixes` | owner, accountant (alerts: any role) |
+| Engine | `GET /api/engine/run`, `/engine/graph`, `/engine/day/{day}`, `POST /engine/scenario`, `/fixes/evaluate`, `/orders/what-if` | owner, accountant |
+| Records | `/api/parties`, `/invoices`, `/transactions`, `/sales-orders`, `/purchase-orders`, `/materials`, `/recipes/{id}`, `/stock-movements` | owner, accountant (stock, order stages: any role) |
+| Guard | `GET /api/guard`, `POST /guard/payment-check`, `/guard/flags/review` | owner, accountant |
+| Setup | `POST /api/setup/draft`, `/setup/approve`, `/setup/csv/preview`, `/setup/csv/approve` | owner |
+| Munim | `POST /api/assistant/chat` | any role |
+| Engine as a pure function | `POST /api/simulation/run`, `/simulation/compare` | owner, accountant |
+| Voice (experimental) | `/api/voice/calls`, `POST /webhooks/bolna` | owner, accountant; webhook by secret token |
+
+## Security and data handling
+
+- Sessions are cookies set by the server; roles are **owner**, **accountant** and **supervisor**. Supervisors never receive money: every response is stripped of keys ending `_paise`.
+- Every query is scoped by the signed-in user's `business_id`, never one sent by the client.
+- Writes need an `X-Ripple: 1` header (CSRF defence) and bodies are limited to 256 KB.
+- Login, demo creation, AI calls and engine endpoints are rate limited (in process memory).
+- "Open demo business" creates a private copy of the demo, deleted after 24 hours.
+- Ripple stores only what the owner enters or imports. **There is no bank connection.**
+- Ripple makes no compliance or certification claims. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
+---
+
+## Quickstart
+
+Requirements: Python 3.14 (the Docker image uses 3.14.5) and Node 22.
+
+```bash
+# backend
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-uvicorn backend.app.main:app --reload
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --env-file .env   # drop --env-file if you have no .env
 ```
 
-The database is created at `data/ripple.db` on first start and the shared demo business is seeded automatically.
+Open http://127.0.0.1:8000 and press **Open demo business** (this needs the built frontend, next step). The demo is seeded on
+first start and the database is created at `data/ripple.db`.
 
-Frontend, in a second terminal:
-
-```
-cd frontend
-npm ci
-npm run dev          # http://localhost:5173, proxies /api to :8000
-npm run build        # production build into frontend/dist, served by FastAPI at /
-```
-
-Vite cannot build from a folder whose path contains `#`. If your checkout path has one (for example `M# 2026`),
-clone to a path without `#` or build from a copy.
-
-## Deployment
-
-One container serves the API and the built SPA from one origin (`Dockerfile`, `railway.json`).
-
-1. Create a Railway service from this repository; it builds the `Dockerfile`.
-2. Attach a persistent volume at `/data` (the SQLite file lives there).
-3. Set `DEMO_PASSWORD` and, optionally, `GROQ_API_KEY`. Keep one replica.
-4. Health check: `GET /api/health`.
-
-Render works the same way with a persistent disk at `/data`. The Dockerfile has not yet been built on a team machine
-(Docker is not installed on the build laptop), so do one deploy well before Checkpoint 1.
-
-## Environment variables
-
-See `.env.example`. `GROQ_API_KEY` is optional: without it, the set-up screen cannot read descriptions (the API still accepts reviewed facts) and Munim answers
-from templates, labelled as such on screen. Others: `DATABASE_URL`, `DEMO_PASSWORD`, `ALLOWED_ORIGINS`,
-`COOKIE_SECURE`, `TRUST_PROXY`, `TRUSTED_PROXY_HOPS`, `RISK_SAMPLES`, `RISK_DRIVER_SAMPLES`, `RISK_FIX_SAMPLES`, `RISK_PROCESSES`, `MAX_SANDBOXES`,
-`RIPPLE_TODAY`, `PUBLIC_BASE_URL` (the site's own address, used for the share image and the sitemap; leave empty to use the address each request came to).
-
-## Database
-
-SQLite, created automatically on start (schema in `backend/app/core/db.py`). Money columns are integer paise. The
-shared demo business is seeded on first start; owners can restore it from Settings > Data > Load demo data.
-
-## Tests
-
-```
-python -m unittest discover -s tests -v        # 190+ backend tests: engine, intake, builder, risk, fixes, API, security, audit regressions, a schema-driven fuzz
-cd frontend && npx vitest run                  # money and date formatting, input checks, voice helpers, flow line routing
-                                               # (a repo path containing '#' breaks Vite: run from a copy at a plain path)
-cd e2e && npm install && node smoke.mjs shots  # browser smoke against a running server (RIPPLE_URL, BROWSER_PATH)
-                                               # also: regression-trackA.mjs, regression-trackB.mjs (user journeys), audit-controls.mjs (click every control),
-                                               # audit-a11y.mjs (axe, contrast, overflow, titles), audit-keyboard.mjs, audit-speed.mjs
-node postman/build_collection.py               # then: newman run postman/collections/ripple-api.json --env-var base_url=http://localhost:8000
-python -m scripts.bench_engine                 # E-5: one engine run and one risk refresh on the demo data
+```bash
+# frontend: either build once and let the backend serve it ...
+cd frontend && npm ci && npm run build
+# ... or run the dev server with hot reload (http://localhost:5173, proxies /api to :8000)
+npm run dev
 ```
 
-Measured on the build laptop: one engine run on the demo data (52 events, 90 days) takes about 9 ms. A full risk
-refresh (200 samples, plus 30 per customer for drivers) takes about 4 s in a worker process, and API responses stay
-under 200 ms while it runs.
+```bash
+# Docker
+docker build -t ripple .
+docker run -p 8000:8000 -v ripple-data:/data -e TRUST_PROXY=0 -e DEMO_PASSWORD='choose-one' ripple
+```
 
-## Security notes (Bug Bounty)
+The app does **not** load `.env` by itself (only Munim reads it for its own settings). Pass it with `uvicorn --env-file .env`
+or `docker run --env-file .env`. Without a proxy set `TRUST_PROXY=0`; behind one, keep `TRUST_PROXY=1` and set
+`TRUSTED_PROXY_HOPS` to the number of proxies. Without `GROQ_API_KEY`, Munim answers from templates and Setup accepts only
+reviewed facts. The shared demo accounts (`owner@`, `accountant@`, `supervisor@ripple.demo`) use `DEMO_PASSWORD`; its built-in
+default is public in the source, so always set your own in a deployment.
 
-- Sessions are random tokens stored hashed on the server, sent as `HttpOnly`, `SameSite=Lax` cookies. Login errors are generic.
-- Roles are enforced by the API; supervisors' responses have every `*_paise` field removed on the server.
-- `business_id` always comes from the session. Another business's IDs return 404.
-- Writes require an `X-Ripple: 1` header (blocks cross-site form posts). Bodies are limited to 256 KB, counted as they arrive (a body sent in
-  chunks is cut off too), and validated by Pydantic: lengths, whole-number money (a string such as "100" is refused), dates between 2000 and 2100.
-- The shared demo accounts cannot change the team or reset the shared business, so one tester cannot lock the others out.
-- A pending cheque holds its amount against the bill, so two cheques cannot pay the same money twice; it counts as cash only when marked cleared.
-- Rate limits: login 10 per minute per IP; Munim and set-up 20 per minute per user and 60 per hour per IP; demo
-  copies 6 per minute per IP.
-- CSP, `X-Frame-Options: DENY` and `nosniff` on every response; no stack traces in errors; CSV exports neutralise formulas.
-- Munim has no write tools; tool results are wrapped as data; any prepared action needs a click in the normal UI.
-- "Open demo business" gives each visitor a private copy, so one tester cannot wipe the demo for others.
+### Environment variables
 
-## Known limitations
+Live variables only; see [.env.example](.env.example).
 
-- The engine is a documented greedy daily policy, not an optimiser. "Optimal funding" stays unsupported.
-- The risk engine samples customer payment timing only; supplier-side dates are not sampled in v1.
-- The demo's payment history is synthetic. Risk numbers show the method working, not predictive accuracy.
-- Tamil and Hindi UI strings and message templates were written by the build team and need review by a fluent speaker. Screens and message drafts exist in English, Tamil and Hindi only; Munim's voice and replies cover ten languages.
-- Voice quality depends on the device: a language with no installed voice cannot be read aloud (Settings > Voice says so), and listening needs a network connection because the browser's speech service does the recognition.
-- Undoing a delivery is refused once a payment is recorded against its invoice, and undoing a stage is refused when the stock it created has since been used.
-- Only the navigation, Today and Book labels are translated into Tamil and Hindi; the other screens show English text until a fluent speaker supplies reviewed translations.
-- Page speed on a slow phone connection (4x CPU slowdown, 1.6 Mbps): largest paint about 2.5 to 3.3 seconds, layout shift under 0.1. Settings loads Tamil and Devanagari fonts when their language names are shown.
-- Excel import, receipt image upload, WhatsApp and SMS notifications, and bank feeds are not built.
-- One business shape only: buy materials, produce, deliver, collect on credit.
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | `data/ripple.db` | SQLite file (`/data/ripple.db` in the Docker image) |
+| `DEMO_PASSWORD` | built-in default | Password of the three shared demo accounts |
+| `GROQ_API_KEY` | none | Enables intake reading and AI Munim. Optional |
+| `GROQ_MODEL`, `ASSISTANT_MODEL`, `ASSISTANT_PROVIDER`, `SNAPSHOT_EXTRACTOR` | `openai/gpt-oss-20b` (intake), `openai/gpt-oss-120b` (Munim), `groq`, `groq` | Models and providers (`ASSISTANT_PROVIDER=none` forces templates). Munim uses `ASSISTANT_MODEL`, then `GROQ_MODEL`, then its default |
+| `TRUST_PROXY`, `TRUSTED_PROXY_HOPS` | `1`, `1` | How the client address is read for rate limits |
+| `COOKIE_SECURE` | `auto` | `auto`, `true` or `false` |
+| `ALLOWED_ORIGINS` | empty | Only if the frontend is on another origin |
+| `PUBLIC_BASE_URL` | empty | Site address for the share image and sitemap; Ripple Voice needs it for its webhook URL |
+| `RISK_SAMPLES`, `RISK_DRIVER_SAMPLES`, `RISK_FIX_SAMPLES` | `200`, `30`, `100` | Monte Carlo sample counts |
+| `RISK_PROCESSES`, `RISK_WORKERS` | `1`, `1` | Risk worker processes (0 = in the API process) and threads |
+| `MAX_SANDBOXES` | `400` | Cap on live demo copies |
+| `RIPPLE_TODAY` | real date | Pin "today" (the screenshots use `2026-10-14`) |
+| `FRONTEND_DIST` | `frontend/dist` | Built frontend to serve |
+| `BOLNA_API_KEY`, `BOLNA_AGENT_ID`, `BOLNA_WEBHOOK_SECRET`, `BOLNA_AUTH_SCHEME`, `BOLNA_IP_ALLOWLIST`, `DEMO_PHONE_OVERRIDE`, `CALL_WINDOW_START`, `CALL_WINDOW_END` | | Ripple Voice (experimental); demo businesses can only dial `DEMO_PHONE_OVERRIDE` |
 
-## Decisions taken during the build
+### Deployment
 
-| PRD item | What was built | Why |
-|---|---|---|
-| Q1: where "+₹22.1L" came from | The old build computed its fix table in the browser (`frontend/src/data/fixes.ts`, a JavaScript re-simulation), not in the engine | Removed; every fix value now comes from an engine run |
-| E-1 execution log | Optional `execution_log` on `SimulationResult`, off by default. The Decisions view reads it; nothing is reconstructed | Additive and contract-compatible |
-| E-5 run time | Engine hot path made allocation-free with identical results (all original engine tests unchanged): about 9 ms per run | Risk needed it |
-| Risk drivers | A driver's share is the part of the expected shortfall that disappears when only that customer pays on terms, on the same random draws | With the first shortfall on day 34, a "30-day chance" was too coarse to rank drivers |
-| Early-payment discount, extension, invoice finance | Evaluated by the engine on a copy of the snapshot with the stated edit (discount, moved due date, fee), recorded as an assumption | The five transformations cannot change an amount or move a supplier payment |
-| Overdue receivables | Timed at the date the customer promised (if the owner recorded one), else the due date, else today | PRD 10.1 plus the owner's promise date |
-| SQLModel | Standard library `sqlite3` with a thin helper | Fewer moving parts on Python 3.14 |
-| Flow layout | Deterministic lane and row packing on the server instead of ELK | Positions are fixed by data, so no general layout engine is needed |
-| Charts | Hand-drawn SVG instead of visx | Full control of marks, one dependency fewer |
+The repo ships a `Dockerfile` and `railway.json` for [Railway](https://railway.app): create a service from the repo, attach a
+persistent volume at `/data`, set `DEMO_PASSWORD` (and optionally `GROQ_API_KEY`), and keep **one replica** (rate limits, the run
+cache, risk jobs and intake drafts live in process memory). The health check is `GET /api/health`. Render, Fly.io or any VM
+with Docker works the same way. No public instance is running right now.
 
-## AI tools disclosed
+## Testing
 
-- In the product: Groq-hosted LLMs for intake extraction and for Munim (tool calling). They never compute money or dates.
-- In development: the team used AI coding assistants (including Claude Code) to write and review code and documents.
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q                 # backend: 238 passed, 1 skipped (about 9 minutes)
+cd frontend && npm ci && npm run build && npm test   # tsc -b type check, then 92 vitest tests
+```
 
-## Third-party resources and synthetic data
+The backend suite covers the engine (fixtures and independent arithmetic checks), the API and role redaction, input fuzzing of
+every route, Guard, Munim's provider handling, fix scenarios, CSV import and Ripple Voice with Bolna mocked. Known thin areas:
+CSV import and the live Groq extractor. Browser journeys live in `e2e/`:
 
-Libraries are listed in `requirements.txt` and `frontend/package.json`. Fonts: Anek (Ek Type, OFL) and IBM Plex Mono
-(OFL), self-hosted. Mahalakshmi Fabrics, its parties, phone numbers, GSTINs, Udyam numbers and payment history are
-fictional.
+```bash
+cd e2e && npm ci
+RIPPLE_URL=http://127.0.0.1:8000 BROWSER_PATH=/path/to/chrome node smoke.mjs ../docs/assets/screens
+```
+
+`BROWSER_PATH` is optional if Playwright's Chromium is installed (`npx playwright-core install chromium`).
+
+**Performance** (`python -m scripts.bench_engine`, Windows 11, Intel i5-1135G7, 32 GB, Python 3.14.5, otherwise idle machine):
+one engine run on the 52-event, 90-day demo takes about **10 ms** (10.6 and 9.9 ms in two runs); a full risk refresh with
+N = 200 and the per-customer driver runs (M = 30) took about 5 s.
+
+## Project structure
+
+```text
+backend/app/        api/ core/ records/ snapshot/ simulation/ services/ intake/ voice/ main.py
+frontend/           React app (src/pages, src/engine, src/guard, src/components, src/lib)
+tests/              pytest suite (support.py sets the test environment)
+e2e/                Playwright scripts (smoke, regression, audits)
+fixtures/           simulation fixtures and examples
+scripts/            bench_engine.py, gen_docs.py, bolna_setup.py, replay_webhook.py
+bolna/              agent prompt and extraction schema for Ripple Voice
+docs/               ARCHITECTURE, DATA_MODEL, ENGINE, API, KNOWN_ISSUES, engine/, voice/, assets/
+Dockerfile  railway.json  requirements.txt  requirements-dev.txt
+```
+
+---
+
+## Status and known limitations
+
+Ripple is at the **pre-pilot** stage. Honestly:
+
+- **No users yet**, and the demo business is synthetic. Nothing here has been validated with a real manufacturer's books.
+- **CSV import only.** There is no Tally import.
+- **No cash-credit / overdraft model.** There is no limit, drawing power or revolving credit. The only financing object is `credit_facility`: a single drawdown with a bullet repayment and simple interest, used only in fix scenarios. The demo's "Canara Bank overdraft" is that single-drawdown loan.
+- **Fix terms are hardcoded illustrative defaults** (see above).
+- **Risk samples only customer receipts**, and needs at least 20 paid invoices.
+- **Ripple Voice is experimental** and has never been run against a live Bolna account.
+- **Single node.** SQLite, in-memory state, one worker; there are no real database migrations and no foreign keys.
+- **UI in three languages** (English, Tamil, Hindi), with some strings still English (for example the "Call customer" button). **Voice input and the Munim assistant accept 10 language codes** (English, Hindi, Tamil, Telugu, Kannada, Malayalam, Punjabi, German, Spanish, Chinese) through the browser's speech API; reminder and assistant fallback templates exist for English, Tamil and Hindi.
+- **Tax references need a CA's check.** The text now cites Section 37(2)(g) of the Income-tax Act, 2025 (earlier Sec 43B(h) of the 1961 Act), and Guard cites s.269ST and s.40A(3). All are marked `TODO(CA): verify`.
+
+Open issues and bugs: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+
+## Team and history
+
+Ripple is built by **Chirantan Shalya** (CEO) and **Parthiv Prashant** (CTO).
+
+It began at the M#2026 hackathon, where team HitNRun built the first version and placed in the Top 10 of 500+ teams. Thanks to
+everyone on that team. The hackathon-era repository is preserved: the `hackathon-final` tag and the `archive/hackathon-2026`
+branch hold exactly what was there before this cleanup, including the audit reports and patches removed from `main`.
+
+Contact: `<add founders' email>`
+
+## License
+
+Proprietary. Copyright (c) 2026 Ripple (Chirantan Shalya, Parthiv Prashant). The source is visible for evaluation only; see
+[LICENSE](LICENSE).
