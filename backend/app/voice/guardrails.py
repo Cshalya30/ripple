@@ -10,7 +10,7 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from ..core.db import today
+from ..core.db import query_one, today
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -67,6 +67,15 @@ def resolve_phone(party: dict[str, Any]) -> str | None:
 
 def demo_mode() -> bool:
     return bool(os.getenv("DEMO_PHONE_OVERRIDE", "").strip())
+
+
+def check_not_demo_business(business_id: str) -> None:
+    """Demo and sandbox businesses carry made-up customer numbers that are valid-format Indian mobiles. They may only
+    dial through DEMO_PHONE_OVERRIDE, so a demo user can never ring a stranger."""
+    from ..api.auth_routes import DEMO_BUSINESS  # lazy: the api package imports this one
+    row = query_one("SELECT is_sandbox FROM business WHERE id = ?", (business_id,))
+    if (business_id == DEMO_BUSINESS or (row and row["is_sandbox"])) and not demo_mode():
+        raise GuardrailError("DEMO_CALLS_DISABLED", "Demo businesses cannot place real calls. Set DEMO_PHONE_OVERRIDE to a number you own to try Ripple Voice.")
 
 
 def run_all(invoice: dict[str, Any], party: dict[str, Any]) -> None:

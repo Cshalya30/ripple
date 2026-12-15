@@ -16,7 +16,7 @@ WEBHOOK_SECRET = "test-secret"
 
 
 class VoiceWebhookBase(unittest.TestCase):
-    ENV_KEYS = ("BOLNA_WEBHOOK_SECRET", "BOLNA_IP_ALLOWLIST", "CALL_WINDOW_START", "CALL_WINDOW_END")
+    ENV_KEYS = ("BOLNA_WEBHOOK_SECRET", "BOLNA_IP_ALLOWLIST", "CALL_WINDOW_START", "CALL_WINDOW_END", "DEMO_PHONE_OVERRIDE")
 
     def setUp(self):
         # These are process-wide env vars; save and restore them in tearDown so a later test module
@@ -24,6 +24,7 @@ class VoiceWebhookBase(unittest.TestCase):
         self._saved_env = {key: os.environ.get(key) for key in self.ENV_KEYS}
         os.environ["BOLNA_WEBHOOK_SECRET"] = WEBHOOK_SECRET
         os.environ["BOLNA_IP_ALLOWLIST"] = "false"
+        os.environ["DEMO_PHONE_OVERRIDE"] = "9000000000"  # sandbox businesses only dial through the override (Bolna is mocked)
         os.environ["CALL_WINDOW_START"], os.environ["CALL_WINDOW_END"] = "0", "24"
         self.c = sandbox()
         email = self.c.get("/api/me").json()["user"]["email"]
