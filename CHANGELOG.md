@@ -5,6 +5,8 @@
 ### Polish
 
 - Added: Dependabot, CI concurrency and job timeouts, README contact slot, `main` branch badge.
+- Changed: the shell, Today, Book, Khata and the voice-call dialog read their strings from `lib/i18n.ts` (English, Tamil, Hindi); a vitest check keeps the three dictionaries in step. The UI claim stays "partial".
+- Added: a startup warning when the app looks deployed and `PUBLIC_BASE_URL` is unset (link previews would have no image).
 - Changed: `.env` is loaded once at startup (`core/env.py`); real environment variables win; Munim's private `.env` reader is removed.
 
 ### Security fixes before the public demo

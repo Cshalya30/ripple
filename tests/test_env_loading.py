@@ -50,5 +50,23 @@ class EnvFileTests(unittest.TestCase):
         self.assertFalse(hasattr(munim, "ENV_FILE"))
 
 
+
+class PublicBaseUrlWarningTests(unittest.TestCase):
+    def test_warns_when_deployed_without_a_public_url(self):
+        from backend.app import main
+        with mock.patch.dict(os.environ, {"RIPPLE_ENV": "production", "PUBLIC_BASE_URL": ""}):
+            with self.assertLogs("ripple", level="WARNING") as captured:
+                self.assertTrue(main.warn_if_previews_will_have_no_image())
+        self.assertIn("PUBLIC_BASE_URL", "\n".join(captured.output))
+
+    def test_silent_with_a_public_url_or_on_a_developer_machine(self):
+        from backend.app import main
+        with mock.patch.dict(os.environ, {"RIPPLE_ENV": "production", "PUBLIC_BASE_URL": "https://ripple.example.com"}):
+            self.assertFalse(main.warn_if_previews_will_have_no_image())
+        env = {k: v for k, v in os.environ.items() if k not in ("RIPPLE_ENV", "PUBLIC_BASE_URL", "RAILWAY_ENVIRONMENT", "RENDER", "FLY_APP_NAME", "KUBERNETES_SERVICE_HOST")}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(Path, "exists", return_value=False):
+            self.assertFalse(main.warn_if_previews_will_have_no_image())
+
+
 if __name__ == "__main__":
     unittest.main()

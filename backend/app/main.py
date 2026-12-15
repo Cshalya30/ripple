@@ -34,6 +34,21 @@ log = logging.getLogger("ripple")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
+def looks_deployed() -> bool:
+    """True on a hosting platform or in a container, or when RIPPLE_ENV=production; false on a developer's machine."""
+    markers = ("RAILWAY_ENVIRONMENT", "RENDER", "FLY_APP_NAME", "KUBERNETES_SERVICE_HOST")
+    return os.getenv("RIPPLE_ENV") == "production" or any(os.getenv(m) for m in markers) or Path("/.dockerenv").exists()
+
+
+def warn_if_previews_will_have_no_image() -> bool:
+    """og:image is only absolute when PUBLIC_BASE_URL starts with http, and link previews (WhatsApp, LinkedIn) need an absolute URL."""
+    if os.getenv("PUBLIC_BASE_URL", "").startswith("http") or not looks_deployed():
+        return False
+    log.warning("startup: PUBLIC_BASE_URL is not set, so link previews on WhatsApp and LinkedIn will show no image. "
+                "Set it to the public URL, for example https://your-app.example.com")
+    return True
+
+
 class RedactWebhookToken(logging.Filter):
     """The Bolna webhook secret travels in the query string, so uvicorn's access log would print it. Mask it in every argument."""
 
@@ -65,6 +80,7 @@ async def lifespan(_: FastAPI):
     log.info("startup: demo ready, %s expired sandboxes removed", removed)
     log.info("startup: TRUST_PROXY=%s TRUSTED_PROXY_HOPS=%s (forwarded headers %s)", int(trust_proxy()), trusted_hops(),
              "trusted" if trust_proxy() else "ignored")
+    warn_if_previews_will_have_no_image()
     voice_service.start_background_poller()  # no-op without BOLNA_API_KEY (e.g. in tests)
     demo_service.start_reseeder()  # self-heal for the shared demo; SHARED_DEMO_RESEED_HOURS=0 turns it off
     yield
