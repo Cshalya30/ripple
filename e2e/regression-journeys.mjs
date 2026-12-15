@@ -1,10 +1,16 @@
 // User journeys: forms, dialogs, destructive steps (cancel and confirm), orders, inventory, settings, setup, legal pages, languages.
-// Usage: RIPPLE_URL=http://localhost:8766 node regression-journeys.mjs <outDir>
+// Usage: DEMO_PASSWORD=<the server's DEMO_PASSWORD> RIPPLE_URL=http://localhost:8766 node regression-journeys.mjs <outDir>
 // Each check prints PASS or FAIL and is recorded in <outDir>/regression-journeys.json. All data is synthetic, in private demo sandboxes.
 import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
+// The shared demo accounts have no built-in password: start the server and this script with the same DEMO_PASSWORD.
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD
+if (!DEMO_PASSWORD) {
+  console.error('Set DEMO_PASSWORD to the password the server was started with (section 10 signs in as the shared supervisor).')
+  process.exit(2)
+}
 const OUT = process.argv[2] || 'audit-out'
 fs.mkdirSync(OUT, { recursive: true })
 const browser = await launchBrowser()
@@ -520,7 +526,7 @@ const api = async (page, method, path, body) => page.evaluate(async ([m, p, b]) 
   const page = await newPage()
   await page.goto(`${BASE}/login`)
   await page.getByLabel('Email').fill('supervisor@ripple.demo')
-  await page.getByLabel('Password', { exact: true }).fill(process.env.DEMO_PASSWORD || 'ripple-demo-2026')
+  await page.getByLabel('Password', { exact: true }).fill(DEMO_PASSWORD)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.waitForURL('**/app/orders', { timeout: 10000 })
   await check('supervisor: lands on Orders, sees no rupee sign anywhere on Orders and Inventory', async () => {

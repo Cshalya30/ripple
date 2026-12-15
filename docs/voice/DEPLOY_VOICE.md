@@ -27,6 +27,12 @@ In the Railway service's Variables tab, in addition to whatever is already set f
 | `CALL_WINDOW_START` / `CALL_WINDOW_END` | `9` / `19` normally; widen temporarily if rehearsing outside that window |
 | `BOLNA_IP_ALLOWLIST` | `false` while testing; consider `true` once the webhook is confirmed working |
 
+Notes for a public demo:
+
+- Do **not** set `BOLNA_API_KEY` on a public deployment. If you do, set `DEMO_PHONE_OVERRIDE` to a team phone: demo and sandbox businesses can only dial that number, and the shared demo business cannot place calls at all.
+- `BOLNA_IP_ALLOWLIST=true` checks the address the app derives with `TRUST_PROXY` / `TRUSTED_PROXY_HOPS` (see the README), so set those correctly first.
+- The webhook secret is in the URL's query string (`?token=...`). It is compared in constant time and masked in the access log, but treat it as a secret anyway and rotate it if a URL leaks.
+
 After setting these, redeploy (Railway redeploys automatically on a variable change, or trigger one
 manually).
 

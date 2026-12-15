@@ -109,7 +109,7 @@ export function errorText(error: unknown): string {
     CONFIRMATION_MISMATCH: 'Type the business name exactly to confirm.',
     FORBIDDEN_FOR_ROLE: 'Your role cannot do this.',
     NOTE_REQUIRED: 'Stock adjustments need a note.',
-    DEMO_CAPACITY: 'Too many demo copies right now. Sign in with the demo owner account instead.',
+    DEMO_CAPACITY: 'Too many demo copies right now. Please try again in a few minutes.',
     EMAIL_TAKEN: 'That email already has an account.',
     CANNOT_INVITE: 'That email cannot be invited. Use a different address.',
     SHARED_DEMO_PROTECTED: 'This is the shared demo business, so its team and data cannot be changed. Use Open demo business for your own copy.',

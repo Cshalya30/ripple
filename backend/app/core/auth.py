@@ -22,6 +22,9 @@ COOKIE = "ripple_session"
 SESSION_DAYS = 7
 ROLES = ("OWNER", "ACCOUNTANT", "SUPERVISOR")
 
+# The one credentialed demo business, seeded at startup. Everyone who can sign in to its three accounts shares it.
+SHARED_DEMO_BUSINESS = "mahalakshmi"
+
 DEFAULT_PREFS = {
     "language_ui": "en", "language_assistant": "en", "language_messages": "en",
     "theme": "night", "text_size": "M", "density": "auto", "number_format": "indian",
@@ -61,6 +64,12 @@ class Principal:
     is_sandbox: bool
 
 
+def not_shared_demo(principal: Principal) -> None:
+    """Refuse a destructive or bulk action on the shared demo business (sandbox copies are private and stay fully editable)."""
+    if principal.business_id == SHARED_DEMO_BUSINESS and not principal.is_sandbox:
+        raise HTTPException(status_code=403, detail={"code": "SHARED_DEMO_PROTECTED"})
+
+
 def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -85,8 +94,7 @@ def _secure(request: Request) -> bool:
         return True
     if setting in ("0", "false", "no"):
         return False
-    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
-    return proto == "https"
+    return request_is_https(request)
 
 
 def end_session(request: Request, response: Response, everywhere: bool = False) -> None:
@@ -176,24 +184,47 @@ class RateLimiter:
 limiter = RateLimiter()
 
 
+def trust_proxy() -> bool:
+    """Whether X-Forwarded-* headers are believed. Set TRUST_PROXY=0 when the app is not behind a proxy."""
+    return os.getenv("TRUST_PROXY", "1") == "1"
+
+
+def trusted_hops() -> int:
+    try:
+        return max(1, int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
+    except ValueError:
+        return 1
+
+
+def _trusted_entry(header_value: str | None) -> str | None:
+    """The entry our own proxy added to a comma-separated forwarded header: the Nth from the right, N = TRUSTED_PROXY_HOPS.
+
+    Everything to the left of it was written by the client or by proxies we do not control."""
+    parts = [part.strip() for part in (header_value or "").split(",") if part.strip()]
+    return parts[-min(trusted_hops(), len(parts))] if parts else None
+
+
+def request_is_https(request: Request) -> bool:
+    """Whether the browser reached us over HTTPS. X-Forwarded-Proto is only believed when TRUST_PROXY=1."""
+    if trust_proxy():
+        proto = _trusted_entry(request.headers.get("x-forwarded-proto"))
+        if proto:
+            return proto.lower() == "https"
+    return request.url.scheme == "https"
+
+
 def client_ip(request: Request) -> str:
-    """The address rate limits are counted against.
+    """The address rate limits and the webhook allowlist are counted against. The only place forwarded headers are read.
 
     Behind a proxy, each proxy appends the address it saw to X-Forwarded-For, so everything to the LEFT of the entries our own
     proxies added was written by the client and can be anything. The Nth entry from the right (N = TRUSTED_PROXY_HOPS, default 1)
     is the one a trusted proxy recorded. Taking the leftmost entry, as this used to, let one client dodge every limit by sending
     a different X-Forwarded-For header each time. Set TRUST_PROXY=0 when the app is not behind a proxy.
     """
-    if os.getenv("TRUST_PROXY", "1") == "1":
-        forwarded = request.headers.get("x-forwarded-for")
-        if forwarded:
-            parts = [part.strip() for part in forwarded.split(",") if part.strip()]
-            try:
-                hops = max(1, int(os.getenv("TRUSTED_PROXY_HOPS", "1")))
-            except ValueError:
-                hops = 1
-            if parts:
-                return parts[-min(hops, len(parts))][:64]
+    if trust_proxy():
+        entry = _trusted_entry(request.headers.get("x-forwarded-for"))
+        if entry:
+            return entry[:64]
     return request.client.host if request.client else "unknown"
 
 

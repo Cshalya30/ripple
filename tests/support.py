@@ -5,6 +5,14 @@ os.environ["DATABASE_URL"] = ":memory:"
 os.environ["RIPPLE_TODAY"] = "2026-10-14"
 os.environ.pop("GROQ_API_KEY", None)
 os.environ["ASSISTANT_PROVIDER"] = "none"  # Munim also reads .env; keep it on templates in tests
+# The app has no built-in demo password (the source is public); the tests set one so they can sign in to the shared demo accounts.
+DEMO_PASSWORD = "ripple-demo-2026"
+os.environ["DEMO_PASSWORD"] = DEMO_PASSWORD
+# Every signed_in() re-enters app startup. Many tests edit the shared demo and expect it to stay edited for the next test, so the
+# self-heal is off here; tests/test_security.py turns it on explicitly.
+os.environ["SHARED_DEMO_RESEED_HOURS"] = "0"
+os.environ.pop("TRUST_PROXY", None)
+os.environ.pop("TRUSTED_PROXY_HOPS", None)
 os.environ.setdefault("RISK_SAMPLES", "40")
 os.environ.setdefault("RISK_DRIVER_SAMPLES", "10")
 os.environ.setdefault("RISK_FIX_SAMPLES", "20")
@@ -27,7 +35,7 @@ def client() -> TestClient:
 def signed_in(email: str = "owner@ripple.demo") -> TestClient:
     c = client()
     c.__enter__()  # runs startup (demo seed)
-    response = c.post("/api/auth/login", json={"email": email, "password": "ripple-demo-2026"})
+    response = c.post("/api/auth/login", json={"email": email, "password": DEMO_PASSWORD})
     assert response.status_code == 200, response.text
     return c
 

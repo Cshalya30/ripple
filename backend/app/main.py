@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -17,14 +18,36 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .api import app_routes, auth_routes, voice_routes
+from .core.auth import client_ip, request_is_https, trust_proxy, trusted_hops
 from .intake.builder import SnapshotBuildError
 from .intake.extractor import ExtractionError
 from .simulation.validation import SimulationValidationError
 from .snapshot.builder import SnapshotBuilderError
+from .services import demo as demo_service
 from .voice import service as voice_service
 
 log = logging.getLogger("ripple")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+
+
+class RedactWebhookToken(logging.Filter):
+    """The Bolna webhook secret travels in the query string, so uvicorn's access log would print it. Mask it in every argument."""
+
+    PATTERN = re.compile(r"(?i)([?&]token=)[^&\s\"]*")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.msg, str):
+            record.msg = self.PATTERN.sub(self._mask, record.msg)
+        if isinstance(record.args, tuple):
+            record.args = tuple(self.PATTERN.sub(self._mask, a) if isinstance(a, str) else a for a in record.args)
+        return True
+
+    @staticmethod
+    def _mask(match: "re.Match[str]") -> str:
+        return match.group(1) + "[redacted]"
+
+
+logging.getLogger("uvicorn.access").addFilter(RedactWebhookToken())
 
 MAX_BODY_BYTES = 256 * 1024
 APP_TITLE = "Ripple API"
@@ -36,8 +59,12 @@ async def lifespan(_: FastAPI):
     auth_routes.ensure_demo()
     removed = auth_routes.cleanup_sandboxes()
     log.info("startup: demo ready, %s expired sandboxes removed", removed)
+    log.info("startup: TRUST_PROXY=%s TRUSTED_PROXY_HOPS=%s (forwarded headers %s)", int(trust_proxy()), trusted_hops(),
+             "trusted" if trust_proxy() else "ignored")
     voice_service.start_background_poller()  # no-op without BOLNA_API_KEY (e.g. in tests)
+    demo_service.start_reseeder()  # self-heal for the shared demo; SHARED_DEMO_RESEED_HOURS=0 turns it off
     yield
+    demo_service.stop_reseeder()
     voice_service.stop_background_poller()
 
 
@@ -122,7 +149,7 @@ async def guard(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(self)"
-    if (request.headers.get("x-forwarded-proto") or request.url.scheme) == "https":
+    if request_is_https(request):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"  # only ever sent over HTTPS
     if not path.startswith("/api/"):
         response.headers["Content-Security-Policy"] = (
@@ -204,6 +231,19 @@ def _safe_errors(exc: RequestValidationError) -> list[dict]:
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/debug/ip", include_in_schema=False)
+async def debug_ip(request: Request) -> dict[str, object]:
+    """What this app sees of the client address, to confirm TRUSTED_PROXY_HOPS behind a platform proxy. Off unless RIPPLE_DEBUG_IP=1."""
+    if os.getenv("RIPPLE_DEBUG_IP") != "1":
+        raise HTTPException(status_code=404, detail={"code": "NOT_FOUND"})
+    return {
+        "client_ip": client_ip(request), "https": request_is_https(request),
+        "peer": request.client.host if request.client else None,
+        "x_forwarded_for": request.headers.get("x-forwarded-for"), "x_forwarded_proto": request.headers.get("x-forwarded-proto"),
+        "trust_proxy": trust_proxy(), "trusted_proxy_hops": trusted_hops(),
+    }
 
 
 app.add_middleware(BodyLimit, limit=MAX_BODY_BYTES)
