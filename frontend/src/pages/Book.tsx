@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { GuardView } from '../guard/GuardView'
 import { RunwayChart, RunwayTable } from '../components/RunwayChart'
@@ -37,9 +37,9 @@ export function Book({ me }: { me: Me }) {
         <span className="mono micro faint">engine run {clock(run.created_at)} · {run.event_count} events</span>
       </div>
       <div className="tabs" role="tablist">
-        <button className="tab" role="tab" aria-selected={tab === 'position'} onClick={() => setParams({})}>Position</button>
-        <button className="tab" role="tab" aria-selected={tab === 'risk'} onClick={() => setParams({ tab: 'risk' })}>Risk &amp; Finance</button>
-        <button className="tab" role="tab" aria-selected={tab === 'ledger'} onClick={() => setParams({ tab: 'ledger' })}>Ledger</button>
+        <button className="tab" role="tab" aria-selected={tab === 'position'} onClick={() => setParams({})}>{t('book.position')}</button>
+        <button className="tab" role="tab" aria-selected={tab === 'risk'} onClick={() => setParams({ tab: 'risk' })}>{t('bookPage.tabRisk')}</button>
+        <button className="tab" role="tab" aria-selected={tab === 'ledger'} onClick={() => setParams({ tab: 'ledger' })}>{t('bookPage.tabLedger')}</button>
       </div>
 
       {tab === 'risk' && <GuardView />}
@@ -47,7 +47,7 @@ export function Book({ me }: { me: Me }) {
       {tab === 'position' && (
         <>
           <p className="book-line">
-            <strong>Net today {rupees(pos.net_paise, { sign: true })}</strong>
+            <strong>{t('bookPage.netToday', { amount: rupees(pos.net_paise, { sign: true }) })}</strong>
             <span className="muted"> = cash {rupees(pos.cash_now_paise)} + to receive {rupees(pos.to_receive_paise)} − to pay {rupees(pos.to_pay_paise)}.</span>
             {pos.pending_cheques.count ? <span className="muted"> {pos.pending_cheques.count} cheque pending, {rupees(pos.pending_cheques.value_paise)}.</span> : null}
             <span className="muted"> Materials on the way {rupees(pos.materials_on_the_way.value_paise)} ({pos.materials_on_the_way.count} lots). Goods to deliver {rupees(pos.goods_to_deliver.value_paise)} ({pos.goods_to_deliver.count} orders).</span>
@@ -56,15 +56,15 @@ export function Book({ me }: { me: Me }) {
           <div className="cols-2-1">
             <Section title={t('common.runway')} aside={
               <div className="row">
-                <Seg label="Window" value={String(window) as '30' | '60' | '90'} onChange={(v) => setWindow(Number(v) as 30 | 60 | 90)}
+                <Seg label={t('bookPage.window')} value={String(window) as '30' | '60' | '90'} onChange={(v) => setWindow(Number(v) as 30 | 60 | 90)}
                   options={[{ value: '30', label: '30d' }, { value: '60', label: '60d' }, { value: '90', label: '90d' }]} />
-                <button className="btn btn-sm btn-quiet" onClick={() => setAsTable(!asTable)} aria-pressed={asTable}>{asTable ? 'View as chart' : 'View as table'}</button>
+                <button className="btn btn-sm btn-quiet" onClick={() => setAsTable(!asTable)} aria-pressed={asTable}>{asTable ? t('bookPage.viewChart') : t('bookPage.viewTable')}</button>
               </div>
             }>
               <p className="small muted" style={{ margin: '6px 0 10px' }}>
                 Net position = engine cash balance minus payments due but not yet made. {summary.first_shortfall
-                  ? <>First shortfall <strong className="amt-out">{rupees(-summary.first_shortfall.shortfall_paise)}</strong> on {dayDate(summary.first_shortfall.date)} (D{summary.first_shortfall.day}).</>
-                  : <>No shortfall in {summary.horizon_days} days.</>}
+                  ? <Trans i18nKey="bookPage.firstShortfall" values={{ amount: rupees(-summary.first_shortfall.shortfall_paise), date: dayDate(summary.first_shortfall.date), day: summary.first_shortfall.day }} components={{ b: <strong className="amt-out" /> }} />
+                  : <>{t('bookPage.noShortfall', { days: summary.horizon_days })}</>}
               </p>
               {asTable ? <RunwayTable series={series} fan={fan} window={window} /> : <RunwayChart series={series} fan={fan} buffer={summary.buffer_paise} window={window} />}
             </Section>
@@ -90,21 +90,22 @@ export function Book({ me }: { me: Me }) {
 }
 
 function RiskGlance({ risk, isError, runHash }: { risk?: Risk; isError: boolean; runHash: string }) {
-  if (isError || risk?.status === 'UNAVAILABLE') return <p className="muted">Risk unavailable. The plan above is still the engine's deterministic forecast.</p>
+  const { t } = useTranslation()
+  if (isError || risk?.status === 'UNAVAILABLE') return <p className="muted">{t('bookPage.riskUnavailable')}</p>
   if (!risk || risk.status === 'COMPUTING' || risk.status === 'MISSING' || (risk.snapshot_hash && risk.snapshot_hash !== runHash)) {
-    return <div className="stack"><p className="muted" style={{ margin: 0 }}>Risk is being recalculated…</p><Skeleton h={18} w="60%" /><Skeleton h={18} w="40%" /></div>
+    return <div className="stack"><p className="muted" style={{ margin: 0 }}>{t('bookPage.riskRecalculating')}</p><Skeleton h={18} w="60%" /><Skeleton h={18} w="40%" /></div>
   }
   if (risk.status === 'INSUFFICIENT_HISTORY') {
-    return <p className="muted">Not enough payment history to estimate risk ({risk.payments_used} payments; 20 needed). Showing the plan only.</p>
+    return <p className="muted">{t('bookPage.riskInsufficient', { payments: risk.payments_used })}</p>
   }
   const chance = risk.shortfall_chance!
   return (
     <div>
-      <div className="label">Chance of a shortfall</div>
+      <div className="label">{t('bookPage.chanceShortfall')}</div>
       <table className="table dense" style={{ marginTop: 4 }}>
         <tbody>
           {(['30', '60', '90'] as const).map((w) => (
-            <tr key={w}><td className="muted">{w} days</td><td className="money" style={{ fontSize: 'var(--t-lead)' }}>{percent(chance[w])}</td></tr>
+            <tr key={w}><td className="muted">{t('common.days', { count: Number(w) })}</td><td className="money" style={{ fontSize: 'var(--t-lead)' }}>{percent(chance[w])}</td></tr>
           ))}
         </tbody>
       </table>
@@ -115,15 +116,16 @@ function RiskGlance({ risk, isError, runHash }: { risk?: Risk; isError: boolean;
         </p>
       )}
       <p className="micro faint">From {risk.n_samples} simulated futures. The futures themselves, who drives the risk and how far to trust it are in Risk &amp; Finance.</p>
-      <Link className="btn btn-sm btn-secondary" to="/app/book?tab=risk">Open Risk &amp; Finance</Link>
+      <Link className="btn btn-sm btn-secondary" to="/app/book?tab=risk">{t('bookPage.openRisk')}</Link>
     </div>
   )
 }
 
 function Why({ items }: { items: DipItem[] }) {
+  const { t } = useTranslation()
   const ui = useUI()
   const navigate = useNavigate()
-  if (!items.length) return <p className="muted">Nothing dips below your buffer in the forecast.</p>
+  if (!items.length) return <p className="muted">{t('bookPage.whyEmpty')}</p>
   return (
     <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
       {items.map((item, i) => (
@@ -151,6 +153,7 @@ function Why({ items }: { items: DipItem[] }) {
 }
 
 function Fixes({ me }: { me: Me }) {
+  const { t } = useTranslation()
   const fixes = useFixes()
   const ui = useUI()
   const navigate = useNavigate()
@@ -158,7 +161,7 @@ function Fixes({ me }: { me: Me }) {
   const [busy, setBusy] = useState<string | null>(null)
   if (fixes.isLoading) return <SkeletonRows rows={4} />
   if (fixes.isError || !fixes.data) return <ErrorNote text={errorText(fixes.error)} retry={() => fixes.refetch()} />
-  if (!fixes.data.fixes.length) return <p className="muted">Nothing to fix: the forecast stays above your buffer.</p>
+  if (!fixes.data.fixes.length) return <p className="muted">{t('bookPage.fixesEmpty')}</p>
 
   const tryInEngine = async (evaluation: Evaluation) => {
     setBusy(evaluation.fix.id)
@@ -186,11 +189,11 @@ function Fixes({ me }: { me: Me }) {
           <thead>
             <tr>
               <th style={{ width: 28 }} />
-              <th>Option</th>
-              <th className="money">Lowest point after</th>
-              <th className="money">Chance of shortfall after<span className="sub">30d · 60d</span></th>
-              <th className="money">Cost</th>
-              <th>Shortfall after</th>
+              <th>{t('bookPage.colOption')}</th>
+              <th className="money">{t('bookPage.colLowest')}</th>
+              <th className="money">{t('bookPage.colChance')}<span className="sub">30d · 60d</span></th>
+              <th className="money">{t('bookPage.colCost')}</th>
+              <th>{t('bookPage.colShortfallAfter')}</th>
               <th />
             </tr>
           </thead>
@@ -205,9 +208,9 @@ function Fixes({ me }: { me: Me }) {
                     ? <span title={`${f.chance_after.n_samples} samples`}>{percent(f.chance_after.shortfall_chance?.['30'])} · {percent(f.chance_after.shortfall_chance?.['60'])}</span>
                     : <span className="faint small">{f.chance_after?.status === 'INSUFFICIENT_HISTORY' ? 'no history' : 'calculating'}</span>}
                 </td>
-                <td className="money">{f.fix.cost_paise ? <span className="amt-out">{rupees(-f.fix.cost_paise)}</span> : <span className="faint">none</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
-                <td>{f.first_shortfall_after ? <Status tone="out">D{f.first_shortfall_after.day}</Status> : <Status tone="in">None</Status>}</td>
-                <td className="right"><button className="btn btn-sm btn-secondary" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void tryInEngine(f) }}>{busy === f.fix.id ? 'Running' : 'Try in engine'}</button></td>
+                <td className="money">{f.fix.cost_paise ? <span className="amt-out">{rupees(-f.fix.cost_paise)}</span> : <span className="faint">{t('bookPage.costNone')}</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
+                <td>{f.first_shortfall_after ? <Status tone="out">D{f.first_shortfall_after.day}</Status> : <Status tone="in">{t('bookPage.none')}</Status>}</td>
+                <td className="right"><button className="btn btn-sm btn-secondary" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void tryInEngine(f) }}>{busy === f.fix.id ? t('bookPage.running') : t('bookPage.tryInEngine')}</button></td>
               </tr>
             ))}
           </tbody>
@@ -245,20 +248,20 @@ function Transactions() {
     <>
       {settle.isError && <ErrorNote text={errorText(settle.error)} />}
       <div className="row-wrap" style={{ margin: '8px 0 12px' }}>
-        <select className="select" style={{ width: 'auto' }} value={direction} onChange={(e) => setDirection(e.target.value)} aria-label="Direction">
-          <option value="">All</option><option value="IN">{t('book.ledgerIn')} only</option><option value="OUT">{t('book.ledgerOut')} only</option>
+        <select className="select" style={{ width: 'auto' }} value={direction} onChange={(e) => setDirection(e.target.value)} aria-label={t('bookPage.directionAria')}>
+          <option value="">{t('bookPage.all')}</option><option value="IN">{t('bookPage.only', { label: t('book.ledgerIn') })}</option><option value="OUT">{t('bookPage.only', { label: t('book.ledgerOut') })}</option>
         </select>
-        <select className="select" style={{ width: 'auto' }} value={medium} onChange={(e) => setMedium(e.target.value)} aria-label="Medium">
-          <option value="">Any medium</option>{['UPI', 'NEFT', 'RTGS', 'IMPS', 'CASH', 'CHEQUE'].map((m) => <option key={m}>{m}</option>)}
+        <select className="select" style={{ width: 'auto' }} value={medium} onChange={(e) => setMedium(e.target.value)} aria-label={t('common.medium')}>
+          <option value="">{t('bookPage.anyMedium')}</option>{['UPI', 'NEFT', 'RTGS', 'IMPS', 'CASH', 'CHEQUE'].map((m) => <option key={m}>{m}</option>)}
         </select>
         <span className="spacer" />
         <button className="btn btn-secondary" onClick={() => ui.openPayment({})}>{t('common.recordPayment')}</button>
-        <a className="btn btn-quiet" href="/api/export/transactions.csv">Export CSV</a>
+        <a className="btn btn-quiet" href="/api/export/transactions.csv">{t('bookPage.exportCsv')}</a>
       </div>
       {tx.isLoading && <SkeletonRows />}
       {tx.isError && <ErrorNote text={errorText(tx.error)} />}
       {tx.data && (
-        <div className="table-wrap" style={{ maxHeight: 520, overflowY: 'auto' }} tabIndex={0} role="region" aria-label="Transactions, scrollable">
+        <div className="table-wrap" style={{ maxHeight: 520, overflowY: 'auto' }} tabIndex={0} role="region" aria-label={t('bookPage.tableAria')}>
           <table className="table">
             <thead style={{ position: 'sticky', top: 0, background: 'var(--ground)' }}>
               <tr>
@@ -271,11 +274,11 @@ function Transactions() {
                 <tr key={r.id}>
                   <td className="mono nowrap">{shortDate(r.date)} <span className="faint">{r.date.slice(2, 4)}</span></td>
                   <td className="truncate" style={{ maxWidth: 200 }}>{r.party_name ?? <span className="faint">·</span>}</td>
-                  <td className={r.status === 'PENDING' ? 'small' : 'small truncate'} style={{ maxWidth: r.status === 'PENDING' ? 320 : 220 }}>{r.details}{r.status === 'PENDING' && <> <Status tone="wait">Pending</Status>{' '}
+                  <td className={r.status === 'PENDING' ? 'small' : 'small truncate'} style={{ maxWidth: r.status === 'PENDING' ? 320 : 220 }}>{r.details}{r.status === 'PENDING' && <> <Status tone="wait">{t('bookPage.pending')}</Status>{' '}
                     <button className="btn btn-sm btn-secondary" disabled={settle.isPending} aria-label={`Mark the pending ${r.medium.toLowerCase()} ${r.direction === 'IN' ? 'from' : 'to'} ${r.party_name ?? 'this party'} as cleared`}
-                      onClick={() => settle.mutate({ id: r.id, status: 'CLEARED' })}>Cleared</button>{' '}
+                      onClick={() => settle.mutate({ id: r.id, status: 'CLEARED' })}>{t('bookPage.cleared')}</button>{' '}
                     <button className="btn btn-sm btn-quiet" disabled={settle.isPending} aria-label={`Mark the pending ${r.medium.toLowerCase()} ${r.direction === 'IN' ? 'from' : 'to'} ${r.party_name ?? 'this party'} as bounced`}
-                      onClick={() => settle.mutate({ id: r.id, status: 'BOUNCED' })}>Bounced</button></>}{r.status === 'BOUNCED' && <> <Status tone="out">Bounced</Status></>}</td>
+                      onClick={() => settle.mutate({ id: r.id, status: 'BOUNCED' })}>{t('bookPage.bounced')}</button></>}{r.status === 'BOUNCED' && <> <Status tone="out">{t('bookPage.bounced')}</Status></>}</td>
                   <td className="small">{r.medium}</td>
                   <td className="mono small faint">{r.reference ? `${r.reference.slice(0, 6)}…` : '·'}</td>
                   <td className="money money-first amt-in">{r.direction === 'IN' ? rupees(r.amount_paise) : ''}</td>

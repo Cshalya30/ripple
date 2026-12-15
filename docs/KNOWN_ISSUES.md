@@ -21,7 +21,7 @@ build and was not re-checked here. Fix each in its own pull request with a test.
 | 11 | Inviting a team member returns the temporary password in the response body. It is shown once by design. The response is now sent with `Cache-Control: no-store` and the password is never logged. The real fix is an invite link with a one-time token, once the app can send email. | Mitigated |
 | 12 | ~~`.env` is loaded inconsistently: only Munim reads it.~~ **Fixed**: `core/env.py` loads it once at startup (real environment variables win; `RIPPLE_ENV_FILE` overrides the path), and Munim's private reader is gone. | Fixed |
 | 13 | `react-router-dom` 6.30.6 has open advisories (open redirect, ReDoS). No patched 6.x exists; the fix is React Router 7, a breaking upgrade. `npm audit --omit=dev` reports 1 high and 1 moderate. | Verified |
-| 14 | Some UI strings are not translated, for example the "Call customer" button in the Tamil UI. | Verified in the Tamil mobile screenshot |
+| 14 | Some UI strings are not translated. **Partly fixed**: the shell, Today, Book, Khata and the voice-call dialog now use `lib/i18n.ts` (a test checks that Tamil and Hindi have every English key). Still English: Engine, Orders, Inventory, Settings, Setup, Munim, composed sentences with embedded components (Today's "what changed", Book's net-position line), and everything the server writes. The Tamil and Hindi additions need a native speaker's review. | Partly fixed |
 | 15 | Transitive Python dependencies are not pinned (only direct ones are), and base images are pinned by tag, not digest. | Verified |
 
 ## Roadmap

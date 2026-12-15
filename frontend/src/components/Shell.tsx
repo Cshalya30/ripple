@@ -6,6 +6,7 @@ import {
 } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, type ReactNode } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -55,8 +56,8 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
 
   return (
     <div className={`app${ui.railCollapsed ? ' rail-collapsed' : ''}${engineRoute ? ' engine-route' : ''}`}>
-      <aside className="rail" aria-label="Main">
-        <Link to={finance ? '/app/today' : '/app/orders'} className="rail-brand" aria-label="Ripple home"><Logo /></Link>
+      <aside className="rail" aria-label={t('shell.mainAria')}>
+        <Link to={finance ? '/app/today' : '/app/orders'} className="rail-brand" aria-label={t('shell.homeAria')}><Logo /></Link>
         <nav>
           {NAV.filter((n) => (n.roles as readonly string[]).includes(me.user.role)).map((n) => (
             <NavLink key={n.to} to={n.to} className="rail-link" aria-current={location.pathname.startsWith(n.to) ? 'page' : undefined}>
@@ -74,9 +75,9 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
           </NavLink>
           <ThemeSwitch me={me} />
           <button className="rail-link" style={{ border: 0, background: 'transparent', cursor: 'pointer', width: '100%' }} onClick={ui.toggleRail}
-            aria-label={ui.railCollapsed ? 'Expand menu' : 'Collapse menu'}>
+            aria-label={ui.railCollapsed ? t('shell.expandMenu') : t('shell.collapseMenu')}>
             {ui.railCollapsed ? <ArrowsOutLineHorizontal size={20} /> : <ArrowsInLineHorizontal size={20} />}
-            <span className="rail-text">Collapse</span>
+            <span className="rail-text">{t('shell.collapse')}</span>
           </button>
         </div>
       </aside>
@@ -84,16 +85,16 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
       <header className="topbar">
         <div className="topbar-biz">
           <strong className="truncate">{me.business.name}</strong>
-          <span>{dayDate(me.today)} · Day {ui.scenario || engineRoute ? ui.day : 0}</span>
+          <span>{dayDate(me.today)} · {t('shell.day', { day: ui.scenario || engineRoute ? ui.day : 0 })}</span>
         </div>
-        <button className="cmdline" onClick={() => ui.setCommandOpen(true)} aria-label="Open command line">
+        <button className="cmdline" onClick={() => ui.setCommandOpen(true)} aria-label={t('shell.commandAria')}>
           <span className="prompt">›</span><span className="truncate">ENG, BOOK, PAY KAVERI, DAY 34</span><kbd>/</kbd>
         </button>
         <span className="spacer" />
         {ui.scenario && (
           <span className="scenario-chip" role="status">
-            <span className="truncate" style={{ maxWidth: 260 }}>Scenario: {ui.scenario.label}</span>
-            <button onClick={() => ui.setScenario(null)}>Exit</button>
+            <span className="truncate" style={{ maxWidth: 260 }}>{t('shell.scenario', { label: ui.scenario.label })}</span>
+            <button onClick={() => ui.setScenario(null)}>{t('shell.exit')}</button>
           </span>
         )}
         {finance && <AlertsMenu />}
@@ -104,7 +105,7 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
 
       <main className={`main${engineRoute ? '' : ' density-simple'}`} id="main">{children}</main>
       {ui.munimOpen && <aside className="munim-dock density-simple" aria-label="Munim"><MunimPanel me={me} /></aside>}
-      {finance ? <FinanceStatusBar /> : <footer className="statusbar">Supervisor view · amounts are hidden by the server</footer>}
+      {finance ? <FinanceStatusBar /> : <footer className="statusbar">{t('shell.supervisorFooter')}</footer>}
 
       <CommandPalette me={me} />
       {finance && <Composer />}
@@ -133,20 +134,21 @@ function AlertsMenu() {
   const navigate = useNavigate()
   const openParty = useUI((s) => s.openParty)
   const count = data?.count ?? 0
+  const { t } = useTranslation()
   return (
     <Popover.Root>
-      <Popover.Trigger className="icon-btn" aria-label={`${count} alerts`} style={{ width: 'auto', padding: '0 6px', gap: 6 }}>
+      <Popover.Trigger className="icon-btn" aria-label={t('shell.alertsAria', { count })} style={{ width: 'auto', padding: '0 6px', gap: 6 }}>
         <Bell size={18} />{count > 0 && <span className="badge-count">{count}</span>}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="popover" align="end" sideOffset={6}>
-          <div className="label" style={{ padding: '10px 14px 6px' }}>Alerts</div>
-          {count === 0 && <div className="small muted" style={{ padding: '4px 14px 14px' }}>Nothing needs attention.</div>}
+          <div className="label" style={{ padding: '10px 14px 6px' }}>{t('shell.alerts')}</div>
+          {count === 0 && <div className="small muted" style={{ padding: '4px 14px 14px' }}>{t('shell.noAlerts')}</div>}
           {data?.alerts.map((a) => (
             <Popover.Close asChild key={a.id}>
               <button className="list-row" style={{ width: '100%', border: 0, borderTop: '1px solid var(--rule)', background: 'transparent', textAlign: 'left', padding: '8px 14px', cursor: 'pointer' }}
                 onClick={() => (a.party_id ? openParty(a.party_id) : navigate(a.link))}>
-                <span className="grow small">{alertText(a)}</span>
+                <span className="grow small">{alertText(a, t)}</span>
               </button>
             </Popover.Close>
           ))}
@@ -156,26 +158,27 @@ function AlertsMenu() {
   )
 }
 
-function alertText(a: any): ReactNode {
+function alertText(a: any, t: TFunction): ReactNode {
   switch (a.kind) {
     case 'BUFFER_BREACH':
       return a.shortfall_date
-        ? <><Status tone="out">Shortfall</Status> {rupees(a.shortfall_paise)} on {dayDate(a.shortfall_date)}</>
-        : <><Status tone="attn">Buffer</Status> Net position falls below buffer on {dayDate(a.date)}</>
+        ? <><Status tone="out">{t('alerts.shortfall')}</Status> {t('alerts.shortfallOn', { amount: rupees(a.shortfall_paise), date: dayDate(a.shortfall_date) })}</>
+        : <><Status tone="attn">{t('alerts.buffer')}</Status> {t('alerts.bufferFalls', { date: dayDate(a.date) })}</>
     case 'OVERDUE':
-      return <><Status tone="attn">{a.days_overdue}d late</Status> {a.party_name} owes {rupees(a.amount_paise)} ({a.invoice})</>
+      return <><Status tone="attn">{t('alerts.late', { days: a.days_overdue })}</Status> {t('alerts.owes', { party: a.party_name, amount: rupees(a.amount_paise), invoice: a.invoice })}</>
     case 'DUE_SOON':
-      return <><Status tone="attn">Due {shortDate(a.date)}</Status> Pay {a.party_name} {rupees(a.amount_paise)}</>
+      return <><Status tone="attn">{t('alerts.due', { date: shortDate(a.date) })}</Status> {t('alerts.payParty', { party: a.party_name, amount: rupees(a.amount_paise) })}</>
     case 'STOCK_SHORT':
-      return <><Status tone="out">Short</Status> {a.material}{a.orders?.length ? ` for ${a.orders.join(', ')}` : ''}</>
+      return <><Status tone="out">{t('alerts.short')}</Status> {a.material}{a.orders?.length ? t('alerts.forOrders', { orders: a.orders.join(', ') }) : ''}</>
     case 'RISK':
-      return <><Status tone={a.severity === 'out' ? 'out' : 'attn'}>Risk</Status> {Math.round(a.chance * 100)}% chance of a shortfall within 30 days</>
+      return <><Status tone={a.severity === 'out' ? 'out' : 'attn'}>{t('alerts.risk')}</Status> {t('alerts.riskChance', { percent: Math.round(a.chance * 100) })}</>
     default:
       return a.kind
   }
 }
 
 function FinanceStatusBar() {
+  const { t } = useTranslation()
   const scenario = useUI((s) => s.scenario)
   const setScenario = useUI((s) => s.setScenario)
   const run = useRun()
@@ -199,7 +202,7 @@ function FinanceStatusBar() {
           <span className={run.isError ? 'bad' : 'ok'}>API {run.isError ? 'error' : 'ok'}</span>
           {r.as_of && <span className="hide-mobile">· horizon {r.horizon_days}d to {shortDate(addHorizon(r.as_of, r.horizon_days))}</span>}
         </>
-      ) : run.isError ? <span className="bad">Couldn't reach the engine.</span> : <span>Loading engine run</span>}
+      ) : run.isError ? <span className="bad">{t('shell.engineUnreachable')}</span> : <span>{t('shell.engineLoading')}</span>}
     </footer>
   )
 }
