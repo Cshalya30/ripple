@@ -58,7 +58,7 @@ export function PartyDrawer({ me }: { me: Me }) {
           )}
           {!customer && p.msme_category && (
             <p className="small muted" style={{ marginTop: 10 }}>
-              {p.msme_category === 'MEDIUM' ? 'Medium enterprise.' : `${p.msme_category === 'MICRO' ? 'Micro' : 'Small'} enterprise. Pay within 45 days. Late payment delays your tax deduction (43B(h)).`}
+              {p.msme_category === 'MEDIUM' ? 'Medium enterprise.' : `${p.msme_category === 'MICRO' ? 'Micro' : 'Small'} enterprise. Pay within 45 days. Late payment delays your tax deduction (Sec 37(2)(g) of the Income-tax Act, 2025; earlier 43B(h)).`}
             </p>
           )}
 

@@ -312,10 +312,12 @@ def flags(business_id: str) -> dict[str, Any]:
             continue
         if t["direction"] == "IN" and t["amount_paise"] >= 20_000_000:
             add("CASH", t["id"], "high", "High", f"{rs(t['amount_paise'])} received in cash from {name_of(t['party_id'])}",
+                # TODO(CA): verify the section reference (s.269ST) against the Income-tax Act, 2025.
                 "Cash receipts of ₹2,00,000 or more in one day can attract a penalty (Income Tax Act s.269ST). Ask your CA.",
                 party_id=t["party_id"], party_name=name_of(t["party_id"]), amount_paise=t["amount_paise"], date=t["date"], txn_id=t["id"], link="/app/book?tab=ledger")
         elif t["direction"] == "OUT" and t["amount_paise"] > 1_000_000:
             add("CASH", t["id"], "low", "Low", f"{rs(t['amount_paise'])} paid in cash to {name_of(t['party_id'])}",
+                # TODO(CA): verify the section reference (s.40A(3)) and the limit against the Income-tax Act, 2025.
                 "Cash payments above ₹10,000 to one party in a day may be disallowed as a business expense (s.40A(3)). A bank transfer is safer; check with your CA.",
                 party_id=t["party_id"], party_name=name_of(t["party_id"]), amount_paise=t["amount_paise"], date=t["date"], txn_id=t["id"], link="/app/book?tab=ledger")
 
