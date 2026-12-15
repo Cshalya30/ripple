@@ -1,4 +1,4 @@
-pydantic==2.13.5
+pydantic==2.14.4
 fastapi==0.168.1
 uvicorn[standard]==0.57.0
 python-dotenv==1.2.4    # Munim reads .env for its own settings
