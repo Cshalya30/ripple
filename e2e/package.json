@@ -7,7 +7,7 @@
     "smoke": "node smoke.mjs shots"
   },
   "dependencies": {
-    "axe-core": "^4.10.2",
-    "playwright-core": "^1.48.0"
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0"
   }
 }
