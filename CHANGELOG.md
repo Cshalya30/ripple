@@ -28,7 +28,7 @@
 - Fixed: `PATCH /api/parties/{id}` with `{"name": null}` returned 500; it is now a 422.
 - Fixed: voice calls from demo and sandbox businesses are refused unless `DEMO_PHONE_OVERRIDE` is set.
 - Changed: tax references now cite Section 37(2)(g) of the Income-tax Act, 2025 (earlier 43B(h)); all statute references carry a `TODO(CA)`.
-- Changed: `DEMO_PASSWORD` has no default in `.env.example`; an empty value falls back to the built-in default instead of an empty password.
+- Changed: `DEMO_PASSWORD` is not set in `.env.example` (superseded by the security fixes above: there is now no built-in default at all).
 - Changed: dependencies and Docker base images are pinned; hackathon-round test files renamed.
 - Added: CI, docs (`docs/ARCHITECTURE.md`, `DATA_MODEL.md`, `API.md`, `openapi.json`, `KNOWN_ISSUES.md`), screenshots, `scripts/gen_docs.py`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, issue and PR templates.
 - Rewrote the README.
