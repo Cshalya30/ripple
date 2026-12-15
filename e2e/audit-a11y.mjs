@@ -1,4 +1,4 @@
-// Track B accessibility, layout and page-basics audit.
+// Accessibility, layout and page-basics audit.
 // Usage: RIPPLE_URL=http://localhost:8766 node audit-a11y.mjs <outDir>
 //  1. axe-core (WCAG 2.0/2.1 A and AA, incl. colour contrast) on every route in the three themes and in high-contrast
 //  2. horizontal overflow and small tap targets at 360, 390 and 768 px

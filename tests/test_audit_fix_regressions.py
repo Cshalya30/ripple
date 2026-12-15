@@ -1,4 +1,4 @@
-"""Track A regression tests: one test per bug in docs/audit/chirantan/bug-ledger.md (IDs in the test names)."""
+"""Regression tests for the bugs found in the first internal audit: one test per bug (IDs in the test names)."""
 from __future__ import annotations
 
 import os

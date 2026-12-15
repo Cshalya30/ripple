@@ -1,4 +1,4 @@
-"""Track B: a bounded fuzz over every mounted route that takes a body, path ids or query values.
+"""A bounded fuzz over every mounted route that takes a body, path ids or query values.
 
 For each route, the request body schema is read from the app itself and each field is replaced in turn with hostile values
 (null, wrong type, huge, negative, markup, SQL text, control characters). Whatever is sent, the server must answer with a clean

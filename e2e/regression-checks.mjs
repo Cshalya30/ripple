@@ -1,6 +1,6 @@
-// Track A regression checks (Playwright). Each check records PASS or FAIL with the reason; the script exits 1 if any FAIL.
+// Regression checks (Playwright). Each check records PASS or FAIL with the reason; the script exits 1 if any FAIL.
 // One private sandbox business is created and its sign-in reused, so the demo-creation rate limit (6 a minute) is never hit.
-// Usage: RIPPLE_URL=http://localhost:8766 node regression-trackA.mjs [outDir]
+// Usage: RIPPLE_URL=http://localhost:8766 node regression-checks.mjs [outDir]
 import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
@@ -296,7 +296,7 @@ await block('R14', async () => {
   await ctx.close()
 })
 
-fs.writeFileSync(`${OUT}/regression-trackA.json`, JSON.stringify(results, null, 1))
+fs.writeFileSync(`${OUT}/regression-checks.json`, JSON.stringify(results, null, 1))
 await browser.close()
 const failed = results.filter((r) => r.status === 'FAIL').length
 console.log(`${NL}${results.length - failed} passed, ${failed} failed`)

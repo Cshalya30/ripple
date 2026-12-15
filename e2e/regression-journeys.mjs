@@ -1,6 +1,6 @@
-// Track B user journeys: forms, dialogs, destructive steps (cancel and confirm), orders, inventory, settings, setup, legal pages, languages.
-// Usage: RIPPLE_URL=http://localhost:8766 node regression-trackB.mjs <outDir>
-// Each check prints PASS or FAIL and is recorded in <outDir>/trackB-journeys.json. All data is synthetic, in private demo sandboxes.
+// User journeys: forms, dialogs, destructive steps (cancel and confirm), orders, inventory, settings, setup, legal pages, languages.
+// Usage: RIPPLE_URL=http://localhost:8766 node regression-journeys.mjs <outDir>
+// Each check prints PASS or FAIL and is recorded in <outDir>/regression-journeys.json. All data is synthetic, in private demo sandboxes.
 import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
@@ -102,7 +102,7 @@ const api = async (page, method, path, body) => page.evaluate(async ([m, p, b]) 
   await page.context().close()
 }
 
-// ======================================================= 2. Pending cheques in the ledger (John BUG-004 / BUG-006 through the screen)
+// ======================================================= 2. Pending cheques in the ledger (audit BUG-004 / BUG-006 through the screen)
 {
   const page = await newPage()
   await demo(page)
@@ -664,6 +664,6 @@ const api = async (page, method, path, body) => page.evaluate(async ([m, p, b]) 
 
 await browser.close()
 const summary = results.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a }, {})
-fs.writeFileSync(`${OUT}/trackB-journeys.json`, JSON.stringify({ base: BASE, summary, results, console_and_page_errors: problems }, null, 1))
+fs.writeFileSync(`${OUT}/regression-journeys.json`, JSON.stringify({ base: BASE, summary, results, console_and_page_errors: problems }, null, 1))
 console.log('SUMMARY', JSON.stringify(summary), 'console/page errors:', problems.length)
 for (const p of problems.slice(0, 20)) console.log('  ', p)

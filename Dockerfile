@@ -1,13 +1,13 @@
 # Ripple: one service. FastAPI serves /api and the built SPA from the same origin.
 
-FROM node:22-slim AS web
+FROM node:22.24.0-slim AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.14-slim
+FROM python:3.14.5-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     DATABASE_URL=/data/ripple.db FRONTEND_DIST=/app/frontend/dist
 WORKDIR /app

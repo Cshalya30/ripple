@@ -1,4 +1,4 @@
-// Track A control sweep: opens each route, lists every interactive control, clicks each one on a fresh page,
+// Control sweep: opens each route, lists every interactive control, clicks each one on a fresh page,
 // and records what happened (requests, console/page errors, dialogs, URL and DOM change).
 // Usage: RIPPLE_URL=http://localhost:8766 node audit-controls.mjs <outDir> [routeFilter]
 import { launchBrowser } from './browser.mjs'
@@ -57,7 +57,7 @@ const ROUTES = [
   { id: 'book-position', path: '/app/book', ready: 'text=Runway' },
   { id: 'book-risk', path: '/app/book?tab=risk', ready: '.gp', pre: async () => { await page.waitForSelector('.f-median', { timeout: 40000 }).catch(() => {}) } },
   { id: 'book-ledger', path: '/app/book?tab=ledger', ready: 'text=Ledger' },
-  // Track B screens
+  // Further screens
   { id: 'login', path: '/login', ready: 'text=Sign in', public: true },
   { id: 'privacy', path: '/privacy', ready: 'text=What Ripple stores', public: true },
   { id: 'terms', path: '/terms', ready: 'text=Demo and synthetic data', public: true },

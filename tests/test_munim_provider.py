@@ -1,4 +1,4 @@
-"""Track A (X4, prompt 8): how Munim behaves when the AI provider misbehaves. The provider is replaced by a stub, so no key or network is needed."""
+"""How Munim behaves when the AI provider misbehaves. The provider is replaced by a stub, so no key or network is needed."""
 from __future__ import annotations
 
 import unittest

@@ -1,4 +1,4 @@
-"""Regression tests for the defects John's audit found (BUG ids are from his report) that were present in this codebase too."""
+"""Regression tests for defects found by an external audit round (BUG ids are from its report) that were also present here."""
 from __future__ import annotations
 
 import codecs
@@ -172,7 +172,7 @@ class BUG007_EngineExamplesMatchTheEngine(unittest.TestCase):
 
 
 class N_ExportsAndMessagesForTheScreens(unittest.TestCase):
-    """Track B (Nandini): things found on the Khata, Book and Settings screens."""
+    """Defects found on the Khata, Book and Settings screens."""
 
     def test_transactions_csv_opens_in_excel_with_non_english_names(self):
         c = sandbox()

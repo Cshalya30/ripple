@@ -1,4 +1,4 @@
-"""Track A (X27, X6): the engine's answers checked against arithmetic done outside the engine.
+"""The engine's answers checked against arithmetic done outside the engine.
 
 Each scenario changes one thing, so the expected change in net position can be written down from first principles:
   - a new payment of X on day d lowers net position by exactly X from day d on;

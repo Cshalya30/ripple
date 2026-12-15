@@ -1,4 +1,4 @@
-// Track B keyboard and reflow audit.
+// Keyboard and reflow audit.
 // Usage: RIPPLE_URL=http://localhost:8769 node audit-keyboard.mjs <outDir>
 //  1. Tab through each route: every stop must be visible, have a name, and show a focus indicator
 //  2. Reflow: no horizontal scroll at 320 px (WCAG 1.4.10) and at 720 x 450 (what 200% zoom leaves on a 1440 px screen)
