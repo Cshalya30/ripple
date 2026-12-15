@@ -353,7 +353,7 @@ Requirements: Python 3.14 (the Docker image uses 3.14.5) and Node 22.
 # backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --env-file .env   # drop --env-file if you have no .env
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000   # reads .env from the repo root if there is one
 ```
 
 Open http://127.0.0.1:8000 and press **Open demo business** (this needs the built frontend, next step). The demo is seeded on
@@ -372,8 +372,10 @@ docker build -t ripple .
 docker run -p 8000:8000 -v ripple-data:/data -e TRUST_PROXY=0 ripple
 ```
 
-The app does **not** load `.env` by itself (only Munim reads it for its own settings). Pass it with `uvicorn --env-file .env`
-or `docker run --env-file .env`. Without `GROQ_API_KEY`, Munim answers from templates and Setup accepts only reviewed facts.
+On startup the app loads `.env` from the repo root if it exists (copy `.env.example`). Real environment variables always win over
+the file, which is also how a platform like Railway sets them; `RIPPLE_ENV_FILE` points at another file, or empty to load none. The
+Docker image does not contain `.env` (see `.dockerignore`): pass variables with `docker run -e` or `--env-file`. Without
+`GROQ_API_KEY`, Munim answers from templates and Setup accepts only reviewed facts.
 
 **Proxy settings matter.** Rate limits and the Bolna webhook allowlist use the client address, and cookies use the request
 scheme. The app is the only place `X-Forwarded-For` and `X-Forwarded-Proto` are read (the Docker image starts uvicorn with

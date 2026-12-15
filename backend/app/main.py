@@ -17,7 +17,11 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import app_routes, auth_routes, voice_routes
+from .core.env import load_env_file
+
+load_env_file()  # before the imports below, several of which read settings when they load
+
+from .api import app_routes, auth_routes, voice_routes  # noqa: E402
 from .core.auth import client_ip, request_is_https, trust_proxy, trusted_hops
 from .intake.builder import SnapshotBuildError
 from .intake.extractor import ExtractionError

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Polish
+
+- Added: Dependabot, CI concurrency and job timeouts, README contact slot, `main` branch badge.
+- Changed: `.env` is loaded once at startup (`core/env.py`); real environment variables win; Munim's private `.env` reader is removed.
+
 ### Security fixes before the public demo
 
 - Fixed: the shared demo business could be replaced or wiped through `/api/data/load-demo`, `/api/setup/approve` and `/api/setup/csv/approve`. Every destructive or bulk route now refuses the shared demo (`SHARED_DEMO_PROTECTED`): those three plus the business, money, recurring-expense and facility settings, and placing voice calls. The guard moved to `core/auth.py` (`not_shared_demo`, `SHARED_DEMO_BUSINESS`).

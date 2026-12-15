@@ -10,7 +10,6 @@ import json
 import os
 import re
 from datetime import date, timedelta
-from pathlib import Path
 from typing import Any, Callable
 
 from ..core.db import query, today
@@ -447,22 +446,11 @@ def _tool_schema(names: list[str]) -> list[dict[str, Any]]:
                                               "parameters": {"type": "object", "properties": TOOLS[name][2]}}} for name in names]
 
 
-ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 
 def _setting(name: str, default: str | None = None) -> str | None:
-    """Process environment first, then the repo's .env. Only the asked-for key is read from the file,
-    so the rest of .env (DATABASE_URL and the like) does not leak into the app."""
-    value = os.getenv(name)
-    if value:
-        return value
-    if ENV_FILE.is_file():
-        try:
-            from dotenv import dotenv_values
-        except ImportError:
-            return default
-        value = dotenv_values(ENV_FILE).get(name)
-    return value or default
+    """A setting from the environment. `.env` is loaded once at startup (core/env.py), so there is one mechanism."""
+    return os.getenv(name) or default
 
 
 def _client():
