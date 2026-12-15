@@ -1,6 +1,6 @@
 // Renders the social preview (1200x630) and the PNG icons from inline SVG using the installed Chrome.
 // Usage (from e2e/, where playwright-core is installed): node make-share-images.mjs ../frontend/public
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -22,7 +22,7 @@ const og = `<html><body style="margin:0;width:1200px;height:630px;background:#0D
  <path d="M60 372 q10 -14 20 0 M96 372 q14 -20 28 0" fill="none" stroke="#E4A43A" stroke-width="3" opacity=".6"/>
 </svg></body></html>`
 
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const shot = async (html, w, h, file) => {
   const page = await browser.newPage({ viewport: { width: w, height: h } })
   await page.setContent(html)

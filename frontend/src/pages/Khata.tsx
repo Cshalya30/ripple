@@ -117,7 +117,7 @@ function Suppliers({ rows, total }: { rows: PartyRow[]; total: number }) {
               <td className="wrap small">{p.next_due ? <><span className="mono">{shortDate(p.next_due.date)}</span><span className="sub">{rupees(p.next_due.amount_paise)}</span></> : <span className="faint">·</span>}</td>
               <td className="small hide-mobile">{p.lead_time_days} days</td>
               <td className="small wrap hide-mobile">
-                {p.msme_category ? (p.msme_category === 'MEDIUM' ? 'Medium' : <>{p.msme_category === 'MICRO' ? 'Micro' : 'Small'}<span className="sub">Pay within 45 days. Late payment delays your tax deduction (43B(h)).</span></>) : <span className="faint">Not registered</span>}
+                {p.msme_category ? (p.msme_category === 'MEDIUM' ? 'Medium' : <>{p.msme_category === 'MICRO' ? 'Micro' : 'Small'}<span className="sub">Pay within 45 days. Late payment delays your tax deduction (Sec 37(2)(g) of the Income-tax Act, 2025; earlier 43B(h)).</span></>) : <span className="faint">Not registered</span>}
               </td>
               <td className="right" onClick={(e) => e.stopPropagation()}><div className="row-actions">
                 <button className="btn btn-sm btn-secondary" onClick={() => ui.openPayment({ partyId: p.id, direction: 'OUT' })}>Pay</button>{' '}

@@ -13,7 +13,14 @@ from backend.app.voice import bolna_client
 
 
 class VoiceApiBase(unittest.TestCase):
+    # Demo and sandbox businesses may only dial through DEMO_PHONE_OVERRIDE; the number below is never dialled (Bolna is mocked).
+    DEMO_OVERRIDE = True
+
     def setUp(self):
+        if self.DEMO_OVERRIDE:
+            patcher = mock.patch.dict(os.environ, {"DEMO_PHONE_OVERRIDE": "9000000000"})
+            patcher.start()
+            self.addCleanup(patcher.stop)
         # Widen the call window for this test, then restore it in tearDown: these env vars are process-wide,
         # and other test modules (test_voice_guardrails.py) depend on the real default when they run later.
         self._start, self._end = os.environ.get("CALL_WINDOW_START"), os.environ.get("CALL_WINDOW_END")
@@ -38,6 +45,8 @@ class VoiceApiBase(unittest.TestCase):
 
 
 class PreviewTests(VoiceApiBase):
+    DEMO_OVERRIDE = False
+
     def test_preview_has_script_and_no_block(self):
         body = self.c.post("/api/voice/calls/preview", json={"invoice_id": self.invoice_id}).json()
         self.assertEqual(body["customer_name"], "Kaveri Boutique")
@@ -160,3 +169,21 @@ class EngineIntegrationTests(VoiceApiBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DemoBusinessTests(VoiceApiBase):
+    DEMO_OVERRIDE = False
+
+    def test_a_sandbox_business_cannot_place_a_real_call_without_an_override(self):
+        with mock.patch.object(bolna_client, "place_call") as place:
+            response = self.c.post("/api/voice/calls", json={"invoice_id": self.invoice_id, "approved": True})
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["error"]["code"], "DEMO_CALLS_DISABLED")
+        place.assert_not_called()
+
+    def test_the_override_number_is_dialled_instead_of_the_customer(self):
+        with mock.patch.dict(os.environ, {"DEMO_PHONE_OVERRIDE": "9000000000"}), \
+                mock.patch.object(bolna_client, "place_call", return_value={"execution_id": "exec-demo-guard"}) as place:
+            response = self.c.post("/api/voice/calls", json={"invoice_id": self.invoice_id, "approved": True})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(place.call_args.kwargs["recipient_phone_number"], "9000000000")

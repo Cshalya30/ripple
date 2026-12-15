@@ -1,5 +1,5 @@
 """Ripple Voice guardrails: approval, call window, do-not-call, disputed, overdue, phone, daily limit,
-demo override. All server-side (PLAN_VOICE.md); none of this can be bypassed from the browser."""
+demo override. All server-side (docs/voice/PLAN_VOICE.md); none of this can be bypassed from the browser."""
 from __future__ import annotations
 
 import os

@@ -1,5 +1,5 @@
 {
-  "_comment": "Dispositions for the Ripple Voice agent, category 'Payment'. Read by scripts/bolna_setup.py and posted to POST /dispositions/bulk. Field names and shapes follow the brief in PLAN_VOICE.md; mark as TODO if the real API disagrees.",
+  "_comment": "Dispositions for the Ripple Voice agent, category 'Payment'. Read by scripts/bolna_setup.py and posted to POST /dispositions/bulk. Field names and shapes follow the brief in docs/voice/PLAN_VOICE.md; mark as TODO if the real API disagrees.",
   "category": "Payment",
   "dispositions": [
     {

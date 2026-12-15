@@ -15,7 +15,7 @@ from ..core.db import get_conn, insert, now_iso, query, query_one, today, tx, up
 from ..records import repo
 from ..services import runs
 from . import bolna_client
-from .guardrails import GuardrailError, demo_mode, resolve_phone, run_all
+from .guardrails import GuardrailError, check_not_demo_business, demo_mode, resolve_phone, run_all
 
 log = logging.getLogger("ripple")
 
@@ -92,6 +92,7 @@ def preview(business_id: str, invoice_id: str) -> dict[str, Any]:
 
 def create_call(business_id: str, invoice_id: str, approved_by: str) -> dict[str, Any]:
     invoice, party = _invoice_and_party(business_id, invoice_id)
+    check_not_demo_business(business_id)
     run_all(invoice, party)  # raises GuardrailError on any block
 
     agent_id = os.getenv("BOLNA_AGENT_ID", "")
@@ -238,7 +239,7 @@ def process_result(payload: dict[str, Any]) -> dict[str, Any] | None:
     if fields["outcome"] == "promised" and fields["promised_date"]:
         invoice_changes["promised_date"] = fields["promised_date"]
     elif fields["outcome"] == "partial" and fields["partial_date"]:
-        # Documented choice (PLAN_VOICE.md): a partial commitment still moves the forecast to the promised
+        # Documented choice (docs/voice/PLAN_VOICE.md): a partial commitment still moves the forecast to the promised
         # partial date; the remaining balance keeps its original due date, so the engine is not told the
         # whole invoice clears then.
         invoice_changes["promised_date"] = fields["partial_date"]

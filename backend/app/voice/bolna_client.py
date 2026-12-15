@@ -1,7 +1,7 @@
 """Thin HTTP wrapper around the Bolna voice API (api.bolna.ai).
 
 Kept to exactly the two calls `services.voice_service` needs, so tests can monkeypatch `place_call` and
-`get_execution` without a network. TODO (PLAN_VOICE.md): response shapes below are assumed from the
+`get_execution` without a network. TODO (docs/voice/PLAN_VOICE.md): response shapes below are assumed from the
 Bolna docs brief, not verified against a real account yet.
 """
 from __future__ import annotations
@@ -38,7 +38,7 @@ def _safe_json(response: httpx.Response) -> Any:
 
 def place_call(agent_id: str, recipient_phone_number: str, user_data: dict[str, Any], from_phone_number: str | None = None) -> dict[str, Any]:
     """POST /call. Returns the Bolna response, which carries an execution id (key name unconfirmed; service.py
-    checks a short list of candidates — see PLAN_VOICE.md open issues)."""
+    checks a short list of candidates — see docs/voice/PLAN_VOICE.md open issues)."""
     body: dict[str, Any] = {"agent_id": agent_id, "recipient_phone_number": recipient_phone_number, "user_data": user_data}
     if from_phone_number:
         body["from_phone_number"] = from_phone_number

@@ -1,11 +1,11 @@
 // Page speed on a throttled phone profile (4x CPU slowdown, 1.6 Mbps down, 150 ms latency): FCP, LCP, CLS, transferred bytes.
 // Usage: RIPPLE_URL=http://localhost:8769 node audit-speed.mjs <outDir>.  Lighthouse itself was not available, so these are the same metrics read from the browser.
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
 const OUT = process.argv[2] || 'audit-out'
 fs.mkdirSync(OUT, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
 const page = await ctx.newPage()
 const cdp = await ctx.newCDPSession(page)

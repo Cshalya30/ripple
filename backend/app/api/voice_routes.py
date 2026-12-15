@@ -1,4 +1,4 @@
-"""Ripple Voice endpoints (PLAN_VOICE.md). `router` mounts under /api like the rest of the app and is
+"""Ripple Voice endpoints (docs/voice/PLAN_VOICE.md). `router` mounts under /api like the rest of the app and is
 protected by the normal session/CSRF middleware. `webhook_router` is mounted directly on the app in
 main.py, outside /api, because Bolna cannot send the `X-Ripple` CSRF header the /api middleware requires.
 """
@@ -91,7 +91,7 @@ async def bolna_webhook(request: Request, background: BackgroundTasks, token: st
 
     def process() -> None:
         # The voice_call row (found by execution_id) is the registry: one shared DB, every row scoped by
-        # business_id, so there is no separate tenant lookup to maintain (PLAN_VOICE.md).
+        # business_id, so there is no separate tenant lookup to maintain (docs/voice/PLAN_VOICE.md).
         row = voice_service.process_result(payload)
         if row is not None:
             after_write(row["business_id"])

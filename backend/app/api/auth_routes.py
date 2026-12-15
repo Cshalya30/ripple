@@ -28,7 +28,7 @@ MAX_SANDBOXES = int(os.getenv("MAX_SANDBOXES", "400"))
 
 
 def demo_password() -> str:
-    return os.getenv("DEMO_PASSWORD", "ripple-demo-2026")
+    return os.getenv("DEMO_PASSWORD") or "ripple-demo-2026"
 
 
 class Strict(BaseModel):

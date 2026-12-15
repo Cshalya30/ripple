@@ -38,7 +38,9 @@ GLOSSARY = {
     "waiting": "Waiting means an event depends on another event that has not happened yet, for example a payment that waits for goods to arrive.",
     "recipe": "A recipe (bill of materials) lists the material and quantity each finished piece needs, including wastage.",
     "section 15": "Section 15 of the MSMED Act, 2006 says a buyer must pay a registered micro or small supplier within the agreed period, at most 45 days.",
-    "43b(h)": "Under Section 43B(h) a buyer can deduct a payment owed to a micro or small enterprise beyond the Section 15 limit only in the year it is actually paid.",
+    # TODO(CA): verify the section number and wording before relying on this.
+    "37(2)(g)": "Under Section 37(2)(g) of the Income-tax Act, 2025 (earlier Section 43B(h) of the 1961 Act) a buyer can deduct a payment owed to a micro or small enterprise beyond the Section 15 limit only in the year it is actually paid.",
+    "43b(h)": "Under Section 37(2)(g) of the Income-tax Act, 2025 (earlier Section 43B(h) of the 1961 Act) a buyer can deduct a payment owed to a micro or small enterprise beyond the Section 15 limit only in the year it is actually paid.",
 }
 
 
