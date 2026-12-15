@@ -1,58 +1,39 @@
-# Ripple (frontend)
+# Ripple frontend
 
-See the ripple before it hits your cash. A cash-flow forecasting dashboard for small businesses, built for the "Butterfly Effect" hackathon theme.
+React 18 + TypeScript (strict) + Vite 5. In production the built app (`dist/`) is served by the FastAPI backend from the
+same origin, so there is no separate frontend deployment.
 
-> **All data in this app is sample data.** There is no backend and no real AI. Every number, party and chat reply is hardcoded and runs on client-side state.
-
-## Run it
+## Run
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run dev        # http://localhost:5173, proxies /api to http://127.0.0.1:8000
+npm run build      # tsc -b && vite build -> dist/ (this is also the type check)
+npm test           # vitest run
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173). For a production build, run `npm run build`.
+Start the backend first (`uvicorn backend.app.main:app` from the repo root); the dev server only proxies to it.
+Vite cannot build or test from a path that contains `#`.
 
-## What's inside
+## Where things are
 
-| Route | Page |
+| Path | What lives there |
 | --- | --- |
-| `/` | **The Engine**: hero, KPI strip, React Flow money-flow diagram, how it works |
-| `/forecast` | 90-day cash forecast, the dip, ways to fix it, WhatsApp message composer |
-| `/khata` | Customers, suppliers and tally; add forms; mocked Excel/CSV import |
+| `src/App.tsx` | Routes: `/login`, `/setup`, `/privacy`, `/terms`, and `/app/{today,engine,book,khata,orders,inventory,settings}`. Supervisors cannot open the money pages. |
+| `src/pages/` | One file per screen. |
+| `src/engine/` | The Engine screen's views: flow, network, timeline, decisions, inspector, scenario bar. `model.ts` and `router.ts` hold pure logic with tests. |
+| `src/guard/` | Risk & Finance tab (Book > Risk & Finance): risk panels, simulated futures, the "if I make this payment" check. |
+| `src/components/` | Shared UI: shell, Munim assistant, reminder composer, party drawer, dialogs, charts. |
+| `src/lib/api.ts` | The only place that calls the backend. Adds the `X-Ripple: 1` header and throws `ApiError(status, code, details)`. |
+| `src/lib/queries.ts` | TanStack Query hooks for every endpoint. |
+| `src/lib/format.ts` | The only place paise become rupees. Never do money arithmetic in a component. |
+| `src/lib/i18n.ts` | UI strings in English, Tamil and Hindi. |
+| `src/lib/voice.ts` | Browser speech input and output language codes (see the root README for the exact list). |
+| `src/styles/` | Plain CSS with design tokens; no CSS framework. |
 
-The floating **Ask Ripple** assistant appears on every page. It answers from canned, keyword-matched replies; only the navigation chips do real work.
+## Rules
 
-## Stack
-
-React + Vite + TypeScript, React Router, React Flow (`@xyflow/react`), Recharts, Tailwind CSS, Framer Motion, lucide-react.
-
-## Folder structure
-
-```
-src/
-  pages/        Home, Forecast, Khata
-  components/   EngineDiagram, ForecastChart, FixCards, WhatsAppComposer, AssistantWidget, modals...
-  data/         typed mock data (parties, forecast, fixes, messages, assistant, upload sample)
-  services/     thin service layer that returns the mock data
-  types/        Party, Transaction, ForecastPoint, FixOption and friends
-  context/      theme, parties, toasts
-  lib/          formatting (₹ with en-IN grouping), dates, urgency, brand, theme colours
-```
-
-## Swapping in a backend later
-
-Components never import from `src/data` directly. They call functions in `src/services/*.ts`, which are already `async` and return the same shapes a REST API would. To connect FastAPI, replace the bodies of those functions with `fetch()` calls; the pages stay untouched.
-
-## Renaming the product
-
-Change `APP_NAME` in `src/lib/brand.ts`. The logo, page title strings in the UI and the assistant label all read from it. Also update the `<title>` in `index.html`.
-
-## Notes on the sample data
-
-- Persona: an Indian textile wholesaler with 6 suppliers and 8 customers.
-- Dates are generated relative to today, so "Day 34" is always 34 days from when you open the app.
-- The forecast is computed from a fixed list of payment events in `src/data/forecast.ts`. Adding parties in the Khata updates the Khata, the Tally and the engine diagram, but not the forecast chart.
-- The Khata never displays dates on cards or in the tally, but every add form captures them.
-- Hindi and English WhatsApp messages are written out in full. Telugu, Tamil and Kannada show the English message with a notice.
-- Upload accepts any `.xlsx`/`.csv` and always previews the same 24 sample rows. "Download template" gives a real CSV.
+- Every amount and date shown comes from the API. Do not compute money or forecasts in the browser.
+- Money fields from the API are integer paise (`*_paise`). Convert only through `lib/format.ts`.
+- Charts are hand-drawn SVG; there is no chart library.
+- Add new UI strings to all three languages in `lib/i18n.ts`.

@@ -689,7 +689,9 @@ class PartyPatch(Strict):
 
     @field_validator("name")
     @classmethod
-    def validate_name(cls, value: str) -> str:
+    def validate_name(cls, value: str | None) -> str:
+        if value is None:  # the column is NOT NULL: send the field only to change it
+            raise ValueError("Name cannot be null")
         return _party_name(value)
 
     @field_validator("city")
