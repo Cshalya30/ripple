@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 import unittest
 
-from support import client, sandbox, signed_in
+from support import DEMO_PASSWORD, client, sandbox, signed_in
 
 from backend.app.core.db import today
 from backend.app.services import fixes, risk, runs
@@ -417,7 +417,7 @@ class HardeningTests(unittest.TestCase):
     def test_session_cookie_is_http_only(self):
         c = client()
         c.__enter__()
-        response = c.post("/api/auth/login", json={"email": "owner@ripple.demo", "password": "ripple-demo-2026"})
+        response = c.post("/api/auth/login", json={"email": "owner@ripple.demo", "password": DEMO_PASSWORD})
         cookie = response.headers["set-cookie"].lower()
         self.assertIn("httponly", cookie)
         self.assertIn("samesite=lax", cookie)

@@ -12,11 +12,11 @@ from datetime import date as _date
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import PlainTextResponse
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from ..core.auth import ANYONE, FINANCE, OWNER, Principal, for_role, hash_password, limit_ai, limiter
+from ..core.auth import ANYONE, FINANCE, OWNER, Principal, for_role, hash_password, limit_ai, limiter, not_shared_demo
 from ..core.db import delete_business_data, insert, query, query_one, today, tx, update, update_business, bump_data_version
 from ..intake.drafts import DraftStore
 from ..intake.extractor import GroqExtractor
@@ -1501,6 +1501,7 @@ def get_settings(principal: Principal = Depends(FINANCE)):
 
 @router.put("/settings/business")
 def put_business(body: BusinessBody, principal: Principal = Depends(OWNER)):
+    not_shared_demo(principal)
     changes = body.model_dump(exclude_unset=True)
     with tx() as conn:
         update_business(conn, principal.business_id, changes)
@@ -1511,6 +1512,7 @@ def put_business(body: BusinessBody, principal: Principal = Depends(OWNER)):
 
 @router.put("/settings/money")
 def put_money(body: MoneyBody, principal: Principal = Depends(FINANCE)):
+    not_shared_demo(principal)
     with tx() as conn:
         update_business(conn, principal.business_id, body.model_dump(exclude_none=True))
         bump_data_version(conn, principal.business_id)
@@ -1520,6 +1522,7 @@ def put_money(body: MoneyBody, principal: Principal = Depends(FINANCE)):
 
 @router.post("/settings/recurring")
 def post_recurring(body: RecurringBody, principal: Principal = Depends(FINANCE)):
+    not_shared_demo(principal)
     with tx() as conn:
         insert(conn, "recurring_expense", {"id": repo.new_id(principal.business_id, "rx"), "business_id": principal.business_id, **body.model_dump()})
         bump_data_version(conn, principal.business_id)
@@ -1529,6 +1532,7 @@ def post_recurring(body: RecurringBody, principal: Principal = Depends(FINANCE))
 
 @router.delete("/settings/recurring/{row_id}")
 def delete_recurring(row_id: str, principal: Principal = Depends(FINANCE)):
+    not_shared_demo(principal)
     with tx() as conn:
         count = conn.execute("DELETE FROM recurring_expense WHERE id = ? AND business_id = ?", (row_id, principal.business_id)).rowcount
         if not count:
@@ -1540,6 +1544,7 @@ def delete_recurring(row_id: str, principal: Principal = Depends(FINANCE)):
 
 @router.post("/settings/facilities")
 def post_facility(body: FacilityBody, principal: Principal = Depends(FINANCE)):
+    not_shared_demo(principal)
     if body.repayment_date <= body.available_from:
         raise HTTPException(status_code=422, detail={"code": "REPAYMENT_BEFORE_AVAILABLE"})
     with tx() as conn:
@@ -1551,6 +1556,7 @@ def post_facility(body: FacilityBody, principal: Principal = Depends(FINANCE)):
 
 @router.delete("/settings/facilities/{row_id}")
 def delete_facility(row_id: str, principal: Principal = Depends(FINANCE)):
+    not_shared_demo(principal)
     with tx() as conn:
         count = conn.execute("DELETE FROM credit_facility WHERE id = ? AND business_id = ?", (row_id, principal.business_id)).rowcount
         if not count:
@@ -1566,19 +1572,10 @@ class InviteBody(Strict):
     role: Literal["ACCOUNTANT", "SUPERVISOR", "OWNER"]
 
 
-SHARED_DEMO = "mahalakshmi"
-
-
-def _not_shared_demo(principal: Principal) -> None:
-    """The credentialed demo business is shared by everyone who knows the README accounts, so nobody can lock others out of it."""
-    if principal.business_id == SHARED_DEMO and not principal.is_sandbox:
-        raise HTTPException(status_code=403, detail={"code": "SHARED_DEMO_PROTECTED"})
-
-
 @router.post("/team")
-def invite(body: InviteBody, request: Request, principal: Principal = Depends(OWNER)):
+def invite(body: InviteBody, request: Request, response: Response, principal: Principal = Depends(OWNER)):
     import secrets
-    _not_shared_demo(principal)
+    not_shared_demo(principal)
     limiter.check(f"invite:{principal.business_id}", 10, 3600)
     limiter.check(f"invite:u:{principal.user_id}", 5, 3600)
     email = body.email.strip().lower()
@@ -1589,12 +1586,13 @@ def invite(body: InviteBody, request: Request, principal: Principal = Depends(OW
     with tx() as conn:
         insert(conn, "user", {"id": f"u-{secrets.token_hex(6)}", "business_id": principal.business_id, "email": email,
                               "password_hash": hash_password(password), "name": body.name, "role": body.role, "prefs_json": "{}"})
+    response.headers["Cache-Control"] = "no-store"  # the temporary password is in the body: never cache it. Never log it either.
     return {"email": email, "temporary_password": password, "note": "Shown once. Share it privately."}
 
 
 @router.delete("/team/{user_id}")
 def remove_member(user_id: str, principal: Principal = Depends(OWNER)):
-    _not_shared_demo(principal)
+    not_shared_demo(principal)
     if user_id == principal.user_id:
         raise HTTPException(status_code=422, detail={"code": "CANNOT_REMOVE_SELF"})
     with tx() as conn:
@@ -1611,7 +1609,7 @@ class ConfirmBody(Strict):
 
 @router.post("/data/reset")
 def reset_data(body: ConfirmBody, principal: Principal = Depends(OWNER)):
-    _not_shared_demo(principal)
+    not_shared_demo(principal)
     business = query_one("SELECT * FROM business WHERE id = ?", (principal.business_id,))
     if body.confirm.strip() != business["name"]:
         raise HTTPException(status_code=422, detail={"code": "CONFIRMATION_MISMATCH", "expected": "the business name"})
@@ -1625,6 +1623,7 @@ def reset_data(body: ConfirmBody, principal: Principal = Depends(OWNER)):
 
 @router.post("/data/load-demo")
 def load_demo(principal: Principal = Depends(OWNER)):
+    not_shared_demo(principal)
     limiter.check(f"reseed:{principal.business_id}", 6, 3600)
     business = query_one("SELECT * FROM business WHERE id = ?", (principal.business_id,))
     with tx() as conn:
@@ -1721,6 +1720,7 @@ async def setup_csv_preview(request: Request, principal: Principal = Depends(OWN
 
 @router.post("/setup/csv/approve")
 def setup_csv_approve(body: SetupCsvApproveBody, principal: Principal = Depends(OWNER)):
+    not_shared_demo(principal)
     draft = _csv_drafts.get(body.draft_id)
     if not draft or draft["business_id"] != principal.business_id:
         raise HTTPException(status_code=404, detail={"code": "UNKNOWN_DRAFT"})
@@ -1755,6 +1755,7 @@ def setup_patch(draft_id: str, body: SetupPatchBody, principal: Principal = Depe
 @router.post("/setup/approve")
 @router.post("/snapshot/approve")
 def setup_approve(body: SetupApproveBody, principal: Principal = Depends(OWNER)):
+    not_shared_demo(principal)
     if body.approval != "APPROVE":
         raise HTTPException(status_code=422, detail={"code": "EXPLICIT_APPROVAL_REQUIRED"})
     draft = _draft_for(principal, body.draft_id)

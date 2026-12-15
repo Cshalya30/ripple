@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS business (
   msme_alerts INTEGER NOT NULL DEFAULT 1,
   is_sandbox INTEGER NOT NULL DEFAULT 0,
   data_version INTEGER NOT NULL DEFAULT 0,
+  seeded_data_version INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -364,6 +365,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE invoice ADD COLUMN disputed INTEGER NOT NULL DEFAULT 0")
     if "last_called_at" not in invoice_columns:
         conn.execute("ALTER TABLE invoice ADD COLUMN last_called_at TEXT")
+    business_columns = {row["name"] for row in conn.execute("PRAGMA table_info(business)").fetchall()}
+    if "seeded_data_version" not in business_columns:
+        conn.execute("ALTER TABLE business ADD COLUMN seeded_data_version INTEGER")
     party_columns = {row["name"] for row in conn.execute("PRAGMA table_info(party)").fetchall()}
     if "do_not_call" not in party_columns:
         conn.execute("ALTER TABLE party ADD COLUMN do_not_call INTEGER NOT NULL DEFAULT 0")

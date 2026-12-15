@@ -11,13 +11,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..core import auth
-from ..core.auth import ANYONE, Principal, client_ip, limiter
+from ..core.auth import ANYONE, SHARED_DEMO_BUSINESS, Principal, client_ip, limiter
 from ..core.db import delete_business_data, execute, insert, now_iso, query, query_one, today, tx, update
 from ..records.seed import seed_business
+from ..services import demo as demo_service
 
 router = APIRouter()
 
-DEMO_BUSINESS = "mahalakshmi"
+DEMO_BUSINESS = SHARED_DEMO_BUSINESS  # one constant, defined in core/auth.py
 DEMO_ACCOUNTS = [
     ("owner@ripple.demo", "Meera Sundaram", "OWNER"),
     ("accountant@ripple.demo", "Ravi Kumar", "ACCOUNTANT"),
@@ -27,8 +28,12 @@ SANDBOX_TTL_HOURS = 24
 MAX_SANDBOXES = int(os.getenv("MAX_SANDBOXES", "400"))
 
 
-def demo_password() -> str:
-    return os.getenv("DEMO_PASSWORD") or "ripple-demo-2026"
+def demo_password() -> str | None:
+    """Password of the three shared demo accounts, or None when DEMO_PASSWORD is unset or empty.
+
+    There is no built-in default: the source is public, so a default would let anyone sign in to a live deployment as the
+    shared owner. With None those accounts cannot sign in with a password at all ("Open demo business" still works)."""
+    return os.getenv("DEMO_PASSWORD") or None
 
 
 class Strict(BaseModel):
@@ -72,16 +77,21 @@ class PrefsBody(Strict):
 
 
 def ensure_demo() -> None:
-    """Seed the shared, credentialed demo business once (README test accounts)."""
-    if query_one("SELECT id FROM business WHERE id = ?", (DEMO_BUSINESS,)) is None:
-        with tx() as conn:
-            seed_business(conn, DEMO_BUSINESS, today())
+    """Seed the shared demo business (restoring it if its records changed) and make sure its three accounts exist.
+
+    The accounts always exist so the seeded team is complete, but they only accept a password when DEMO_PASSWORD is set; the
+    stored hash follows DEMO_PASSWORD, and is an unguessable random value when it is unset."""
+    demo_service.ensure_seeded()
+    password = demo_password()
     for email, name, role in DEMO_ACCOUNTS:
-        if query_one("SELECT id FROM user WHERE email = ?", (email,)) is None:
+        row = query_one("SELECT id, password_hash FROM user WHERE email = ?", (email,))
+        if row is None:
             with tx() as conn:
                 insert(conn, "user", {"id": f"u-{role.lower()}", "business_id": DEMO_BUSINESS, "email": email,
-                                      "password_hash": auth.hash_password(demo_password()), "name": name, "role": role,
-                                      "prefs_json": "{}"})
+                                      "password_hash": auth.hash_password(password or secrets.token_urlsafe(32)), "name": name,
+                                      "role": role, "prefs_json": "{}"})
+        elif password and not auth.verify_password(password, row["password_hash"]):
+            execute("UPDATE user SET password_hash = ?, updated_at = ? WHERE id = ?", (auth.hash_password(password), now_iso(), row["id"]))
 
 
 def cleanup_sandboxes() -> int:
@@ -118,7 +128,10 @@ def login(body: LoginBody, request: Request, response: Response):
     # A second, slower limit per account: one address cannot be the only thing standing between a guesser and a password.
     limiter.check(f"login:acct:{body.email.strip().lower()[:120]}", 30, 900)
     user = query_one("SELECT * FROM user WHERE email = ?", (body.email.strip().lower(),))
-    if not auth.check_password_or_dummy(body.password, user["password_hash"] if user else None):
+    stored = user["password_hash"] if user else None
+    if user is not None and user["business_id"] == DEMO_BUSINESS and not demo_password():
+        stored = None  # shared demo accounts have no password unless DEMO_PASSWORD is set; same answer as a wrong password
+    if not auth.check_password_or_dummy(body.password, stored):
         raise HTTPException(status_code=401, detail={"code": "BAD_CREDENTIALS", "message": "Email or password is wrong"})
     auth.create_session(response, request, user)
     business = query_one("SELECT is_sandbox FROM business WHERE id = ?", (user["business_id"],))
@@ -183,7 +196,7 @@ def demo(request: Request, response: Response):
     cleanup_sandboxes()
     count = query_one("SELECT COUNT(*) AS c FROM business WHERE is_sandbox = 1")["c"]
     if count >= MAX_SANDBOXES:
-        raise HTTPException(status_code=503, detail={"code": "DEMO_CAPACITY", "message": "Too many demo copies right now. Sign in with the demo owner account instead."})
+        raise HTTPException(status_code=503, detail={"code": "DEMO_CAPACITY", "message": "Too many demo copies right now. Please try again in a few minutes."})
     business_id = f"sbx-{secrets.token_hex(6)}"
     user_id = f"u-{secrets.token_hex(6)}"
     with tx() as conn:
