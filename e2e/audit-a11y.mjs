@@ -3,7 +3,7 @@
 //  1. axe-core (WCAG 2.0/2.1 A and AA, incl. colour contrast) on every route in the three themes and in high-contrast
 //  2. horizontal overflow and small tap targets at 360, 390 and 768 px
 //  3. page titles, meta tags, favicon links resolving, robots and sitemap
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 
@@ -13,7 +13,7 @@ const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
 const OUT = process.argv[2] || 'audit-out'
 fs.mkdirSync(OUT, { recursive: true })
 
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, bypassCSP: true }) // CSP blocks the injected axe script; the page itself is unchanged
 const page = await ctx.newPage()
 

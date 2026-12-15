@@ -1,7 +1,7 @@
 // Track A control sweep: opens each route, lists every interactive control, clicks each one on a fresh page,
 // and records what happened (requests, console/page errors, dialogs, URL and DOM change).
 // Usage: RIPPLE_URL=http://localhost:8766 node audit-controls.mjs <outDir> [routeFilter]
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
@@ -10,7 +10,7 @@ const FILTER = process.argv[3]
 const WIDTH = Number(process.env.W || 1440), HEIGHT = Number(process.env.H || 900)
 fs.mkdirSync(OUT, { recursive: true })
 
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, acceptDownloads: true })
 const page = await ctx.newPage()
 

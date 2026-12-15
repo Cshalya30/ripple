@@ -1,13 +1,13 @@
 // Track B user journeys: forms, dialogs, destructive steps (cancel and confirm), orders, inventory, settings, setup, legal pages, languages.
 // Usage: RIPPLE_URL=http://localhost:8766 node regression-trackB.mjs <outDir>
 // Each check prints PASS or FAIL and is recorded in <outDir>/trackB-journeys.json. All data is synthetic, in private demo sandboxes.
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
 const OUT = process.argv[2] || 'audit-out'
 fs.mkdirSync(OUT, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const RUN = Date.now().toString(36)
 const results = []
 let current = ''

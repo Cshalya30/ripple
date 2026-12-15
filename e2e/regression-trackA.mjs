@@ -1,13 +1,13 @@
 // Track A regression checks (Playwright). Each check records PASS or FAIL with the reason; the script exits 1 if any FAIL.
 // One private sandbox business is created and its sign-in reused, so the demo-creation rate limit (6 a minute) is never hit.
 // Usage: RIPPLE_URL=http://localhost:8766 node regression-trackA.mjs [outDir]
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
 const OUT = process.argv[2] || 'audit-out'
 fs.mkdirSync(OUT, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const results = []
 const NL = String.fromCharCode(10)
 const check = (id, name, ok, detail = '') => { results.push({ id, name, status: ok ? 'PASS' : 'FAIL', detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${id}  ${name}${ok ? '' : '  -> ' + detail}`) }

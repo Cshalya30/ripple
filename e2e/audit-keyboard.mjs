@@ -2,13 +2,13 @@
 // Usage: RIPPLE_URL=http://localhost:8769 node audit-keyboard.mjs <outDir>
 //  1. Tab through each route: every stop must be visible, have a name, and show a focus indicator
 //  2. Reflow: no horizontal scroll at 320 px (WCAG 1.4.10) and at 720 x 450 (what 200% zoom leaves on a 1440 px screen)
-import { chromium } from 'playwright-core'
+import { launchBrowser } from './browser.mjs'
 import fs from 'node:fs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
 const OUT = process.argv[2] || 'audit-out'
 fs.mkdirSync(OUT, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const browser = await launchBrowser()
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await ctx.newPage()
 const settle = async () => { await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500) }
