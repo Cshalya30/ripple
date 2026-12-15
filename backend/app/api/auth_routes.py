@@ -76,11 +76,15 @@ class PrefsBody(Strict):
     large_targets: bool | None = None
 
 
+_synced_password: str | None = None
+
+
 def ensure_demo() -> None:
     """Seed the shared demo business (restoring it if its records changed) and make sure its three accounts exist.
 
     The accounts always exist so the seeded team is complete, but they only accept a password when DEMO_PASSWORD is set; the
     stored hash follows DEMO_PASSWORD, and is an unguessable random value when it is unset."""
+    global _synced_password
     demo_service.ensure_seeded()
     password = demo_password()
     for email, name, role in DEMO_ACCOUNTS:
@@ -90,8 +94,9 @@ def ensure_demo() -> None:
                 insert(conn, "user", {"id": f"u-{role.lower()}", "business_id": DEMO_BUSINESS, "email": email,
                                       "password_hash": auth.hash_password(password or secrets.token_urlsafe(32)), "name": name,
                                       "role": role, "prefs_json": "{}"})
-        elif password and not auth.verify_password(password, row["password_hash"]):
+        elif password and password != _synced_password and not auth.verify_password(password, row["password_hash"]):
             execute("UPDATE user SET password_hash = ?, updated_at = ? WHERE id = ?", (auth.hash_password(password), now_iso(), row["id"]))
+    _synced_password = password  # once per process and password: checking costs a slow hash per account
 
 
 def cleanup_sandboxes() -> int:
