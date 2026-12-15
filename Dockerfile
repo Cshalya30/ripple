@@ -1,6 +1,6 @@
 # Ripple: one service. FastAPI serves /api and the built SPA from the same origin.
 
-FROM node:22.24.0-slim AS web
+FROM node:26.15.0-slim AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
