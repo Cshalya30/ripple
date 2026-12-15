@@ -1,14 +1,15 @@
-# Garment snapshot intake
+# Intake: free text to business facts to records
 
-The intake layer extracts documented facts for a small garment/knitwear
-manufacturer and then builds the existing `simulation.contract.v1`
-`BusinessSnapshot`. It does not generate engine events or simulation results.
+The intake layer extracts documented facts for a small manufacturer (the demo is a garment/knitwear maker) and checks that
+they build into a valid `simulation.contract.v1` `BusinessSnapshot`. It does not generate engine events or simulation
+results. On approval the facts are written into the business records (`records/importer.py`), and the normal
+records-to-snapshot pipeline takes over. All routes need a signed-in **owner**.
 
 ## Flow
 
-`POST /snapshot/draft` accepts `business_id`, `start_date`, `horizon_days`, and
-`source_text`. When `reviewed_facts` is omitted, the configured extractor is
-called:
+`POST /api/setup/draft` (also mounted as `/api/snapshot/draft`) accepts `source_text` and, optionally,
+`reviewed_facts`. The business, the start date (today) and the horizon come from the signed-in business, never from the
+request. When `reviewed_facts` is omitted, the configured extractor is called:
 
 ```text
 source_text -> Groq -> BusinessFacts -> review -> BusinessSnapshot -> simulation
@@ -24,23 +25,21 @@ For demos or environments without a provider, the same request accepts
 `reviewed_facts`. This is an explicit manual path, not an automatic fallback:
 the supplied facts still go through the same builder and domain validation.
 
-Owners submit corrected reviewed facts with `PATCH /snapshot/draft/{draft_id}`.
+Owners submit corrected reviewed facts with `PATCH /api/setup/draft/{draft_id}`.
 This retains the original source text, increments the version, marks corrected
 facts as user-provided input, and invalidates approval. The owner then submits
-the exact draft version and `approval: "APPROVE"` to `POST /snapshot/approve`.
-The approved snapshot can be sent unchanged to `/simulation/run`.
+the exact draft version and `approval: "APPROVE"` to `POST /api/setup/approve`
+(also `/api/snapshot/approve`), which imports the facts into the business records and
+returns `{"imported": {...counts}, "run": {...}}`. The draft must have no unresolved questions or validation issues.
 
 ## Endpoints
 
-### `POST /snapshot/draft`
+### `POST /api/setup/draft`
 
 AI-backed request:
 
 ```json
 {
-  "business_id": "meera-knitwear",
-  "start_date": "2026-01-01",
-  "horizon_days": 90,
   "source_text": "Meera Knitwear has INR 50,000 cash. ..."
 }
 ```
@@ -49,9 +48,6 @@ Manual/reviewed request:
 
 ```json
 {
-  "business_id": "meera-knitwear",
-  "start_date": "2026-01-01",
-  "horizon_days": 90,
   "source_text": "Cash in hand is INR 50,000",
   "reviewed_facts": {
     "business_name": "Meera Knitwear",
@@ -87,7 +83,7 @@ Manual/reviewed request:
 `reviewed_facts` is not an engine snapshot. It is the human-confirmed
 intermediate model used by the deterministic builder.
 
-### `PATCH /snapshot/draft/{draft_id}`
+### `PATCH /api/setup/draft/{draft_id}`
 
 Submit the complete corrected `facts` object:
 
@@ -101,7 +97,7 @@ Submit the complete corrected `facts` object:
 
 The version increments and any previous approval becomes invalid.
 
-### `POST /snapshot/approve`
+### `POST /api/setup/approve`
 
 ```json
 {
@@ -112,8 +108,8 @@ The version increments and any previous approval becomes invalid.
 ```
 
 Approval checks the stored draft, exact version, unresolved questions, evidence
-validation, and snapshot validation. The returned `snapshot` is compatible with
-`POST /simulation/run`.
+validation, and snapshot validation, then imports the facts. A stale `draft_version` returns
+`STALE_DRAFT_VERSION` (409); anything but `"APPROVE"` returns `EXPLICIT_APPROVAL_REQUIRED`.
 
 ## Validation and money rules
 
@@ -126,7 +122,7 @@ validation, and snapshot validation. The returned `snapshot` is compatible with
 - Unsupported currencies, sub-paise precision, inconsistent units, duplicate
   source references, missing essential facts, and invalid engine dependencies
   are rejected.
-- Request `business_id`, `start_date`, and `horizon_days` remain authoritative.
+- The signed-in business, today's date and the business horizon remain authoritative.
 
 The builder calls the existing `validate_snapshot()` validator. It does not
 replace or weaken simulation-domain validation.
@@ -149,9 +145,8 @@ Groq token-per-minute limits can return `429`. The manual `reviewed_facts` path
 is the reliable demo path during provider outages or quota exhaustion; it is
 explicit and never used as a silent fallback after an AI failure.
 
-Draft storage is intentionally in-memory for this demonstration. Drafts are
-single-process and are lost on restart; production use needs authenticated,
-durable, business-scoped persistence. Evidence excerpt matching proves only
+Draft storage is in memory, one process, and lost on restart. Drafts are tied to the creating business, but production use
+needs durable persistence (see KNOWN_ISSUES.md; the draft store also grows without bound). Evidence excerpt matching proves only
 that the excerpt occurs in the source text, not that the association is
 semantically correct. Extraction quality still requires labelled evaluation
 and user review.
@@ -160,8 +155,8 @@ and user review.
 
 Run the complete suite from the repository root:
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```bash
+python -m pytest tests -q
 ```
 
 The suite covers the original simulation fixtures plus intake building,

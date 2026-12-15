@@ -18,7 +18,7 @@ In the Railway service's Variables tab, in addition to whatever is already set f
 
 | Variable | Value |
 |---|---|
-| `PUBLIC_BASE_URL` | the service's own public URL, e.g. `https://hitnrun-production.up.railway.app` (no trailing slash) |
+| `PUBLIC_BASE_URL` | the service's own public URL, e.g. `https://<your-app>.up.railway.app` (no trailing slash) |
 | `BOLNA_API_KEY` | from your Bolna account |
 | `BOLNA_AUTH_SCHEME` | `bearer` (default) or `raw` — try `bearer` first |
 | `BOLNA_AGENT_ID` | printed by `scripts/bolna_setup.py`, or from the dashboard fallback |

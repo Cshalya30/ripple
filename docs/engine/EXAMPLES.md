@@ -1,7 +1,7 @@
 # Simulation Examples and Integration Boundary
 
 Checked-in request and response examples are under
-[`fixtures/simulation/examples/`](../fixtures/simulation/examples/).
+[`fixtures/simulation/examples/`](../../fixtures/simulation/examples/).
 These JSON files are deterministic demos and regression fixtures. They are not
 read by the API at runtime and they are not a production data source.
 
@@ -58,20 +58,16 @@ Run the FastAPI application from the repository root:
 uvicorn backend.app.main:app --reload
 ```
 
-Run the baseline example:
+Both endpoints need a session and the CSRF header. Sign in once (the demo accounts use `DEMO_PASSWORD`), then post a fixture:
 
-```powershell
-curl.exe -X POST http://127.0.0.1:8000/simulation/run `
-  -H "Content-Type: application/json" `
-  --data-binary "@fixtures\simulation\examples\example-input-baseline.json"
-```
+```bash
+curl -c jar.txt -X POST http://127.0.0.1:8000/api/auth/login   -H "Content-Type: application/json" -H "X-Ripple: 1"   -d '{"email": "owner@ripple.demo", "password": "<DEMO_PASSWORD>"}'
 
-Run the comparison example:
+# baseline
+curl -b jar.txt -X POST http://127.0.0.1:8000/api/simulation/run   -H "Content-Type: application/json" -H "X-Ripple: 1"   --data-binary "@fixtures/simulation/examples/example-input-baseline.json"
 
-```powershell
-curl.exe -X POST http://127.0.0.1:8000/simulation/compare `
-  -H "Content-Type: application/json" `
-  --data-binary "@fixtures\simulation\examples\example-input-compare.json"
+# comparison
+curl -b jar.txt -X POST http://127.0.0.1:8000/api/simulation/compare   -H "Content-Type: application/json" -H "X-Ripple: 1"   --data-binary "@fixtures/simulation/examples/example-input-compare.json"
 ```
 
 The API returns JSON dates and enum values. A client should use the

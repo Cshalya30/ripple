@@ -6,7 +6,7 @@ dates.
 
 ## Endpoints
 
-### `POST /simulation/run`
+### `POST /api/simulation/run`
 
 Request:
 
@@ -31,7 +31,7 @@ Request:
 - `metrics`: cash, debt, unresolved-order, and missed-commitment measures.
 - `transaction_totals`: conservation ledger for cash, inventory, and debt.
 
-### `POST /simulation/compare`
+### `POST /api/simulation/compare`
 
 Request:
 
