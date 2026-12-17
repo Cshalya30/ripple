@@ -23,12 +23,24 @@ const queryClient = new QueryClient({
   },
 })
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
-  </React.StrictMode>,
-)
+function mount() {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </React.StrictMode>,
+  )
+}
+
+// Brand switch (src/brand/brand.ts). __BRAND__ is a build-time literal: a legacy build keeps only the else branch,
+// loads only the old CSS above and mounts exactly as before. A rebrand build loads its CSS first, then mounts,
+// so the first paint is already in the new brand.
+document.documentElement.dataset.brand = __BRAND__
+if (__BRAND__ !== 'legacy') {
+  void import('./brand/rebrand').then(mount, mount)
+} else {
+  mount()
+}
