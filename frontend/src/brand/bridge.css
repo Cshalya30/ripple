@@ -1,0 +1,74 @@
+/* Bridge: the app's legacy variable names (styles/tokens.css) → Ledger + brand values. Loaded only in rebrand builds
+   (VITE_BRAND=A|B|C), so the legacy UI is untouched. html[data-brand] (0,1,1) outranks the legacy [data-theme]
+   selectors (0,1,0), so the old night/day/lamp preference cannot switch a rebrand build. Night is opt-in through
+   html[data-rb-theme="night"] (see rebrand.ts). Components keep their class names; only values change here, plus a
+   handful of rules that the brand rules forbid (pulsing red, coloured money direction). */
+
+html[data-brand] {
+  color-scheme: light;
+  --ground: var(--bg-paper);
+  --surface: var(--bg-surface);
+  --raised: var(--bg-surface);
+  --hover: var(--bg-sunk);
+  --rule: var(--rule-1);
+  --rule-strong: var(--rule-2);
+  --text: var(--ink-1);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --haldi: var(--accent);               /* the old saffron highlight becomes the brand's text-safe accent */
+  --haldi-wash: var(--accent-tint);
+  --primary: var(--brand-signature);    /* buttons: SIGNATURE fill + DARK text (never SIGNATURE text on light) */
+  --on-primary: var(--brand-dark);
+  --in: var(--status-ok);               /* state, not direction (run_C §B.3 rule 4) */
+  --out: var(--status-short);
+  --in-wash: var(--status-ok-tint);
+  --out-wash: var(--status-short-tint);
+  --focus: var(--accent);
+  --scrim: rgb(28 27 25 / .35);
+  --shadow-float: var(--elev-2);
+
+  /* Anek for everything owner-facing; numbers use tabular figures, not a monospace face (DECISIONS #18) */
+  --font-mono: var(--font-ui);
+
+  /* Softer geometry and the "simple" density as the floor: owners read this on a phone in a shop */
+  --r-1: var(--radius-sm);
+  --r-2: var(--radius-md);
+  --t-micro: 12px;  --lh-micro: 16px;
+  --t-small: 13px;  --lh-small: 18px;
+  --t-body: 15px;   --lh-body: 22px;
+  --t-lead: 17px;   --lh-lead: 24px;
+  --t-h2: 20px;     --lh-h2: 26px;
+  --t-h1: 26px;     --lh-h1: 32px;
+  --t-figure: 28px; --lh-figure: 34px;
+  --row: 44px;
+  --control: 40px;
+  accent-color: var(--accent);
+}
+
+html[data-brand][data-rb-theme="night"] {
+  color-scheme: dark;
+  --scrim: rgb(5 5 4 / .6);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / .45);
+}
+/* Night accents: the light-ground accents are too dark on #131211, so each brand lifts its own hue. */
+html[data-brand="A"][data-rb-theme="night"] { --accent: #D4A574; --accent-press: #E2BC94; --accent-tint: #2C2116; }
+html[data-brand="B"][data-rb-theme="night"] { --accent: #6FCFC2; --accent-press: #95DDD3; --accent-tint: #13292B; }
+html[data-brand="C"][data-rb-theme="night"] { --accent: #93A6F2; --accent-press: #B3C1F6; --accent-tint: #1E2440; }
+
+html[data-brand][data-contrast="high"] { --text-2: var(--ink-1); --text-3: var(--ink-2); --rule: var(--rule-2); }
+
+/* Type: Anek at 600 for headings (DECISIONS #18), normal width; body at 400. */
+html[data-brand] body { font-weight: 400; font-variant-numeric: lining-nums; }
+html[data-brand] .h1, html[data-brand] .h2 { font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
+html[data-brand] .mono, html[data-brand] .num, html[data-brand] .amt, html[data-brand] .money,
+html[data-brand] .strip-figure { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+
+/* Money direction is a word and an arrow, not a colour; green/red stay for state (run_C §B.3 rule 4). */
+html[data-brand] .amt-in, html[data-brand] .amt-out { color: var(--text); }
+/* The accent badge needs paper text, not SIGNATURE's dark (5.0+ : 1 on every accent). */
+html[data-brand] .badge-count { color: var(--ground); }
+/* No pulsing red on a money screen (run_C E7: false urgency). One static state instead. */
+html[data-brand] .level-act .guard-light,
+html[data-brand] .enode.ph-waiting,
+html[data-brand] .mic-dot { animation: none; }
+html[data-brand] :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

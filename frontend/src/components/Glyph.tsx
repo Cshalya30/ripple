@@ -1,5 +1,6 @@
 /** Custom 16px domain glyphs, 1.5px strokes (PRD 17.8). */
 import type { SVGProps } from 'react'
+import { BrandMark } from '../brand/BrandArt'
 
 export type GlyphName =
   | 'CASH_RECEIPT' | 'SUPPLIER_PAYMENT' | 'INVENTORY_ARRIVAL' | 'PRODUCTION_START' | 'PRODUCTION_COMPLETE'
@@ -38,6 +39,15 @@ export function Glyph({ name, size = 16, ...rest }: { name: GlyphName; size?: nu
 
 /** Wordmark: a stone and waves moving one way (PRD 17.13). */
 export function Logo({ compact = false }: { compact?: boolean }) {
+  // Rebrand builds: the flute mark and a 600-weight wordmark (DECISIONS #18). Folded away in a legacy build.
+  if (__BRAND__ !== 'legacy') {
+    return (
+      <span className="row rb-logo" style={{ gap: 8 }}>
+        <BrandMark size={22} />
+        {!compact && <span className="rail-text rb-wordmark">ripple</span>}
+      </span>
+    )
+  }
   return (
     <span className="row" style={{ gap: 8 }}>
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

@@ -450,8 +450,12 @@ node scripts/contrast.mjs                 # WCAG contrast of every token pair; f
 node scripts/budget.mjs frontend/dist     # gzipped JS needed before Today renders (budget 170 KB, report only for now)
 # Legacy lock: VITE_BRAND=legacy must render exactly like the pre-rebrand build (backend running on :8000)
 cd e2e && node legacy-lock.mjs --ref <pre-rebrand frontend/dist> --head ../frontend/dist
-node brand-smoke.mjs --dist <dist built with VITE_BRAND=A> --brand A   # brand attribute, console errors, axe
+node brand-smoke.mjs --dist <dist built with VITE_BRAND=A> --brand A   # brand attribute, console errors, axe, no "k" amounts
 ```
+
+**Brand preview:** build with `VITE_BRAND=A` (or B, C), sign in or not, and open `/_brand`: the three directions side by
+side (colours, hero with grain, money table, Kannada sample, buttons) for picking one. Brand assets are regenerated with
+`node scripts/make_grain.mjs` (grain and fibre tiles) and `python scripts/build_rupee_font.py` (the 1 KB ₹ font subset).
 
 **Performance** (`python -m scripts.bench_engine`, Windows 11, Intel i5-1135G7, 32 GB, Python 3.14.5, otherwise idle machine):
 one engine run on the 52-event, 90-day demo takes about **10 ms** (10.6 and 9.9 ms in two runs); a full risk refresh with

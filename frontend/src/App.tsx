@@ -22,6 +22,8 @@ const Orders = lazy(() => import('./pages/Orders'))
 const Inventory = lazy(() => import('./pages/Inventory'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Setup = lazy(() => import('./pages/Setup'))
+// Rebrand builds only: the A/B/C preview. The ternary folds to null in a legacy build, so the chunk is never emitted.
+const BrandPreview = __BRAND__ !== 'legacy' ? lazy(() => import('./brand/BrandPreview')) : null
 
 function applyPrefs(me: Me) {
   const root = document.documentElement
@@ -41,6 +43,7 @@ const TITLES: Record<string, string> = {
   '/login': 'Sign in', '/setup': 'Set up your business', '/privacy': 'Privacy', '/terms': 'Terms of use',
   '/app/today': 'Today', '/app/engine': 'Engine', '/app/book': 'Book', '/app/khata': 'Khata', '/app/orders': 'Orders',
   '/app/inventory': 'Inventory', '/app/settings': 'Settings',
+  ...(__BRAND__ !== 'legacy' ? { '/_brand': 'Brand directions' } : {}),
 }
 const DESCRIPTIONS: Record<string, string> = {
   '/login': 'Sign in to Ripple, or open a private demo business, to see how one late payment travels through a small business.',
@@ -110,6 +113,7 @@ export default function App() {
       <Route path="/login" element={<><Login /><CookieNotice /></>} />
       <Route path="/privacy" element={<><Privacy /><CookieNotice /></>} />
       <Route path="/terms" element={<><Terms /><CookieNotice /></>} />
+      {BrandPreview && <Route path="/_brand" element={<Suspense fallback={<Loading />}><BrandPreview /></Suspense>} />}
       <Route path="/setup" element={<Suspense fallback={<Loading />}><Setup /></Suspense>} />
       <Route path="/app/*" element={<Protected />} />
       <Route path="/" element={<Navigate to="/app/today" replace />} />

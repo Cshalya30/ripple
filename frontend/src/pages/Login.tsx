@@ -2,6 +2,7 @@ import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { LoginHero } from '../brand/BrandArt'
 import { Logo } from '../components/Glyph'
 import { LoginRipple } from '../components/LoginRipple'
 import { ErrorNote } from '../components/ui'
@@ -70,8 +71,11 @@ export function Login() {
   }
 
   return (
-    <div className="density-simple login-page" style={{ minHeight: '100%', display: 'grid', placeItems: 'center', padding: 16 }}>
-      <LoginRipple />
+    <div
+      className={__BRAND__ !== 'legacy' ? 'density-simple login-page rb-login' : 'density-simple login-page'}
+      style={__BRAND__ !== 'legacy' ? undefined : { minHeight: '100%', display: 'grid', placeItems: 'center', padding: 16 }}
+    >
+      {__BRAND__ !== 'legacy' ? <LoginHero brand={__BRAND__} /> : <LoginRipple />}
       <main className="login-content" style={{ width: 'min(360px, 100%)' }}>
         <div className="login-logo" style={{ marginBottom: 28 }}><Logo /></div>
         <h1 className="h1">{signup ? 'Create your account' : 'Sign in'}</h1>

@@ -5,7 +5,7 @@ import {
   PackageIcon as Package, SunIcon as Sun,
 } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -22,6 +22,7 @@ import { PartyDrawer } from './PartyDrawer'
 import { PaymentDialog } from './PaymentDialog'
 import { VoiceCallDialog } from './VoiceCallDialog'
 import { Status, Toasts } from './ui'
+import { readTheme, setTheme, type RebrandTheme } from '../brand/theme'
 
 const NAV = [
   { to: '/app/today', key: 'today', icon: CalendarCheck, roles: ['OWNER', 'ACCOUNTANT'] },
@@ -118,6 +119,23 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
 }
 
 function ThemeSwitch({ me }: { me: Me }) {
+  if (__BRAND__ !== 'legacy') return <RebrandThemeSwitch />
+  return <LegacyThemeSwitch me={me} />
+}
+
+/** Rebrand builds: Ledger (light, default) ⇄ Night, kept on this device (brand/theme.ts). */
+function RebrandThemeSwitch() {
+  const [theme, setThemeState] = useState<RebrandTheme>(readTheme)
+  const next: RebrandTheme = theme === 'night' ? 'ledger' : 'night'
+  return (
+    <button className="rail-link" style={{ border: 0, background: 'transparent', cursor: 'pointer', width: '100%' }}
+      onClick={() => { setTheme(next); setThemeState(next) }} aria-label={`Theme: ${theme}. Switch to ${next}`}>
+      <Sun size={20} /><span className="rail-text">{theme === 'night' ? 'Night' : 'Day'}</span>
+    </button>
+  )
+}
+
+function LegacyThemeSwitch({ me }: { me: Me }) {
   const qc = useQueryClient()
   const order = ['night', 'day', 'lamp'] as const
   const next = order[(order.indexOf(me.prefs.theme) + 1) % order.length]

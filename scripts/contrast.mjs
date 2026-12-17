@@ -37,16 +37,26 @@ function blocks(css) {
 }
 
 function scopeVars(cssFiles) {
-  const scopes = { ledger: {}, night: {}, A: {}, B: {}, C: {} }
+  const scopes = { ledger: {}, night: {}, A: {}, B: {}, C: {}, 'A-night': {}, 'B-night': {}, 'C-night': {} }
   for (const file of cssFiles) {
     for (const { selector, body } of blocks(readFileSync(file, 'utf8'))) {
       const targets = []
-      if (/\[data-theme="ledger"\]|^:root\s*,|^:root$/m.test(selector) && !/data-theme="night"/.test(selector)) targets.push('ledger')
-      if (/\[data-theme="night"\]/.test(selector)) targets.push('night')
-      for (const b of ['A', 'B', 'C']) if (new RegExp(`\\[data-brand="${b}"\\]\\s*$`).test(selector)) targets.push(b)
+      // themes: the kit's data-theme, or the app's data-rb-theme (the app keeps data-theme for the legacy UI)
+      if (/\[data-(rb-)?theme="ledger"\]|^:root\s*,|^:root$/m.test(selector) && !/theme="night"/.test(selector)) targets.push('ledger')
+      if (/^\[data-(rb-)?theme="night"\]$/m.test(selector)) targets.push('night')
+      for (const b of ['A', 'B', 'C']) {
+        if (new RegExp(`\\[data-brand="${b}"\\]\\s*$`).test(selector)) targets.push(b)
+        if (new RegExp(`\\[data-brand="${b}"\\]\\[data-rb-theme="night"\\]\\s*$`).test(selector)) targets.push(`${b}-night`)
+      }
       if (!targets.length) continue
       for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) for (const t of targets) scopes[t][name] = value.trim()
     }
+  }
+  // Composite scopes: a brand's accent is checked on the grounds it actually sits on (Ledger, and Night with that
+  // brand's lifted night accent).
+  for (const b of ['A', 'B', 'C']) {
+    scopes[`${b}+ledger`] = { ...scopes.ledger, ...scopes[b] }
+    scopes[`${b}+night`] = { ...scopes.night, ...scopes[b], ...scopes[`${b}-night`] }
   }
   return scopes
 }
@@ -84,8 +94,19 @@ for (const b of ['A', 'B', 'C']) {
   pairs.push([b, '--brand-dark', '--brand-light', UI])            // focus ring / control borders on light use DARK
 }
 
+// Accent pairs (text-safe interactive colour per brand): links, focus, selection, chips, badges (bridge.css).
+for (const b of ['A', 'B', 'C']) {
+  for (const theme of ['ledger', 'night']) {
+    const s = `${b}+${theme}`
+    for (const bg of LEDGER_GROUNDS) pairs.push([s, '--accent', bg, TEXT])       // links and accent text
+    pairs.push([s, '--bg-paper', '--accent', TEXT])                              // paper text on accent (badges, chips)
+    pairs.push([s, '--accent', '--accent-tint', TEXT])                           // accent text on its own tint
+    pairs.push([s, '--ink-1', '--accent-tint', TEXT])                            // body text on a selected/tinted row
+  }
+}
+
 function defaultFiles() {
-  const app = ['tokens', 'brands', 'effects'].map((n) => join(ROOT, 'frontend/src/brand', `${n}.css`))
+  const app = ['tokens', 'brands', 'effects', 'bridge', 'app'].map((n) => join(ROOT, 'frontend/src/brand', `${n}.css`))
   const kit = ['tokens', 'brands', 'effects'].map((n) => join(ROOT, 'rebrand-kit/brand', `${n}.css`))
   return app.every(existsSync) ? app : kit.filter(existsSync)
 }
@@ -109,7 +130,7 @@ for (const [scope, fgName, bgName, min] of pairs) {
   const r = ratio(fg, bg)
   const ok = r >= min
   if (!ok) failures++
-  rows.push(`  ${ok ? 'ok  ' : 'FAIL'} ${scope.padEnd(6)} ${r.toFixed(2).padStart(5)} (min ${min})  ${fgName} ${fg} on ${bgName} ${bg}`)
+  rows.push(`  ${ok ? 'ok  ' : 'FAIL'} ${scope.padEnd(8)} ${r.toFixed(2).padStart(5)} (min ${min})  ${fgName} ${fg} on ${bgName} ${bg}`)
 }
 
 // Forbidden pair: SIGNATURE on LIGHT. It fails 4.5 (text) AND 3.0 (meaningful graphics, WCAG 1.4.11) in all three

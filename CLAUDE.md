@@ -33,6 +33,10 @@ Locked decisions (DECISIONS.md 1-18, summarised):
 - No dark patterns, no AI images, no stock, no fake logos or quotes; Kannada strings signed by a native speaker.
 - Simulated personas in `rebrand-kit/reference/` are never quoted anywhere public.
 
+Where the brand lives in code: `frontend/src/brand/` (tokens, brands A/B/C, effects, `bridge.css` mapping the legacy
+variable names to Ledger, devices, `/_brand` preview). Rebrand code is reached only through `__BRAND__ !== 'legacy'`
+checks that fold away at build time; keep it that way (the legacy bundle must contain no brand code or assets).
+
 ## Commands
 
 ```
@@ -123,7 +127,8 @@ forecasts in the browser or in an LLM.
 
 React 18 + Vite + TanStack Query + Zustand. All HTTP goes through `lib/api.ts`, which adds `X-Ripple: 1` and throws
 `ApiError(status, code, details)`; query and mutation hooks live in `lib/queries.ts`, and shared types in
-`lib/types.ts`. `lib/format.ts` is the only place paise become rupees. Pages live in `pages/` (routes `/app/*`
+`lib/types.ts`. `lib/format.ts` is the only place paise become rupees (rebrand builds route through `lib/money.ts`,
+which shares `fixtures/inr_cases.json` with its Python twin `backend/app/format_inr.py`). Pages live in `pages/` (routes `/app/*`
 plus `/setup`), the Engine screen's views (Network, Flow, Decisions, with the Timeline scrubber and Inspector) live in
 `engine/`, and the Risk & Finance tab lives in `guard/`. Flow layout is computed on the server. Charts are hand-drawn SVG.
 UI strings are in `lib/i18n.ts` (en/ta/hi); voice input accepts 10 language codes (`lib/voice.ts`).
