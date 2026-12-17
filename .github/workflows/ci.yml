@@ -84,12 +84,11 @@ jobs:
             frontend/package-lock.json
             e2e/package-lock.json
       - run: python -m pip install -r requirements.txt
-      - name: Build this branch (legacy and A)
+      - name: Build this branch (legacy, A, B, C)
         working-directory: frontend
         run: |
           npm ci
-          VITE_BRAND=legacy npx vite build --outDir /tmp/dist-legacy
-          VITE_BRAND=A npx vite build --outDir /tmp/dist-A
+          for b in legacy A B C; do VITE_BRAND=$b npx vite build --outDir /tmp/dist-$b; done
       - name: Build the pre-rebrand reference
         run: |
           REF=$(git rev-parse -q --verify 'refs/tags/pre-rebrand^{commit}' || echo f1fc956)
@@ -106,9 +105,9 @@ jobs:
       - name: Legacy lock (VITE_BRAND=legacy == pre-rebrand)
         working-directory: e2e
         run: node legacy-lock.mjs --ref /tmp/dist-ref --head /tmp/dist-legacy --out /tmp/visual-out
-      - name: Rebrand smoke + axe (VITE_BRAND=A)
+      - name: Rebrand smoke + axe + no "k" amounts (VITE_BRAND=A, B, C)
         working-directory: e2e
-        run: node brand-smoke.mjs --dist /tmp/dist-A --brand A --out /tmp/visual-out
+        run: for b in A B C; do node brand-smoke.mjs --dist /tmp/dist-$b --brand $b --out /tmp/visual-out || exit 1; done
       - name: Lighthouse mobile (report only until PROMPT 06)
         continue-on-error: true
         run: |

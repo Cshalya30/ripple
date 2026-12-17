@@ -1,0 +1,65 @@
+/* Ripple effects (rebrand builds only). Recipes from rebrand-kit/reference/research/05_visual_effects.md §5, rebuilt
+   with pre-rendered tiles (scripts/make_grain.mjs) so the grain is visible, identical in every browser, and shared
+   with the deck exports. Budget ≤30 KB of effect bytes per page: grain 5.2 KB + fibre 3.1 KB + CSS.
+   No WebGL, no backdrop-filter, no live SVG filters.
+   WHERE: site hero, one divider band, closing CTA; app login hero; deck cover/divider/closing (exports).
+   NEVER behind numbers, tables, charts or body text longer than two lines. */
+
+/* Recipe A — grainy 2-3 colour gradient. Layers, bottom to top: dark base, colour blooms (--grad), kraft fibre
+   (A only), film grain, content. */
+.r-grain {
+  position: relative; isolation: isolate; overflow: hidden;
+  color: var(--brand-light);
+  background-color: var(--brand-dark);
+  background-image: var(--grad);
+}
+.r-grain--mirror { background-image: var(--grad-mirror); }
+.r-grain::before,
+.r-grain::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+.r-grain::before {                                   /* kraft fibre streaks (direction A) */
+  background: url("./assets/fibre-240.png") repeat;
+  opacity: var(--fibre-opacity, 0);
+  mix-blend-mode: multiply;
+}
+.r-grain::after {                                    /* film grain: neutral specks, never shifts the colour */
+  background: url("./assets/grain-128.png") repeat;
+  opacity: var(--grain-opacity, .5);
+}
+.r-grain > * { position: relative; }
+@media (prefers-reduced-transparency: reduce) { .r-grain::before, .r-grain::after { display: none; } }
+
+/* Recipe B — kraft paper band (flat: never text on fibre) and the flute divider: a liner line over a row of flute
+   arches, the cross-section of single-wall board. Decorative only, so SIGNATURE on LIGHT is allowed here. */
+.r-kraft { background-color: #EFE4D3; color: #151412; }
+.r-flute {
+  height: 12px; color: var(--brand-signature, #C8894B);
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 100% 1.5px no-repeat,
+    radial-gradient(circle at 50% 100%, transparent 6.2px, currentColor 6.6px 7.9px, transparent 8.3px) 0 4px / 16px 8px repeat-x;
+}
+
+@media print {
+  .r-grain { background: none !important; color: #000; }
+  .r-grain::before, .r-grain::after { display: none; }
+}
+
+/* Recipe C — device motion: one purposeful play on load, never a loop. The static state IS the brand device.
+   JS adds .is-playing only when: !prefers-reduced-motion && !Save-Data && (navigator.deviceMemory ?? 4) >= 4. */
+.r-device { display: block; width: 100%; height: auto; color: var(--brand-light); overflow: visible; }
+.r-device .ln { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.r-device .faint { opacity: .32; }
+.r-device .sig { stroke: var(--brand-signature); opacity: 1; }
+.r-device .fill-sig { fill: var(--brand-signature); stroke: none; }
+.r-device .lbl { fill: currentColor; font: 500 13px/1 var(--font-ui); opacity: .78; }
+@media (prefers-reduced-motion: no-preference) {
+  .r-device.is-playing .draw { stroke-dasharray: var(--len, 600); stroke-dashoffset: var(--len, 600); animation: r-draw 900ms var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 110ms); }
+  .r-device.is-playing .pop { transform-box: fill-box; transform-origin: center; animation: r-pop 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
+  .r-device.is-playing .ring { transform-box: view-box; animation: r-ring 1100ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 120ms); }
+  .r-device.is-playing .fade { animation: r-fade 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms); }
+}
+@keyframes r-draw { to { stroke-dashoffset: 0; } }
+@keyframes r-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes r-ring { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@keyframes r-fade { from { opacity: 0; } }
