@@ -1,0 +1,22 @@
+---
+import Device from './Device.astro'
+import { hasKannada } from '../lib/i18n'
+interface Props { t: any; brand: 'A' | 'B' | 'C'; base: string; ctaHref: string }
+const { t, brand, base, ctaHref } = Astro.props
+const otherLang = base === '/kn' ? '/' : '/kn/'
+---
+<header class="site-header" data-header>
+  <div class="wrap header-in">
+    <a class="brandmark" href={base || '/'} aria-label="Ripple home">
+      <Device brand={brand} variant="mark" size={26} class="brandmark-svg" />
+      <span>ripple</span>
+    </a>
+    <nav aria-label="Main">
+      <a href={`${base}/#how`}>{t.nav.how}</a>
+      <a href={`${base}/for-ca`}>{t.nav.ca}</a>
+      <a href={`${base}/#pricing`}>{t.nav.pricing}</a>
+      {hasKannada && <a href={otherLang} lang={base === '/kn' ? 'en' : 'kn'}>{t.nav.lang}</a>}
+    </nav>
+    <a class="r-btn header-cta" href={ctaHref}>{t.nav.cta}</a>
+  </div>
+</header>

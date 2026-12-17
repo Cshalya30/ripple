@@ -1,0 +1,20 @@
+---
+import Device from './Device.astro'
+import { APP_URL, whatsappLink } from '../lib/config'
+interface Props { t: any; brand: 'A' | 'B' | 'C'; base: string }
+const { t, brand, base } = Astro.props
+const wa = whatsappLink(t.footer.wa_text)
+---
+<footer class="site-footer r-on-dark">
+  <div class="footer-mark" aria-hidden="true"><Device brand={brand} variant="watermark" /></div>
+  <div class="wrap footer-in">
+    <p class="brandmark"><Device brand={brand} variant="mark" size={24} class="brandmark-svg" /><span>ripple</span></p>
+    <p>{t.footer.made}</p>
+    <nav aria-label="Footer">
+      <a href={`${base}/for-ca`}>{t.footer.ca}</a>
+      <a href={`${base}/privacy`}>{t.footer.privacy}</a>
+      {APP_URL && <a href={`${APP_URL}/terms`}>{t.footer.terms}</a>}
+      {wa && <a href={wa}>WhatsApp</a>}
+    </nav>
+  </div>
+</footer>

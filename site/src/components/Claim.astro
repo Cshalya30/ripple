@@ -1,0 +1,6 @@
+---
+// Marks a factual claim. Every id must have an entry with a Source line in site/CLAIMS.md (checked before each build).
+interface Props { id: string }
+const { id } = Astro.props
+---
+<span data-claim={id}><slot /></span>

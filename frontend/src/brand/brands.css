@@ -43,7 +43,7 @@
   --accent: #0F6B78;
   --accent-press: #0B3A47;
   --accent-tint: #E2EFF0;
-  --grain-opacity: .45;
+  --grain-opacity: .4;            /* lightest speck over teal keeps text ≥4.5:1 (site audit) */
   --fibre-opacity: 0;
   --grad:
     radial-gradient(46% 60% at 100% 104%, rgb(247 160 74 / .95) 0%, rgb(226 112 50 / .68) 24%, rgb(52 26 20 / .48) 48%, transparent 70%),
@@ -51,7 +51,7 @@
     radial-gradient(60% 80% at 0% 100%, rgb(6 36 46 / .7) 0%, transparent 70%);
   --grad-mirror:
     radial-gradient(42% 70% at 0% 0%, rgb(247 160 74 / .85) 0%, rgb(210 100 46 / .55) 26%, rgb(52 26 20 / .4) 50%, transparent 68%),
-    radial-gradient(50% 80% at 100% 100%, rgb(79 195 181 / .7) 0%, transparent 68%);
+    radial-gradient(50% 80% at 100% 100%, rgb(28 112 118 / .8) 0%, rgb(20 84 94 / .45) 40%, transparent 70%);   /* deep teal, not aqua: copy can sit over it */
   --theme-color: #0B3A47;
 }
 
