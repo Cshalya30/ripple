@@ -46,3 +46,13 @@ AGENTS.md
 
 # Local database
 data/
+backups/
+
+# Rebrand kit: internal-only files stay on the founders' machines (pitch strategy, outreach numbers,
+# simulated panels that name real investors). The repo is public.
+rebrand-kit/DECK_MASTER.md
+rebrand-kit/reference/personas/00_PERSONA_FRAMEWORK.md
+rebrand-kit/reference/personas/run_A_investors.md
+rebrand-kit/reference/personas/run_B_users.md
+rebrand-kit/reviews/
+rebrand-kit/exports/
