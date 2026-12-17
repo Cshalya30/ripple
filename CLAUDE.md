@@ -10,6 +10,29 @@ API references; `CONTRIBUTING.md` has the rules for changes.
 The hackathon-era repository is preserved on the `archive/hackathon-2026` branch and the `hackathon-final` tag. Never delete
 either, and never rewrite published history.
 
+## Brand rules + rollback rules (rebrand, Dec 2026 – 5 Feb 2027)
+
+Spec lives in `/rebrand-kit` (start with `README.md`, `DECISIONS.md`, `ROLLBACK.md`, `DONE.md`). PRs go to `rebrand/main`
+only, one branch per prompt (`rebrand/NN-name`). Never force-push, never `reset --hard`, never delete tags, old CSS, old
+components or the `legacy_textile` seed before 5 Feb. Migrations additive only. Every visual change must keep
+`VITE_BRAND=legacy` rendering the old UI. Never write simulation, Monte Carlo, seed, run id, AI-powered, or "k" amounts
+on owner screens.
+
+Locked decisions (DECISIONS.md 1-18, summarised):
+- Segment everywhere: small corrugated box / carton makers on bank CC limits, Peenya first. No textile words in rebrand.
+- The core idea is the ripple chain: late invoice → kraft not bought → order slips → CC limit crossed on a date → two moves.
+- Light "Ledger" content theme is the default; the old dark look becomes "Night". Content stays flat.
+- Brand layer A/B/C (`[data-brand]`, `VITE_BRAND` / `PUBLIC_BRAND`); default rebrand direction A Kraft Board.
+- Grain is a bookend, not wallpaper: site hero, one divider band, closing CTA, app login hero, deck cover/divider/close.
+  Never behind numbers, tables, charts or long text.
+- SIGNATURE colour is never text on LIGHT. Buttons are SIGNATURE fill + DARK text. Red only means "money short on a date".
+- Anek type family (Latin, Kannada, Devanagari, Tamil); no monospace on owner/CA/banker screens.
+- Money: `en-IN` grouping in every UI language, exact rupees, never "k", true minus U+2212 plus a word.
+- Five destinations: Today · Collect & Pay · Orders & Stock · Bank & CA · Ask Munim. Engine only via "See why".
+- Honest labels: schedule and shortfall = calculation; probability = simulation over past delays; Munim = wording only.
+- No dark patterns, no AI images, no stock, no fake logos or quotes; Kannada strings signed by a native speaker.
+- Simulated personas in `rebrand-kit/reference/` are never quoted anywhere public.
+
 ## Commands
 
 ```
