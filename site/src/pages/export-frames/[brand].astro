@@ -1,0 +1,24 @@
+---
+// Hero frames for the deck and email (npm run export:hero). Built only when PUBLIC_EXPORT=1, never on the live site.
+import Base from '../../layouts/Base.astro'
+import Device from '../../components/Device.astro'
+import { strings } from '../../lib/i18n'
+
+export function getStaticPaths() {
+  return import.meta.env.PUBLIC_EXPORT === '1' ? ['A', 'B', 'C'].map((brand) => ({ params: { brand } })) : []
+}
+const brand = Astro.params.brand as 'A' | 'B' | 'C'
+const t = strings.en
+---
+<Base title={`Hero ${brand}`} description="Hero export frame" noindex brand={brand}>
+  <section class="r-grain hero hero--export" data-export>
+    <div class="hero-in wrap">
+      <div class="hero-copy">
+        <p class="export-mark"><Device brand={brand} variant="mark" size={34} class="brandmark-svg" /><span>ripple</span></p>
+        <h1>{t.hero.h1}</h1>
+        <p class="hero-sub">{t.hero.sub}</p>
+      </div>
+      <div class="hero-art"><Device brand={brand} /></div>
+    </div>
+  </section>
+</Base>

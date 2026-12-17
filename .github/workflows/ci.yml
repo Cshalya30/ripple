@@ -54,6 +54,32 @@ jobs:
       - name: WCAG contrast of every declared pair; SIGNATURE never as text on LIGHT
         run: node scripts/contrast.mjs
 
+  # The marketing site (site/): claims sourced, Kannada withheld until native, budgets, hero contrast, CSP, A/B/C.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - working-directory: site
+        run: npm ci
+      - name: Type check, claims and Kannada guards
+        working-directory: site
+        run: npm run check
+      - name: Build and audit A, B and C
+        working-directory: site
+        env:
+          BROWSER_PATH: /usr/bin/google-chrome
+        run: |
+          for b in A B C; do
+            PUBLIC_BRAND=$b npm run build -- --outDir dist-$b
+            node scripts/audit.mjs --dist dist-$b
+          done
+
   # The rollback test (rebrand-kit/ROLLBACK.md): this branch built with VITE_BRAND=legacy must render exactly like the
   # pre-rebrand build. Both builds are served against one backend and compared on this machine, pixel for pixel.
   # Then the rebrand build (VITE_BRAND=A) is smoke-tested with axe, and Lighthouse mobile numbers are reported.

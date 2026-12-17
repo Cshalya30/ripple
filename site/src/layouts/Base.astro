@@ -1,0 +1,43 @@
+---
+// One layout for every page. Brand tokens, effects and devices come from ../frontend/src/brand (shared with the app).
+import '@fontsource-variable/anek-latin/wght.css'
+import '../../../frontend/src/brand/fonts.css'
+import '../../../frontend/src/brand/tokens.css'
+import '../../../frontend/src/brand/brands.css'
+import '../../../frontend/src/brand/effects.css'
+import '../styles/site.css'
+import latinFont from '@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2?url'
+import { BRAND } from '../lib/config'
+
+interface Props {
+  title: string
+  description: string
+  lang?: 'en' | 'kn'
+  noindex?: boolean
+  brand?: 'A' | 'B' | 'C'
+}
+const { title, description, lang = 'en', noindex = false, brand = BRAND } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const themeColor = { A: '#151412', B: '#0B3A47', C: '#1F2A6B' }[brand]
+---
+<!doctype html>
+<html lang={lang === 'kn' ? 'kn' : 'en-IN'} data-brand={brand}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(`/og-${brand}.jpg`, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={latinFont} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

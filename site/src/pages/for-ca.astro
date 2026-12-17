@@ -1,0 +1,40 @@
+---
+import Page from '../components/Page.astro'
+import Claim from '../components/Claim.astro'
+import { APP_URL, CONTACT_EMAIL, whatsappLink } from '../lib/config'
+import { STATEMENT } from '../lib/statement'
+const wa = whatsappLink('Hello Ripple, I am a CA and would like to see how Ripple works for my clients.')
+---
+<Page title="For your CA and bank manager" description="What Ripple reads, how every number is made, and what a CA or bank credit manager can check and print.">
+  <p class="eyebrow">For chartered accountants and bank credit managers</p>
+  <h1>Numbers you can check line by line.</h1>
+  <p class="lead">Your client runs a box unit on a CC limit. Ripple turns the books you already keep into a dated plan: what comes in, what goes out, and whether the limit holds. Nothing in it is a black box.</p>
+
+  <h2>What Ripple reads</h2>
+  <p><Claim id="tally-exports">The exports from Tally that you already make: parties, bills, receipts and payments, stock and open orders.</Claim> It reads them. It never writes to your client's books, and it never asks for bank logins.</p>
+
+  <h2>How each number is made</h2>
+  <ul class="plain-list">
+    <li><strong>The schedule and any shortfall are calculation.</strong> <Claim id="deterministic">Every receipt, purchase and payment is placed on its date, day by day, by plain arithmetic. The same books give the same answer every time.</Claim></li>
+    <li><strong>"How likely" is a simulation, and says so.</strong> <Claim id="risk-method">When a customer might pay late, Ripple replays that customer's own past delays many times and shows a range, never a single certain figure.</Claim></li>
+    <li><strong>The wording is only wording.</strong> <Claim id="assistant">The assistant that writes messages only phrases numbers that the calculation produced. A check rejects any number it did not get from the calculation.</Claim></li>
+  </ul>
+
+  <h2>A sample of what you get</h2>
+  <figure class="sheet sheet--page" aria-label="Illustrative stock statement">
+    <div class="sheet-head"><span>Stock statement &amp; drawing power</span><span>{STATEMENT.asOn}</span></div>
+    <table><tbody>
+      {STATEMENT.rows.map((r) => <tr class={r.kind ?? ''}><td>{r.label}</td><td class="num">{r.value}</td></tr>)}
+    </tbody></table>
+    <figcaption>Illustrative. Margins and eligible receivables follow your client's sanction letter.</figcaption>
+  </figure>
+  <p class="muted"><Claim id="ca-printouts">Printable statements for the bank are being built for the January pilot.</Claim></p>
+
+  <h2>Working together</h2>
+  <p>Your client adds you to their business. You see the same numbers and the same sources they do. If a figure looks wrong, the line it came from is one click away.</p>
+  <p class="cta-row">
+    {wa && <a class="r-btn on-light" href={wa}>Talk to us on WhatsApp</a>}
+    {APP_URL && <a class="text-link" href={`${APP_URL}/login`}>Open the demo business</a>}
+    {!wa && CONTACT_EMAIL && <a class="text-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
+  </p>
+</Page>

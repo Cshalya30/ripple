@@ -1,0 +1,196 @@
+{
+  "_about": "Kannada strings for /kn/. A native Kannada writer replaces every TODO_NATIVE value (no machine translation). The build skips /kn/ until none remain (scripts/check-kn.mjs).",
+  "meta": {
+    "title": "TODO_NATIVE: Ripple — know on Monday if your CC limit holds",
+    "description": "TODO_NATIVE: For corrugated box makers on a bank CC limit. One WhatsApp message every morning: whom to chase, what to buy, and whether your limit holds."
+  },
+  "nav": {
+    "how": "TODO_NATIVE: How it works",
+    "ca": "TODO_NATIVE: For your CA",
+    "pricing": "TODO_NATIVE: Pricing",
+    "cta": "TODO_NATIVE: Get your morning message",
+    "lang": "English",
+    "skip": "TODO_NATIVE: Skip to content"
+  },
+  "hero": {
+    "h1": "TODO_NATIVE: One late payment. Four problems. See them on Monday.",
+    "sub": "TODO_NATIVE: For corrugated box makers on a CC limit. One WhatsApp message every morning.",
+    "cta": "TODO_NATIVE: Get your morning message",
+    "secondary": "TODO_NATIVE: See a sample report for your CA",
+    "trust": "TODO_NATIVE: Works with Tally exports · Your numbers stay yours"
+  },
+  "chain": {
+    "title": "TODO_NATIVE: One late payment does not stay one problem.",
+    "lead": "TODO_NATIVE: A customer pays late. The money for kraft is not there. The order waits. And on a date you can name, the bank limit is crossed. Ripple sees the chain before it reaches your bank.",
+    "label": "TODO_NATIVE: Illustrative example",
+    "nodes": [
+      {
+        "kicker": "TODO_NATIVE: 1 · Late payment",
+        "title": "TODO_NATIVE: Shree Foods pays 12 days late",
+        "amount_paise": 14500000
+      },
+      {
+        "kicker": "TODO_NATIVE: 2 · Material",
+        "title": "TODO_NATIVE: Kraft reel not bought"
+      },
+      {
+        "kicker": "TODO_NATIVE: 3 · Production",
+        "title": "TODO_NATIVE: Order SO-0112 slips 2 days"
+      },
+      {
+        "kicker": "TODO_NATIVE: 4 · Bank limit",
+        "title": "TODO_NATIVE: CC limit crossed Mon 18 Jan",
+        "short_word": "TODO_NATIVE: Short by",
+        "amount_paise": 13955000
+      }
+    ],
+    "moves_title": "TODO_NATIVE: Two moves fix it",
+    "moves": [
+      "TODO_NATIVE: Chase Shree Foods for ₹1,45,000 today.",
+      "TODO_NATIVE: Hold order SO-0112 until the reel is paid."
+    ]
+  },
+  "message": {
+    "title": "TODO_NATIVE: Every morning, one message on WhatsApp.",
+    "lead": "TODO_NATIVE: At 8:30, before the shop opens: how much cash to arrange this week, whom to chase, what to buy, and whether your limit holds. In English, Hindi or Tamil today, with Kannada on the way.",
+    "label": "TODO_NATIVE: Illustrative message",
+    "time": "TODO_NATIVE: 8:30",
+    "lines": [
+      "TODO_NATIVE: Good morning. Your CC limit will be crossed on Mon 18 Jan, short by ₹1,39,550.",
+      "TODO_NATIVE: 1. Chase Shree Foods for ₹1,45,000 (12 days late).",
+      "TODO_NATIVE: 2. Hold order SO-0112 by 2 days until the kraft reel is paid.",
+      "TODO_NATIVE: Updated from your Tally export at 8:10."
+    ],
+    "points": [
+      {
+        "title": "TODO_NATIVE: Whom to chase today",
+        "body": "TODO_NATIVE: The one payment that moves your week the most, with the amount and how late it is."
+      },
+      {
+        "title": "TODO_NATIVE: What to buy and when",
+        "body": "TODO_NATIVE: Kraft and other material, timed to the orders that need them and the money you will have."
+      },
+      {
+        "title": "TODO_NATIVE: Will your limit hold",
+        "body": "TODO_NATIVE: The date your bank limit would be crossed, if it would, and by how much."
+      }
+    ]
+  },
+  "how": {
+    "title": "TODO_NATIVE: How it starts",
+    "steps": [
+      {
+        "title": "TODO_NATIVE: Send your Tally export",
+        "body": "TODO_NATIVE: Your accountant exports parties, bills and stock. Ripple reads it and changes nothing in your books."
+      },
+      {
+        "title": "TODO_NATIVE: We set it up with you",
+        "body": "TODO_NATIVE: Add your bank limit and open orders in a short call. We check the first numbers together."
+      },
+      {
+        "title": "TODO_NATIVE: Act on Monday",
+        "body": "TODO_NATIVE: Your first message comes the next morning. Each move shows the rupees it saves and the date it matters."
+      }
+    ]
+  },
+  "ca": {
+    "title": "TODO_NATIVE: Numbers your CA can check and your banker can read.",
+    "lead": "TODO_NATIVE: Every figure comes from your own books and simple arithmetic, shown line by line. Print it on A4 for your CA or the bank's credit manager.",
+    "label": "TODO_NATIVE: Illustrative stock statement · margins vary by bank",
+    "link": "TODO_NATIVE: What your CA gets"
+  },
+  "proof": {
+    "title": "TODO_NATIVE: From Peenya",
+    "fallback": "TODO_NATIVE: Piloting with box makers in Peenya from January.",
+    "note": "TODO_NATIVE: We will show names and words here only from units that use Ripple and say yes in writing."
+  },
+  "band": {
+    "line": "TODO_NATIVE: Know your cash before you cut the board."
+  },
+  "pricing": {
+    "title": "TODO_NATIVE: One price. No contract.",
+    "pilot": "TODO_NATIVE: Free during the Peenya pilot. After that, one monthly price, told to you before you pay anything.",
+    "per_month": "TODO_NATIVE: per unit, per month",
+    "includes": [
+      {
+        "text": "TODO_NATIVE: Morning WhatsApp message",
+        "claim": "morning-message"
+      },
+      {
+        "text": "TODO_NATIVE: Ripple app for you and your accountant"
+      },
+      {
+        "text": "TODO_NATIVE: Printable statements for your CA and bank",
+        "claim": "ca-printouts"
+      },
+      {
+        "text": "TODO_NATIVE: Set-up with a person, not a form"
+      }
+    ],
+    "cta": "TODO_NATIVE: Get your morning message"
+  },
+  "privacy": {
+    "title": "TODO_NATIVE: Your books stay yours.",
+    "items": [
+      {
+        "title": "TODO_NATIVE: What we read",
+        "body": "TODO_NATIVE: Only the exports you send: parties, bills, payments, stock and orders. Never your bank login."
+      },
+      {
+        "title": "TODO_NATIVE: Where it is kept",
+        "body": "TODO_NATIVE: In your own Ripple business account. People see it only if you add them."
+      },
+      {
+        "title": "TODO_NATIVE: What we never do",
+        "body": "TODO_NATIVE: We do not sell your data, show you ads, or message your customers without you pressing send."
+      },
+      {
+        "title": "TODO_NATIVE: Leave any time",
+        "body": "TODO_NATIVE: Ask us to delete your account and your data is deleted. No questions, no contract."
+      }
+    ],
+    "law": "TODO_NATIVE: This follows India's Digital Personal Data Protection Act, 2023. For any question about your data, write to us."
+  },
+  "faq": {
+    "title": "TODO_NATIVE: Questions owners ask",
+    "items": [
+      {
+        "q": "TODO_NATIVE: Do I need to stop using Tally?",
+        "a": "TODO_NATIVE: No. Keep Tally exactly as it is. Ripple reads the exports your accountant already makes."
+      },
+      {
+        "q": "TODO_NATIVE: Who sees my data?",
+        "a": "TODO_NATIVE: Only you and the people you add, such as your accountant. We do not share it or sell it."
+      },
+      {
+        "q": "TODO_NATIVE: What if the forecast is wrong?",
+        "a": "TODO_NATIVE: Every number shows where it came from, so you can check it. If a customer pays on a different day, tell Ripple and the plan updates."
+      },
+      {
+        "q": "TODO_NATIVE: Does it send messages without me?",
+        "a": "TODO_NATIVE: No. Ripple drafts the reminder; you read it and press send yourself."
+      },
+      {
+        "q": "TODO_NATIVE: What does it cost?",
+        "a": "TODO_NATIVE: Free during the pilot. One monthly price after that, told to you before you pay. No contract."
+      },
+      {
+        "q": "TODO_NATIVE: Can my accountant use it?",
+        "a": "TODO_NATIVE: Yes. Add them to your business, and they see the same numbers and printouts you do."
+      }
+    ]
+  },
+  "close": {
+    "title": "TODO_NATIVE: Get tomorrow's message today.",
+    "body": "TODO_NATIVE: Send us a WhatsApp and we will set it up with you.",
+    "cta": "TODO_NATIVE: Get your morning message",
+    "demo": "TODO_NATIVE: Or open the demo"
+  },
+  "footer": {
+    "made": "TODO_NATIVE: Made in Bengaluru for box makers.",
+    "privacy": "TODO_NATIVE: Privacy",
+    "terms": "TODO_NATIVE: Terms",
+    "ca": "TODO_NATIVE: For your CA",
+    "wa_text": "TODO_NATIVE: Hello Ripple, I run a box unit and would like the morning message."
+  }
+}

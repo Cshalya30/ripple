@@ -1,0 +1,16 @@
+---
+// /kn/ — built only when every Kannada string is written by a native writer (no TODO_NATIVE left). Until then the
+// route is not generated at all, so no machine-translated or half-written Kannada page can be published.
+import '@fontsource-variable/anek-kannada/wght.css'
+import Base from '../../layouts/Base.astro'
+import Home from '../../components/Home.astro'
+import { hasKannada, strings } from '../../lib/i18n'
+
+export function getStaticPaths() {
+  return hasKannada ? [{ params: { lang: 'kn' } }] : []
+}
+const t = strings.kn
+---
+<Base title={t.meta.title} description={t.meta.description} lang="kn">
+  <Home t={t} lang="kn" />
+</Base>

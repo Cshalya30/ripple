@@ -1,0 +1,24 @@
+{
+  "name": "ripple-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/check-claims.mjs && node scripts/check-kn.mjs && astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check-claims.mjs && node scripts/check-kn.mjs && astro check",
+    "export:hero": "node scripts/export-hero.mjs",
+    "audit": "node scripts/audit.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-kannada": "^5.2.0",
+    "@fontsource-variable/anek-latin": "^5.2.0",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "playwright-core": "^1.57.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  }
+}
