@@ -5,6 +5,10 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+# Brand switch (rebrand-kit/ROLLBACK.md): legacy | A | B | C, fixed at build time. Railway passes a service variable of
+# the same name as this build argument; locally use `docker build --build-arg VITE_BRAND=A`.
+ARG VITE_BRAND=legacy
+ENV VITE_BRAND=$VITE_BRAND
 RUN npm run build
 
 FROM python:3.14.5-slim
