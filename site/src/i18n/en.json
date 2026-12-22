@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "title": "Ripple — know on Monday if your CC limit holds",
+    "description": "For corrugated box makers on a bank CC limit. One WhatsApp message every morning: whom to chase, what to buy, and whether your limit holds."
+  },
+  "nav": {
+    "how": "How it works",
+    "ca": "For your CA",
+    "pricing": "Pricing",
+    "cta": "Get your morning message",
+    "lang": "ಕನ್ನಡ",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "h1": "One late payment. Four problems. See them on Monday.",
+    "sub": "For corrugated box makers on a CC limit. One WhatsApp message every morning.",
+    "cta": "Get your morning message",
+    "secondary": "See a sample report for your CA",
+    "trust": "Works with Tally exports · Your numbers stay yours"
+  },
+  "board": {
+    "label": "How one late payment ripples through a box business",
+    "hint": "Drag to turn the box. Scroll to unfold it.",
+    "tap": "Tap a panel to see what it means.",
+    "still_alt": "A flattened kraft carton with four panels in a row: late invoice, kraft not bought, order slips, CC limit crossed. Only the last panel is red.",
+    "steps": [
+      {
+        "title": "Late invoice",
+        "say": "A buyer pays later than promised, so money you counted on is not in the bank."
+      },
+      {
+        "title": "Kraft not bought",
+        "say": "Without that money you cannot pay the paper mill, so the next lot of kraft reels is not bought."
+      },
+      {
+        "title": "Order slips",
+        "say": "With no reels on the floor, an order you promised a customer misses its date."
+      },
+      {
+        "title": "CC limit crossed",
+        "say": "To keep going you lean harder on your cash credit, until you need more than the bank allows. That is the day money runs short."
+      }
+    ]
+  },
+  "chain": {
+    "title": "One late payment does not stay one problem.",
+    "lead": "A customer pays late. The money for kraft is not there. The order waits. And on a date you can name, the bank limit is crossed. Ripple sees the chain before it reaches your bank.",
+    "label": "Illustrative example",
+    "nodes": [
+      {
+        "kicker": "1 · Late payment",
+        "title": "Shree Foods pays 12 days late",
+        "amount_paise": 14500000
+      },
+      {
+        "kicker": "2 · Material",
+        "title": "Kraft reel not bought"
+      },
+      {
+        "kicker": "3 · Production",
+        "title": "Order SO-0112 slips 2 days"
+      },
+      {
+        "kicker": "4 · Bank limit",
+        "title": "CC limit crossed Mon 18 Jan",
+        "short_word": "Short by",
+        "amount_paise": 13955000
+      }
+    ],
+    "moves_title": "Two moves fix it",
+    "moves": [
+      "Chase Shree Foods for ₹1,45,000 today.",
+      "Hold order SO-0112 until the reel is paid."
+    ]
+  },
+  "message": {
+    "title": "Every morning, one message on WhatsApp.",
+    "lead": "At 8:30, before the shop opens: how much cash to arrange this week, whom to chase, what to buy, and whether your limit holds. In English, Hindi or Tamil today, with Kannada on the way.",
+    "label": "Illustrative message",
+    "time": "8:30",
+    "lines": [
+      "Good morning. Your CC limit will be crossed on Mon 18 Jan, short by ₹1,39,550.",
+      "1. Chase Shree Foods for ₹1,45,000 (12 days late).",
+      "2. Hold order SO-0112 by 2 days until the kraft reel is paid.",
+      "Updated from your Tally export at 8:10."
+    ],
+    "points": [
+      {
+        "title": "Whom to chase today",
+        "body": "The one payment that moves your week the most, with the amount and how late it is."
+      },
+      {
+        "title": "What to buy and when",
+        "body": "Kraft and other material, timed to the orders that need them and the money you will have."
+      },
+      {
+        "title": "Will your limit hold",
+        "body": "The date your bank limit would be crossed, if it would, and by how much."
+      }
+    ]
+  },
+  "how": {
+    "title": "How it starts",
+    "steps": [
+      {
+        "title": "Send your Tally export",
+        "body": "Your accountant exports parties, bills and stock. Ripple reads it and changes nothing in your books."
+      },
+      {
+        "title": "We set it up with you",
+        "body": "Add your bank limit and open orders in a short call. We check the first numbers together."
+      },
+      {
+        "title": "Act on Monday",
+        "body": "Your first message comes the next morning. Each move shows the rupees it saves and the date it matters."
+      }
+    ]
+  },
+  "ca": {
+    "title": "Numbers your CA can check and your banker can read.",
+    "lead": "Every figure comes from your own books and simple arithmetic, shown line by line. Print it on A4 for your CA or the bank's credit manager.",
+    "label": "Illustrative stock statement · margins vary by bank",
+    "link": "What your CA gets"
+  },
+  "proof": {
+    "title": "From Peenya",
+    "fallback": "Piloting with box makers in Peenya from January.",
+    "note": "We will show names and words here only from units that use Ripple and say yes in writing."
+  },
+  "band": {
+    "line": "Know your cash before you cut the board."
+  },
+  "pricing": {
+    "title": "One price. No contract.",
+    "pilot": "Free during the Peenya pilot. After that, one monthly price, told to you before you pay anything.",
+    "per_month": "per unit, per month",
+    "includes": [
+      {
+        "text": "Morning WhatsApp message",
+        "claim": "morning-message"
+      },
+      {
+        "text": "Ripple app for you and your accountant"
+      },
+      {
+        "text": "Printable statements for your CA and bank",
+        "claim": "ca-printouts"
+      },
+      {
+        "text": "Set-up with a person, not a form"
+      }
+    ],
+    "cta": "Get your morning message"
+  },
+  "privacy": {
+    "title": "Your books stay yours.",
+    "items": [
+      {
+        "title": "What we read",
+        "body": "Only the exports you send: parties, bills, payments, stock and orders. Never your bank login."
+      },
+      {
+        "title": "Where it is kept",
+        "body": "In your own Ripple business account. People see it only if you add them."
+      },
+      {
+        "title": "What we never do",
+        "body": "We do not sell your data, show you ads, or message your customers without you pressing send."
+      },
+      {
+        "title": "Leave any time",
+        "body": "Ask us to delete your account and your data is deleted. No questions, no contract."
+      }
+    ],
+    "law": "This follows India's Digital Personal Data Protection Act, 2023. For any question about your data, write to us."
+  },
+  "faq": {
+    "title": "Questions owners ask",
+    "items": [
+      {
+        "q": "Do I need to stop using Tally?",
+        "a": "No. Keep Tally exactly as it is. Ripple reads the exports your accountant already makes."
+      },
+      {
+        "q": "Who sees my data?",
+        "a": "Only you and the people you add, such as your accountant. We do not share it or sell it."
+      },
+      {
+        "q": "What if the forecast is wrong?",
+        "a": "Every number shows where it came from, so you can check it. If a customer pays on a different day, tell Ripple and the plan updates."
+      },
+      {
+        "q": "Does it send messages without me?",
+        "a": "No. Ripple drafts the reminder; you read it and press send yourself."
+      },
+      {
+        "q": "What does it cost?",
+        "a": "Free during the pilot. One monthly price after that, told to you before you pay. No contract."
+      },
+      {
+        "q": "Can my accountant use it?",
+        "a": "Yes. Add them to your business, and they see the same numbers and printouts you do."
+      }
+    ]
+  },
+  "close": {
+    "title": "Get tomorrow's message today.",
+    "body": "Send us a WhatsApp and we will set it up with you.",
+    "cta": "Get your morning message",
+    "demo": "Or open the demo"
+  },
+  "footer": {
+    "made": "Made in Bengaluru for box makers.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "ca": "For your CA",
+    "wa_text": "Hello Ripple, I run a box unit and would like the morning message."
+  }
+}

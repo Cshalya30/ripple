@@ -453,6 +453,9 @@ cd e2e && node legacy-lock.mjs --ref <pre-rebrand frontend/dist> --head ../front
 node brand-smoke.mjs --dist <dist built with VITE_BRAND=A> --brand A   # brand attribute, console errors, axe, no "k" amounts
 ```
 
+**Marketing site:** `site/` is a separate static Astro site (home, `/for-ca`, `/privacy`, unlinked `/about`) that
+shares the app's brand files. See `site/README.md` for commands, settings and the Cloudflare Pages deploy.
+
 **Brand preview:** build with `VITE_BRAND=A` (or B, C), sign in or not, and open `/_brand`: the three directions side by
 side (colours, hero with grain, money table, Kannada sample, buttons) for picking one. Brand assets are regenerated with
 `node scripts/make_grain.mjs` (grain and fibre tiles) and `python scripts/build_rupee_font.py` (the 1 KB ₹ font subset).

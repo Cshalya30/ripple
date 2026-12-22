@@ -1,0 +1,19 @@
+---
+// Renders the board's designed still (npm run export:board). Built only when PUBLIC_EXPORT=1, never on the live site.
+export function getStaticPaths() {
+  return import.meta.env.PUBLIC_EXPORT === '1' ? [{ params: { v: 'A' } }] : []
+}
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Board still</title>
+    <style>html, body { margin: 0; background: transparent; } canvas { display: block; width: 2400px; height: 1400px; }</style>
+  </head>
+  <body>
+    <canvas id="still" width="2400" height="1400"></canvas>
+    <script>
+      import { renderStill } from '../../scripts/board/scene'
+      const c = document.getElementById('still') as HTMLCanvasElement
+      renderStill(c, 2400, 1400).then(() => { document.documentElement.dataset.ready = '1' })
+    </script>
+  </body>
+</html>

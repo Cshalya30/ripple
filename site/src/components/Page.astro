@@ -1,0 +1,18 @@
+---
+// Shell for the calm content pages (/for-ca, /privacy, /about): LIGHT ground, header in its light state, no effects.
+import Base from '../layouts/Base.astro'
+import Header from './Header.astro'
+import Footer from './Footer.astro'
+import { APP_URL, BRAND, whatsappLink } from '../lib/config'
+import { strings } from '../lib/i18n'
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex } = Astro.props
+const t = strings.en
+const ctaHref = whatsappLink(t.footer.wa_text) ?? (APP_URL ? `${APP_URL}/login` : '/#start')
+---
+<Base title={`${title} · Ripple`} description={description} noindex={noindex}>
+  <a class="skip" href="#main">{t.nav.skip}</a>
+  <div class="page-header"><Header t={t} brand={BRAND} base="" ctaHref={ctaHref} /></div>
+  <main id="main" class="page wrap narrow"><slot /></main>
+  <Footer t={t} brand={BRAND} base="" />
+</Base>

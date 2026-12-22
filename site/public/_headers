@@ -1,0 +1,15 @@
+# Cloudflare Pages headers. The site sets no cookies and loads nothing from other origins.
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  X-Frame-Options: DENY
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/about
+  X-Robots-Tag: noindex
+/about/
+  X-Robots-Tag: noindex
+/export-frames/*
+  X-Robots-Tag: noindex
