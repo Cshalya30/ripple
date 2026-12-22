@@ -15,7 +15,7 @@ RUN npm ci --no-audit --no-fund
 COPY site/web/ ./
 RUN npm run build
 
-FROM python:3.14.5-slim
+FROM python:3.15.3-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     DATABASE_URL=/data/ripple.db FRONTEND_DIST=/app/frontend/dist SITE_DIST=/app/site/dist
 WORKDIR /app
