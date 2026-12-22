@@ -47,7 +47,10 @@ const base = `http://127.0.0.1:${server.address().port}`
 const lum = ([r, g, b]) => [r, g, b].map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0)
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 const executablePath = [process.env.BROWSER_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p))
-const browser = await chromium.launch({ executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+// Contrast runs in a plain browser (as before the 3D board). SwiftShader is only for the WebGL checks: on Linux CI it
+// changes how the bottom of a tall full-page screenshot is rasterised, which skews the pixel readings.
+const browser = await chromium.launch({ executablePath })
+const glBrowser = await chromium.launch({ executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const thirdParty = new Set()
 const cspErrors = []
 for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
@@ -89,7 +92,7 @@ for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
 }
 // The motion script must load and run under the CSP: after scrolling past the hero the header must be sticky.
 {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const page = await glBrowser.newPage({ viewport: { width: 1440, height: 900 } })
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) cspErrors.push(m.text().slice(0, 120)) })
   await page.goto(base + '/', { waitUntil: 'networkidle' })
   await page.waitForSelector('.board-ready', { timeout: 30000 }).catch(() => {})   // let the 3D board settle its layout first
@@ -100,7 +103,7 @@ for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
 }
 // The 3D board (direction A) must come up under the CSP with no console errors, or fall back to the still.
 if (html.includes('data-board')) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const page = await glBrowser.newPage({ viewport: { width: 1440, height: 900 } })
   const errs = []
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)) })
   page.on('pageerror', (e) => errs.push(e.message.slice(0, 120)))
@@ -113,5 +116,5 @@ if (html.includes('data-board')) {
 }
 check(cspErrors.length === 0, `CSP violations: ${cspErrors.length ? cspErrors.join(' | ') : 'none'}`)
 check(thirdParty.size === 0, `third-party requests: ${thirdParty.size ? [...thirdParty].join(', ') : 'none'}`)
-await browser.close(); server.close()
+await browser.close(); await glBrowser.close(); server.close()
 process.exit(failures ? 1 : 0)

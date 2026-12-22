@@ -5,6 +5,8 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+# money.test.ts reads the shared ₹ table, and `npm run build` type-checks the tests (src/lib -> ../../../fixtures = /fixtures).
+COPY fixtures/inr_cases.json /fixtures/inr_cases.json
 # Brand switch (rebrand-kit/ROLLBACK.md): legacy | A | B | C, fixed at build time. Railway passes a service variable of
 # the same name as this build argument; locally use `docker build --build-arg VITE_BRAND=A`.
 ARG VITE_BRAND=legacy
