@@ -38,8 +38,8 @@ export function Inspector({ run, network, drivers }: { run: RunPayload; network?
           </button>
         ))}
         <div className="stack" style={{ marginTop: 16 }}>
-          <button className="btn btn-secondary" onClick={() => ui.openParty(party.id)}>Open in Khata</button>
-          <button className="btn btn-quiet" onClick={() => ui.askMunim(`Tell me about ${party.name}`, { party_id: party.id })}>Ask Munim about {party.name.split(' ')[0]}</button>
+          <button className="btn btn-secondary" onClick={() => ui.openParty(party.id)}>Open in Collect and Pay</button>
+          <button className="btn btn-quiet" onClick={() => ui.askMunim(`Tell me about ${party.name}`, { party_id: party.id })}>Ask Ripple about {party.name.split(' ')[0]}</button>
         </div>
       </div>
     )
@@ -60,7 +60,7 @@ function EngineFacts({ run }: { run: RunPayload }) {
       <KV k="Events">{run.event_count}</KV>
       <KV k="Missed commitments">{s.missed_commitment_count}</KV>
       <KV k="First shortfall">{s.first_shortfall ? `D${s.first_shortfall.day} · ${rupees(-s.first_shortfall.shortfall_paise)}` : 'none'}</KV>
-      <KV k="Closing cash">{rupees(s.closing_cash_paise)}</KV>
+      <KV k="Can spend at the end">{rupees(s.closing_cash_paise)}</KV>
       <details style={{ marginTop: 12 }}>
         <summary style={{ cursor: 'pointer' }}>Engine assumptions ({run.assumptions.length})</summary>
         <ul style={{ paddingLeft: 16 }}>{run.assumptions.slice(0, 12).map((a) => <li key={a} className="micro">{a}</li>)}</ul>
@@ -141,7 +141,7 @@ function EventInspector({ e, run, byId }: { e: EngineEvent; run: RunPayload; byI
 
       <div className="stack" style={{ marginTop: 20 }}>
         {fixable && <button className="btn btn-primary" onClick={() => ui.setScenarioBarOpen(true)}>Try a fix ▸</button>}
-        <button className="btn btn-secondary" onClick={() => ui.askMunim(`Why did "${e.label}" happen when it did?`, { event_id: e.id })}>Explain with Munim</button>
+        <button className="btn btn-secondary" onClick={() => ui.askMunim(`Why did "${e.label}" happen when it did?`, { event_id: e.id })}>Explain this</button>
         <button className="btn btn-quiet" onClick={() => navigate('/app/book')}>Show in Book</button>
       </div>
       {e.assumptions.length > 0 && (

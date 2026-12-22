@@ -133,7 +133,7 @@ export function PartyDrawer({ me }: { me: Me }) {
             {isFinance(me.user.role) && (
               <button className="btn btn-secondary" onClick={() => { ui.selectParty(p.id); ui.setEngineView('network'); ui.openParty(null); navigate('/app/engine') }}>Show in Engine</button>
             )}
-            <button className="btn btn-secondary" onClick={() => { ui.askMunim(`Tell me about ${p.name}`, { party_id: p.id }); ui.openParty(null) }}>Ask Munim about {p.name.split(' ')[0]}</button>
+            <button className="btn btn-secondary" onClick={() => { ui.askMunim(`Tell me about ${p.name}`, { party_id: p.id }); ui.openParty(null) }}>Ask Ripple about {p.name.split(' ')[0]}</button>
           </div>
         </>
       )}

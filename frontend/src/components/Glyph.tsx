@@ -36,16 +36,14 @@ export function Glyph({ name, size = 16, ...rest }: { name: GlyphName; size?: nu
   )
 }
 
-/** Wordmark: a stone and waves moving one way (PRD 17.13). */
+/** The same mark as the website: a level line that rises once and settles, over a straight limit. */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="row" style={{ gap: 8 }}>
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <circle cx="6.5" cy="11" r="3" fill="var(--haldi)" />
-        <path d="M12 5.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="var(--haldi)" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M16 2.5a11.5 11.5 0 0 1 0 17" fill="none" stroke="var(--haldi)" strokeWidth="1.8" strokeLinecap="round" opacity=".55" />
+    <span className="logo">
+      <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true">
+        <path d="M1 19h9c3.6 0 4.6-11 9.2-11S24 13 29 13M1 25.5h28" fill="none" stroke="currentColor" strokeWidth="3.6" />
       </svg>
-      {!compact && <span className="rail-text" style={{ fontWeight: 680, fontStretch: '112%', fontSize: 18, letterSpacing: '-0.01em' }}>ripple</span>}
+      {!compact && <span className="rail-text">Ripple</span>}
     </span>
   )
 }

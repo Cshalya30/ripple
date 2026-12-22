@@ -25,7 +25,7 @@ const PartyNode = memo(({ data }: NodeProps<Node<PartyData>>) => {
       <div className="pn-status">{status}</div>
       <div className="pn-name">{p.name}</div>
       <div className="pn-sub">{p.city}{p.tags.length ? ` · ${p.tags[0]}` : ''}</div>
-      <div className={`pn-amt ${customer ? 'amt-in' : 'amt-out'}`}>{p.outstanding_paise ? rupees(customer ? p.outstanding_paise : -p.outstanding_paise, { sign: customer }) : '·'}</div>
+      <div className={`pn-amt ${customer ? 'amt-in' : 'amt-pay'}`}>{p.outstanding_paise ? rupees(customer ? p.outstanding_paise : -p.outstanding_paise, { sign: customer }) : '·'}</div>
       <div className="pn-bar"><span style={{ width: `${Math.min(100, pct)}%`, background: data.selected ? 'var(--haldi)' : undefined }} /></div>
       <div className="pn-pct">{pct}%</div>
     </div>
@@ -40,7 +40,7 @@ const BusinessNode = memo(({ data }: NodeProps<Node<BizData>>) => (
       <Glyph name="SEAL" style={{ color: 'var(--haldi)' }} />
       <strong className="truncate" style={{ fontSize: 13 }}>{data.name}</strong>
     </div>
-    <div className="row small" style={{ marginTop: 8 }}><span className="faint">Cash now</span><span className="mono">{rupees(data.cash)}</span></div>
+    <div className="row small" style={{ marginTop: 8 }}><span className="faint">Can spend now</span><span className="mono">{rupees(data.cash)}</span></div>
     <div className="row small"><span className="faint">Runway</span><span className="mono">{data.runway !== null ? `${data.runway} days` : `${data.horizon}+ days`}</span></div>
     <div className="row small"><span className="faint">Lowest point</span>
       <span className={`mono ${data.lowest && data.lowest.net_paise < 0 ? 'amt-out' : ''}`}>{data.lowest ? `${rupees(data.lowest.net_paise)} · ${shortDate(data.lowest.date)}` : '·'}</span>

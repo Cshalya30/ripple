@@ -1,7 +1,7 @@
 export type Role = 'OWNER' | 'ACCOUNTANT' | 'SUPERVISOR' | 'CA'
-export type Lang = 'en' | 'ta' | 'hi'
-/** Munim can talk and listen in these; screens and message drafts are written in Lang only. */
-export type AssistantLang = Lang | 'te' | 'kn' | 'ml' | 'pa' | 'de' | 'es' | 'zh'
+export type Lang = 'en' | 'hi' | 'kn' | 'ta'
+/** Ask Ripple can talk and listen in these; screens and message drafts are written in Lang only. */
+export type AssistantLang = Lang | 'te' | 'ml' | 'pa' | 'de' | 'es' | 'zh'
 export type Theme = 'night' | 'day' | 'lamp'
 
 export interface Prefs {
@@ -179,6 +179,7 @@ export interface Position {
   cash_now_paise: number
   to_receive_paise: number
   to_pay_paise: number
+  bank_used_paise: number
   net_paise: number
   customers_owing: number
   suppliers_owed: number

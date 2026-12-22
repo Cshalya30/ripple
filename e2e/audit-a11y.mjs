@@ -20,11 +20,11 @@ const page = await ctx.newPage()
 const PUBLIC = [['login', '/login'], ['privacy', '/privacy'], ['terms', '/terms'], ['notfound', '/nope'], ['setup', '/setup']]
 const APP = [['today', '/app/today'], ['engine', '/app/engine'], ['book', '/app/book'], ['book-risk', '/app/book?tab=risk'], ['book-ledger', '/app/book?tab=ledger'],
   ['khata', '/app/khata'], ['orders', '/app/orders'], ['orders-purchase', '/app/orders?tab=purchase'], ['orders-whatif', '/app/orders?tab=new'],
-  ['inventory', '/app/inventory'], ['settings', '/app/settings']]
+  ['inventory', '/app/inventory'], ['bank', '/app/bank'], ['ask', '/app/ask'], ['import', '/app/import'], ['settings', '/app/settings']]
 const THEMES = [['night', 'normal'], ['day', 'normal'], ['lamp', 'normal'], ['night', 'high'], ['day', 'high']]
 const WIDTHS = [360, 390, 768]
 const TITLES = { '/login': 'Sign in · Ripple', '/privacy': 'Privacy · Ripple', '/terms': 'Terms of use · Ripple', '/nope': 'Page not found · Ripple', '/setup': 'Set up your business · Ripple',
-  '/app/today': 'Today · Ripple', '/app/engine': 'Engine · Ripple', '/app/book': 'Book · Ripple', '/app/khata': 'Khata · Ripple', '/app/orders': 'Orders · Ripple', '/app/inventory': 'Inventory · Ripple', '/app/settings': 'Settings · Ripple' }
+  '/app/today': 'Today · Ripple', '/app/engine': 'Day by day · Ripple', '/app/book': 'The next 90 days · Ripple', '/app/khata': 'Collect and Pay · Ripple', '/app/orders': 'Orders and Stock · Ripple', '/app/inventory': 'Stock · Ripple', '/app/settings': 'Settings · Ripple', '/app/bank': 'Bank and CA · Ripple', '/app/ask': 'Ask Ripple · Ripple', '/app/import': 'Tally export · Ripple' }
 
 const settle = async () => { await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600) }
 const result = { base: BASE, axe: [], layout: [], basics: [] }

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { UploadSimpleIcon as UploadSimple } from '@phosphor-icons/react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DatasheetButton } from '../components/DatasheetButton'
+import { Transactions } from '../components/Transactions'
 import { Amount, Dialog, ErrorNote, LastSix, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { percent, rupees, shortDate } from '../lib/format'
@@ -13,34 +13,32 @@ import { parseWhole } from '../lib/validate'
 
 export function Khata({ me }: { me: Me }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<'CUSTOMER' | 'SUPPLIER'>('CUSTOMER')
+  const [params, setParams] = useSearchParams()
+  const view = params.get('tab') === 'pay' ? 'pay' : params.get('tab') === 'entries' ? 'entries' : 'collect'
+  const tab = view === 'pay' ? 'SUPPLIER' : 'CUSTOMER'
   const [adding, setAdding] = useState(false)
-  const parties = useParties(tab)
+  const parties = useParties(tab, view !== 'entries')
   const ui = useUI()
 
   return (
     <div className="page">
       <div className="page-head">
-        <h1 className="h1">{t('nav.khata')}</h1>
+        <h1 className="h1">{t('go.money')}</h1>
         <span className="spacer" />
-        {me.user.role === 'OWNER' && (
-          <Link className="btn import-cta" to="/setup">
-            <UploadSimple size={17} weight="bold" />
-            <span>{t('khataPage.importData')}</span>
-            <span className="import-cta-badge">CSV</span>
-          </Link>
-        )}
-        <button className="btn btn-secondary" onClick={() => setAdding(true)}>{tab === 'CUSTOMER' ? t('khataPage.addCustomer') : t('khataPage.addSupplier')}</button>
+        {view !== 'entries' && <button className="btn btn-secondary" onClick={() => setAdding(true)}>{tab === 'CUSTOMER' ? t('khataPage.addCustomer') : t('khataPage.addSupplier')}</button>}
         <button className="btn btn-primary" onClick={() => ui.openPayment({})}>{t('common.recordPayment')}</button>
       </div>
       <div className="tabs" role="tablist">
-        <button className="tab" role="tab" aria-selected={tab === 'CUSTOMER'} onClick={() => setTab('CUSTOMER')}>{t('khataPage.customers')}</button>
-        <button className="tab" role="tab" aria-selected={tab === 'SUPPLIER'} onClick={() => setTab('SUPPLIER')}>{t('khataPage.suppliers')}</button>
+        <button className="tab" role="tab" aria-selected={view === 'collect'} onClick={() => setParams({})}>{t('money.collect')}</button>
+        <button className="tab" role="tab" aria-selected={view === 'pay'} onClick={() => setParams({ tab: 'pay' })}>{t('money.pay')}</button>
+        <button className="tab" role="tab" aria-selected={view === 'entries'} onClick={() => setParams({ tab: 'entries' })}>{t('money.entries')}</button>
       </div>
-      {parties.isLoading && <SkeletonRows rows={8} h={48} />}
-      {parties.isError && <ErrorNote text={errorText(parties.error)} retry={() => parties.refetch()} />}
-      {parties.data && (tab === 'CUSTOMER'
-        ? <Customers rows={parties.data.parties} total={parties.data.total_outstanding_paise} msme={!!me.business.udyam_number} />
+      {view === 'entries' && <Transactions />}
+      {view !== 'entries' && parties.isLoading && <SkeletonRows rows={8} h={48} />}
+      {view !== 'entries' && parties.isError && <ErrorNote text={errorText(parties.error)} retry={() => parties.refetch()} />}
+      {view !== 'entries' && parties.data && (parties.data.parties.length === 0
+        ? <div className="empty-start"><p className="lead">{t(tab === 'CUSTOMER' ? 'money.noneCollect' : 'money.nonePay')}</p><Link className="btn btn-primary" to="/app/import">{t('tally.open')}</Link></div>
+        : tab === 'CUSTOMER' ? <Customers rows={parties.data.parties} total={parties.data.total_outstanding_paise} msme={!!me.business.udyam_number} />
         : <Suppliers rows={parties.data.parties} total={parties.data.total_outstanding_paise} />)}
       <AddParty open={adding} kind={tab} onClose={() => setAdding(false)} />
     </div>
@@ -52,7 +50,7 @@ function Customers({ rows, total, msme }: { rows: PartyRow[]; total: number; msm
   const { t } = useTranslation()
   return (
     <div className="table-wrap">
-      <table className="table tight">
+      <table className="table tight cards">
         <thead>
           <tr>
             <th>#</th><th>{t('khataPage.customer')}</th><th className="hide-narrow">{t('khataPage.buys')}</th><th>{t('khataPage.terms')}</th><th className="money money-first">{t('khataPage.outstanding')}</th>
@@ -62,14 +60,14 @@ function Customers({ rows, total, msme }: { rows: PartyRow[]; total: number; msm
         <tbody>
           {rows.map((p, i) => (
             <tr key={p.id} className="clickable" onClick={() => ui.openParty(p.id)}>
-              <td className="mono faint">{i + 1}</td>
-              <td className="wrap">{p.name}<span className="sub">{p.city}{p.risk_share ? ` · ${percent(p.risk_share)} of risk` : ''}</span></td>
+              <td className="mono faint c-hide">{i + 1}</td>
+              <td className="wrap c-main">{p.name}<span className="sub">{p.city}{p.risk_share ? ` · ${t('money.ofRisk', { share: percent(p.risk_share) })}` : ''}</span></td>
               <td className="small muted hide-narrow">{p.tags.slice(0, 3).join(', ')}</td>
-              <td className="small nowrap">{t('common.days', { count: p.terms_days })}</td>
-              <td className="money money-first"><Amount paise={p.outstanding_paise} direction="IN" sign={false} /></td>
-              <td className="wrap small">
+              <td className="small nowrap" data-l={t('khataPage.terms')}>{t('common.days', { count: p.terms_days })}</td>
+              <td className="money money-first c-amt"><Amount paise={p.outstanding_paise} direction="IN" sign={false} /></td>
+              <td className="wrap small" data-l={t('khataPage.oldestDue')}>
                 {p.oldest_due ? <span className="mono">{shortDate(p.oldest_due)}</span> : <span className="faint">·</span>}
-                {p.days_overdue > 0 && <span className="sub" style={{ color: 'var(--out)' }}>{p.days_overdue} days late</span>}
+                {p.days_overdue > 0 && <span className="sub" style={{ color: 'var(--out)' }}>{t('money.late', { days: p.days_overdue })}</span>}
               </td>
               <td className="small hide-mobile nowrap" title={p.n_payments ? `Pays ${p.avg_delay_days} days late on average over ${p.n_payments} payments` : 'No payment history'}>
                 {p.n_payments ? (p.avg_delay_days! > 0 ? <span className="mono">{t('khataPage.daysLate', { days: p.avg_delay_days })}</span> : t('khataPage.onTime')) : <span className="faint">{t('khataPage.noHistory')}</span>}
@@ -82,7 +80,7 @@ function Customers({ rows, total, msme }: { rows: PartyRow[]; total: number; msm
                       : <Status tone={p.msme_clock_days_left <= 7 ? 'attn' : 'wait'}>{t('khataPage.daysLeft', { days: p.msme_clock_days_left })}</Status>}
                 </td>
               )}
-              <td className="right" onClick={(e) => e.stopPropagation()}><div className="row-actions">
+              <td className="right c-wide" onClick={(e) => e.stopPropagation()}><div className="row-actions">
                 {p.outstanding_paise > 0 && <button className="btn btn-sm btn-secondary" onClick={() => ui.openComposer({ partyId: p.id, intent: 'reminder' })}>{t('common.remind')}</button>}{' '}
                 <button className="btn btn-sm btn-quiet" onClick={() => ui.openPayment({ partyId: p.id, direction: 'IN' })}>{t('khataPage.record')}</button>{' '}
                 <DatasheetButton compact className="btn btn-sm btn-quiet" label="Download customer datasheet (CSV)" target={{ kind: 'party', id: p.id, name: p.name }} />
@@ -91,7 +89,7 @@ function Customers({ rows, total, msme }: { rows: PartyRow[]; total: number; msm
           ))}
         </tbody>
         <tfoot>
-          <tr><td /><td className="small muted">{t('khataPage.totalOutstanding')}</td><td className="hide-narrow" /><td /><td className="money money-first"><span>{rupees(total)}</span></td><td colSpan={msme ? 5 : 4} /></tr>
+          <tr><td className="c-hide" /><td className="muted c-main">{t('khataPage.totalOutstanding')}</td><td className="hide-narrow" /><td className="c-hide" /><td className="money money-first c-amt"><span>{rupees(total)}</span></td><td className="c-hide" colSpan={msme ? 5 : 4} /></tr>
         </tfoot>
       </table>
     </div>
@@ -104,24 +102,24 @@ function Suppliers({ rows, total }: { rows: PartyRow[]; total: number }) {
   const terms = (p: PartyRow) => (p.terms_type === 'ADVANCE' ? t('khataPage.advance') : p.terms_type === 'ON_DELIVERY' ? t('khataPage.onDelivery') : t('khataPage.creditDays', { days: p.terms_days }))
   return (
     <div className="table-wrap">
-      <table className="table tight">
+      <table className="table tight cards">
         <thead>
           <tr><th>#</th><th>{t('khataPage.supplier')}</th><th className="hide-mobile">{t('khataPage.supplies')}</th><th>{t('khataPage.terms')}</th><th className="money money-first">{t('khataPage.youOwe')}</th><th>{t('khataPage.nextDue')}</th><th className="hide-mobile">{t('khataPage.leadTime')}</th><th className="hide-mobile">{t('khataPage.msmeStatus')}</th><th /></tr>
         </thead>
         <tbody>
           {rows.map((p, i) => (
             <tr key={p.id} className="clickable" onClick={() => ui.openParty(p.id)}>
-              <td className="mono faint">{i + 1}</td>
-              <td className="wrap">{p.name}<span className="sub">{p.city}</span></td>
+              <td className="mono faint c-hide">{i + 1}</td>
+              <td className="wrap c-main">{p.name}<span className="sub">{p.city}</span></td>
               <td className="small muted hide-mobile">{p.tags.slice(0, 3).join(', ')}</td>
-              <td className="small">{terms(p)}</td>
-              <td className="money money-first"><Amount paise={p.outstanding_paise} direction="OUT" /></td>
-              <td className="wrap small">{p.next_due ? <><span className="mono">{shortDate(p.next_due.date)}</span><span className="sub">{rupees(p.next_due.amount_paise)}</span></> : <span className="faint">·</span>}</td>
+              <td className="small" data-l={t('khataPage.terms')}>{terms(p)}</td>
+              <td className="money money-first c-amt"><Amount paise={p.outstanding_paise} direction="OUT" /></td>
+              <td className="wrap small" data-l={t('khataPage.nextDue')}>{p.next_due ? <><span className="mono">{shortDate(p.next_due.date)}</span><span className="sub">{rupees(p.next_due.amount_paise)}</span></> : <span className="faint">·</span>}</td>
               <td className="small hide-mobile">{t('common.days', { count: p.lead_time_days })}</td>
               <td className="small wrap hide-mobile">
                 {p.msme_category ? (p.msme_category === 'MEDIUM' ? t('khataPage.medium') : <>{p.msme_category === 'MICRO' ? t('khataPage.micro') : t('khataPage.small')}<span className="sub">Pay within 45 days. Late payment delays your tax deduction (Sec 37(2)(g) of the Income-tax Act, 2025; earlier 43B(h)).</span></>) : <span className="faint">{t('khataPage.notRegistered')}</span>}
               </td>
-              <td className="right" onClick={(e) => e.stopPropagation()}><div className="row-actions">
+              <td className="right c-wide" onClick={(e) => e.stopPropagation()}><div className="row-actions">
                 <button className="btn btn-sm btn-secondary" onClick={() => ui.openPayment({ partyId: p.id, direction: 'OUT' })}>{t('khataPage.pay')}</button>{' '}
                 <DatasheetButton compact className="btn btn-sm btn-quiet" label="Download supplier datasheet (CSV)" target={{ kind: 'party', id: p.id, name: p.name }} />
               </div></td>
@@ -129,7 +127,7 @@ function Suppliers({ rows, total }: { rows: PartyRow[]; total: number }) {
           ))}
         </tbody>
         <tfoot>
-          <tr><td /><td className="small muted">{t('khataPage.totalYouOwe')}</td><td className="hide-mobile" /><td /><td className="money money-first"><span>{rupees(total)}</span></td><td colSpan={4} /></tr>
+          <tr><td className="c-hide" /><td className="muted c-main">{t('khataPage.totalYouOwe')}</td><td className="hide-mobile" /><td className="c-hide" /><td className="money money-first c-amt"><span>{rupees(total)}</span></td><td className="c-hide" colSpan={4} /></tr>
         </tfoot>
       </table>
     </div>

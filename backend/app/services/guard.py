@@ -487,7 +487,7 @@ def opportunities(business_id: str, run: Run, ladder: list[dict[str, Any]], yiel
             items.append({"id": f"early-{inv['id']}", "kind": "RESOURCE", "title": f"Pay {names.get(inv['party_id'], 'a supplier')} {early} days early, for a discount",
                           "detail": f"{inv['number']}, {rs(inv['outstanding_paise'])}. Worth it if they take off {breakeven:.2f}% or more. A usual 2% is about {annual:.0f}% a year.",
                           "amount_paise": inv["outstanding_paise"], "gain_paise": round(inv["outstanding_paise"] * 0.02), "days": early,
-                          "link": "/app/khata", "cta": "Open Khata"})
+                          "link": "/app/khata", "cta": "Open Collect and Pay"})
 
     for m in inventory_rows(business_id, run)["materials"]:
         if m["status"] not in ("REORDER", "SHORT") or m["reorder_point"] is None:

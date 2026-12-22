@@ -1,50 +1,50 @@
-/* Bahi design tokens (PRD 17). Night is the default. */
-:root, [data-theme="night"] {
-  --ground:        #0D0C0A;
-  --surface:       #141310;
-  --raised:        #1B1915;
-  --hover:         #24211C;
-  --rule:          #2E2A23;
-  --rule-strong:   #463F34;
-  --text:          #ECE5D3;
-  --text-2:        #B3A994;
-  --text-3:        #918977;
-  --haldi:         #E4A43A;
-  --haldi-wash:    rgba(228,164,58,0.12);
-  --in:            #7DB88A;
-  --out:           #E8664F;
-  --in-wash:       rgba(125,184,138,0.12);
-  --out-wash:      rgba(232,102,79,0.12);
-  --focus:         #ECE5D3;
-  --scrim:         rgba(5,5,4,0.6);
-  --shadow-float:  0 12px 32px rgba(0,0,0,.45);
-  --on-primary:    #0D0C0A;
-  --primary:       var(--haldi);
-  color-scheme: dark;
+/* Ripple's colours are the website's: cream paper, deep green, marigold. Red is for trouble only. Day is the default. */
+:root, [data-theme="day"] {
+  --ground:        #F6EFDF;
+  --surface:       #FBF7EC;
+  --raised:        #FFFDF7;
+  --hover:         #ECE2CC;
+  --rule:          #DCD0B6;
+  --rule-strong:   #A89B7E;
+  --text:          #0B2E22;
+  --text-2:        #38554A;
+  --text-3:        #506459;
+  --haldi:         #825100;
+  --haldi-wash:    rgba(242,169,59,0.22);
+  --in:            #14603F;
+  --out:           #A92B17;
+  --in-wash:       rgba(20,96,63,0.10);
+  --out-wash:      rgba(169,43,23,0.09);
+  --focus:         #0B2E22;
+  --scrim:         rgba(11,46,34,0.45);
+  --shadow-float:  0 8px 24px rgba(11,46,34,.16);
+  --primary:       #14503B;
+  --on-primary:    #F6EFDF;
+  color-scheme: light;
 }
 
-[data-theme="day"] {
-  --ground:        #F3F1EC;
-  --surface:       #FAF9F6;
-  --raised:        #FFFFFF;
-  --hover:         #ECE9E2;
-  --rule:          #DDD8CD;
-  --rule-strong:   #BDB5A5;
-  --text:          #17150F;
-  --text-2:        #554F46;
-  --text-3:        #6B6559;
-  --haldi:         #8F5A09;
-  --haldi-wash:    rgba(143,90,9,0.10);
-  --in:            #2D7845;
-  --out:           #BC3A22;
-  --in-wash:       rgba(45,120,69,0.10);
-  --out-wash:      rgba(188,58,34,0.10);
-  --focus:         #17150F;
-  --scrim:         rgba(23,21,15,0.35);
-  --shadow-float:  0 8px 24px rgba(23,21,15,.12);
-  --primary:       var(--text);
-  --on-primary:    var(--ground);
-  color-scheme: light;
+[data-theme="night"] {
+  --ground:        #0A251C;
+  --surface:       #0E2D23;
+  --raised:        #14382C;
+  --hover:         #1C4436;
+  --rule:          #28503F;
+  --rule-strong:   #4C7A66;
+  --text:          #F6EFDF;
+  --text-2:        #C6D0BF;
+  --text-3:        #A6B8AA;
+  --haldi:         #F2A93B;
+  --haldi-wash:    rgba(242,169,59,0.16);
+  --in:            #8FD0A6;
+  --out:           #FF9A82;
+  --in-wash:       rgba(143,208,166,0.14);
+  --out-wash:      rgba(255,154,130,0.14);
+  --focus:         #F6EFDF;
+  --scrim:         rgba(3,14,10,0.65);
+  --shadow-float:  0 12px 32px rgba(0,0,0,.45);
+  --primary:       #F2A93B;
+  --on-primary:    #0B2E22;
+  color-scheme: dark;
 }
 
 [data-theme="lamp"] {
@@ -78,23 +78,46 @@
 }
 
 :root {
-  --font-ui: 'Anek Latin Variable', 'Anek Tamil Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* The green strip that holds the five places, and marigold as a fill. The same in every theme. */
+  --deep:          #0B2E22;
+  --deep-on:       #1A3F31;
+  --deep-text:     #D3DDCD;
+  --cream:         #F6EFDF;
+  --gold:          #F2A93B;
+  --on-gold:       #0B2E22;
 
-  --r-1: 2px;
-  --r-2: 4px;
+  --font-ui: 'Anek Latin Variable', 'Anek Kannada Variable', 'Anek Devanagari Variable', 'Anek Tamil Variable', system-ui, sans-serif;
+  /* Figures use the same face with equal-width digits, so one font file does the whole screen. */
+  --font-mono: var(--font-ui);
+
+  --r-1: 3px;
+  --r-2: 5px;
 
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 280ms;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
 
-  --rail: 216px;
-  --topbar: 48px;
-  --statusbar: 24px;
-  --munim: 380px;
+  --rail: 232px;
+  --topbar: 60px;
+  --statusbar: 0px;
+  --tabbar: 74px;
+  --munim: 400px;
 
-  /* Instrument density by default; Simple overrides below. */
+  /* Large text and controls everywhere. The engine canvas alone uses the smaller set below. */
+  --t-micro: 13px;  --lh-micro: 18px;
+  --t-small: 14px;  --lh-small: 20px;
+  --t-body: 16px;   --lh-body: 24px;
+  --t-lead: 19px;   --lh-lead: 27px;
+  --t-h2: 23px;     --lh-h2: 28px;
+  --t-h1: 32px;     --lh-h1: 36px;
+  --t-figure: 30px; --lh-figure: 36px;
+  --row: 52px;
+  --control: 46px;
+  --scale: 1;
+}
+
+.density-instrument {
   --t-micro: 11px;  --lh-micro: 14px;
   --t-small: 12px;  --lh-small: 16px;
   --t-body: 13px;   --lh-body: 18px;
@@ -104,22 +127,11 @@
   --t-figure: 26px; --lh-figure: 32px;
   --row: 32px;
   --control: 32px;
-  --scale: 1;
-}
-
-.density-simple {
-  --t-micro: 12px;  --lh-micro: 16px;
-  --t-small: 13px;  --lh-small: 18px;
-  --t-body: 15px;   --lh-body: 22px;
-  --t-lead: 18px;   --lh-lead: 26px;
-  --t-h2: 22px;     --lh-h2: 28px;
-  --t-h1: 28px;     --lh-h1: 34px;
-  --t-figure: 30px; --lh-figure: 36px;
-  --row: 48px;
-  --control: 44px;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
 }
 
 html[data-size="S"] { font-size: 93.75%; zoom: 0.94; }
 html[data-size="L"] { zoom: 1.15; }
 html[data-size="XL"] { zoom: 1.3; }
-html[data-targets="large"] { --control: 48px; --row: 48px; }
+html[data-targets="large"] { --control: 54px; --row: 60px; }

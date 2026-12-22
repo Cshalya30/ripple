@@ -20,6 +20,8 @@ export interface ComposerState {
   fixId?: string
   invoiceId?: string
   tone?: 'polite' | 'firm'
+  /** Chase asks for the money by this day, so the message has to say it. */
+  payBy?: string
 }
 
 export interface PaymentState {
@@ -35,6 +37,15 @@ export interface MunimContext {
   party_id?: string
   day?: number
   scenario?: string
+}
+
+export interface Turn {
+  role: 'user' | 'assistant'
+  content: string
+  mode?: string
+  runAt?: string
+  /** The language the answer is actually written in, when it differs from the one asked for. */
+  answeredIn?: string
 }
 
 interface Toast {
@@ -76,8 +87,9 @@ interface UIState {
   setMunimOpen: (value: boolean) => void
   munimSeed: { text: string; context: MunimContext; nonce: number } | null
   askMunim: (text: string, context?: MunimContext) => void
-  railCollapsed: boolean
-  toggleRail: () => void
+  /** The conversation, kept here so the side panel and the Ask Ripple screen show the same one. It belongs to one person only. */
+  asked: { userId: string; turns: Turn[] }
+  setAsked: (userId: string, change: (turns: Turn[]) => Turn[]) => void
   composer: ComposerState | null
   openComposer: (state: ComposerState | null) => void
   payment: PaymentState | null
@@ -119,12 +131,12 @@ export const useUI = create<UIState>((set) => ({
   setScenario: (scenario) => set({ scenario }),
   scenarioBarOpen: false,
   setScenarioBarOpen: (scenarioBarOpen) => set({ scenarioBarOpen }),
-  munimOpen: typeof window !== 'undefined' && window.innerWidth >= 1700,
+  munimOpen: false,
   setMunimOpen: (munimOpen) => set({ munimOpen }),
   munimSeed: null,
+  asked: { userId: '', turns: [] },
+  setAsked: (userId, change) => set((s) => ({ asked: { userId, turns: change(s.asked.userId === userId ? s.asked.turns : []) } })),
   askMunim: (text, context = {}) => set({ munimOpen: true, munimSeed: { text, context, nonce: Date.now() } }),
-  railCollapsed: false,
-  toggleRail: () => set((s) => ({ railCollapsed: !s.railCollapsed })),
   composer: null,
   openComposer: (composer) => set({ composer }),
   payment: null,

@@ -1,4 +1,6 @@
 import { ReactFlowProvider } from '@xyflow/react'
+import '@xyflow/react/dist/base.css'
+import '../styles/engine.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Glyph, type GlyphName } from '../components/Glyph'
 import { ErrorNote, Seg, SkeletonRows, Status } from '../components/ui'

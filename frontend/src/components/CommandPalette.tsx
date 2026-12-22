@@ -10,12 +10,14 @@ import { Glyph } from './Glyph'
 
 const SCREENS = [
   { mnemonic: 'TODAY', label: 'Today', to: '/app/today', finance: true },
-  { mnemonic: 'ENG', label: 'Engine', to: '/app/engine', finance: true },
-  { mnemonic: 'BOOK', label: 'Book', to: '/app/book', finance: true },
-  { mnemonic: 'RISK', label: 'Risk and Finance', to: '/app/book?tab=risk', finance: true },
-  { mnemonic: 'KHATA', label: 'Khata', to: '/app/khata', finance: true },
+  { mnemonic: 'ENG', label: 'Day by day', to: '/app/engine', finance: true },
+  { mnemonic: 'BOOK', label: 'The next 90 days', to: '/app/book', finance: true },
+  { mnemonic: 'RISK', label: 'Risk and loans', to: '/app/book?tab=risk', finance: true },
+  { mnemonic: 'KHATA', label: 'Collect and Pay', to: '/app/khata', finance: true },
   { mnemonic: 'ORD', label: 'Orders', to: '/app/orders', finance: false },
-  { mnemonic: 'INV', label: 'Inventory', to: '/app/inventory', finance: false },
+  { mnemonic: 'INV', label: 'Stock', to: '/app/inventory', finance: false },
+  { mnemonic: 'BANK', label: 'Bank and CA', to: '/app/bank', finance: true },
+  { mnemonic: 'TALLY', label: 'Tally export', to: '/app/import', finance: true },
   { mnemonic: 'SET', label: 'Settings', to: '/app/settings', finance: false },
 ]
 
@@ -36,9 +38,9 @@ export function CommandPalette({ me }: { me: Me }) {
   return (
     <>
       <div className="overlay" onClick={close} />
-      <Command label="Command line" loop shouldFilter={!dayMatch} onKeyDown={(e) => e.key === 'Escape' && close()}>
+      <Command label="Search" loop shouldFilter={!dayMatch} onKeyDown={(e) => e.key === 'Escape' && close()}>
         <span className="cmdk-prompt">›</span>
-        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Party, screen, DAY 34, PAY KAVERI, FIX" />
+        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="A party, a screen, or DAY 34" />
         <Command.List>
           <Command.Empty>No match. Try a party name, a screen, or DAY 34.</Command.Empty>
           {finance && dayMatch && (
@@ -79,8 +81,8 @@ export function CommandPalette({ me }: { me: Me }) {
               <Command.Item value="NEW order can I take this order" onSelect={() => go('/app/orders?tab=new')}>
                 <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>NEW</span>Can I take this order?
               </Command.Item>
-              <Command.Item value="MUNIM ask assistant" onSelect={() => { ui.setMunimOpen(true); close() }}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>M</span>Ask Munim
+              <Command.Item value="MUNIM ask assistant" onSelect={() => { go('/app/ask') }}>
+                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>M</span>Ask Ripple
               </Command.Item>
             </Command.Group>
           )}
@@ -90,7 +92,7 @@ export function CommandPalette({ me }: { me: Me }) {
                 <Command.Item key={p.id} value={`${p.name} ${p.city ?? ''}`} onSelect={() => { ui.openParty(p.id); close() }}>
                   <Glyph name={p.kind === 'CUSTOMER' ? 'CUSTOMER' : 'SUPPLIER'} />
                   <span className="grow truncate">{p.name}<span className="faint"> · {p.city}</span></span>
-                  <span className={`amt ${p.kind === 'CUSTOMER' ? 'amt-in' : 'amt-out'}`}>{rupees(p.kind === 'CUSTOMER' ? p.outstanding_paise : -p.outstanding_paise, { sign: true })}</span>
+                  <span className={`amt ${p.kind === 'CUSTOMER' ? 'amt-in' : 'amt-pay'}`}>{rupees(p.kind === 'CUSTOMER' ? p.outstanding_paise : -p.outstanding_paise, { sign: true })}</span>
                 </Command.Item>
               ))}
             </Command.Group>

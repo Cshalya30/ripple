@@ -39,7 +39,7 @@ const EventNode = memo(({ data }: NodeProps<Node<EventData>>) => {
         <span className="en-label">{e.label}</span>
         <span className="en-day">D{day}</span>
       </div>
-      <div className={`en-body ${e.direction === 'IN' ? 'amt-in' : e.direction === 'OUT' ? 'amt-out' : ''}`}>{data.amount}</div>
+      <div className={`en-body ${e.direction === 'IN' ? 'amt-in' : e.direction === 'OUT' ? 'amt-pay' : ''}`}>{data.amount}</div>
       <div className="en-foot">{data.foot}</div>
     </div>
   )

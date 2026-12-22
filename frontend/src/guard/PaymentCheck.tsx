@@ -133,7 +133,7 @@ export function PaymentCheck({ guard }: { guard: Guard }) {
                     <td><Status tone={TONE[o.verdict]}>{WORD[o.verdict]}</Status>
                       {o.first_shortfall && <span className="sub">{o.shortfall_unchanged ? 'later dip unchanged' : 'later dip changes'}: {dayDate(o.first_shortfall.date)}</span>}</td>
                     <td className="money"><Chance option={o} baseline={baseChance} /></td>
-                    <td className="right">{o.request && <button className="btn btn-sm btn-secondary" disabled={opening !== null} onClick={() => void open(o)}>{opening === o.id ? 'Opening' : 'Show in Engine'}</button>}</td>
+                    <td className="right">{o.request && <button className="btn btn-sm btn-secondary" disabled={opening !== null} onClick={() => void open(o)}>{opening === o.id ? 'Opening' : 'See it day by day'}</button>}</td>
                   </tr>
                 ))}
               </tbody>

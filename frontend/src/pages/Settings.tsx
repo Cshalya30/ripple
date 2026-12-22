@@ -5,6 +5,7 @@ import { DatasheetButton } from '../components/DatasheetButton'
 import { SkeletonRows, ConfirmButton, ErrorNote, Section, Seg } from '../components/ui'
 import { VoiceSettings } from '../components/VoiceSettings'
 import { api, errorText, fieldIssues } from '../lib/api'
+import { LANGUAGES } from '../lib/languages'
 import { isFinance } from '../lib/roles'
 import { rupees, shortDate } from '../lib/format'
 import { useTranslation } from 'react-i18next'
@@ -62,8 +63,8 @@ export default function Settings({ me }: { me: Me }) {
 
       {!(finance && settings.isLoading) && <>
       <Section title="Display">
-        <Row label="Theme" hint="Lamp is warm and lower contrast, for long evenings.">
-          <Seg label="Theme" value={me.prefs.theme} onChange={(theme) => setPref({ theme })} options={[{ value: 'night', label: 'Night' }, { value: 'day', label: 'Day' }, { value: 'lamp', label: 'Lamp' }]} />
+        <Row label="Colours" hint="Warm is lower contrast, for long evenings.">
+          <Seg label="Theme" value={me.prefs.theme} onChange={(theme) => setPref({ theme })} options={[{ value: 'day', label: 'Light' }, { value: 'night', label: 'Dark' }, { value: 'lamp', label: 'Warm' }]} />
         </Row>
         <Row label="Text size">
           <Seg label="Text size" value={me.prefs.text_size} onChange={(text_size) => setPref({ text_size })} options={(['S', 'M', 'L', 'XL'] as const).map((v) => ({ value: v, label: v }))} />
@@ -76,10 +77,10 @@ export default function Settings({ me }: { me: Me }) {
       <Section title="Language">
         {([['language_ui', 'App language'], ['language_messages', 'Message drafts']] as const).map(([key, label]) => (
           <Row key={key} label={label}>
-            <Seg label={label} value={me.prefs[key]} onChange={(v) => setPref({ [key]: v } as Partial<Prefs>)} options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }, { value: 'hi', label: 'हिन्दी' }]} />
+            <Seg label={label} value={me.prefs[key]} onChange={(v) => setPref({ [key]: v } as Partial<Prefs>)} options={LANGUAGES} />
           </Row>
         ))}
-        <p className="micro faint">Tamil and Hindi screens and templates are awaiting review by a fluent speaker. Untranslated text shows in English. Munim's own language, including Telugu, Kannada, Malayalam, Punjabi, German, Spanish and Chinese, is set under Voice below.</p>
+        <p className="micro faint">Kannada, Hindi and Tamil are drafts awaiting a check by a fluent speaker. Some older screens, this one included, are in English only. The language Ask Ripple replies in is set under Voice below.</p>
       </Section>
 
       <VoiceSettings prefs={me.prefs} setPref={setPref} />
@@ -103,7 +104,7 @@ export default function Settings({ me }: { me: Me }) {
       {finance && <DataSection me={me} />}
 
       <Section title="Privacy and security">
-        <p className="small muted">Your records stay in Ripple's database. Only the text you send to Munim or to the set-up assistant goes to the AI provider (Groq). Every amount and date is computed by Ripple's own engine, never by the AI.</p>
+        <p className="small muted">Your records stay in Ripple's database. Only the text you send to Ask Ripple or to the set-up assistant goes to the AI provider (Groq). Every amount and date is computed by Ripple's own engine, never by the AI.</p>
         <Sessions />
         <div className="row" style={{ marginTop: 8 }}><button className="btn btn-secondary" onClick={() => logout(true)}>Log out everywhere</button></div>
       </Section>
@@ -246,7 +247,7 @@ function MorningTime() {
   const v = edit ?? { time: morning.data.time, enabled: morning.data.enabled }
   return (
     <Row label={t('morning.setting')} hint={t('morning.settingWhy')}>
-      <form className="stack" style={{ gap: 12 }} onSubmit={(e) => { e.preventDefault(); write.mutate(v, { onSuccess: () => { setEdit(null); ui.toast(t('morning.savedTime')) } }) }}>
+      <form className="row-wrap set-form" onSubmit={(e) => { e.preventDefault(); write.mutate(v, { onSuccess: () => { setEdit(null); ui.toast(t('morning.savedTime')) } }) }}>
         <label className="field"><span className="field-label">{t('morning.time')}</span>
           <input className="input" type="time" required style={{ width: 140 }} value={v.time} onChange={(e) => setEdit({ ...v, time: e.target.value })} /></label>
         <label className="check"><input type="checkbox" checked={v.enabled} onChange={(e) => setEdit({ ...v, enabled: e.target.checked })} /> {t('morning.daily')}</label>
@@ -271,7 +272,7 @@ function OfferTerms({ money }: { money: any }) {
   const dirty = JSON.stringify(v) !== JSON.stringify(server())
   return (
     <Row label="Terms you can offer or get" hint="Used when Ripple works out ways to close a gap. Put in what your buyers, suppliers and financier really agree to.">
-      <form className="stack" style={{ gap: 12 }} noValidate onSubmit={(e) => {
+      <form className="row-wrap set-form" noValidate onSubmit={(e) => {
         e.preventDefault()
         if (!ok || !dirty) return
         write.mutate({ ...Object.fromEntries(parsed.map((p) => [p.key, (p as { value: number }).value])), fix_extension_days: (days as { value: number }).value }, { onSuccess: () => ui.toast('Terms saved.') })
@@ -402,14 +403,14 @@ function MoneyRules({ data }: { data: any }) {
 
       <div className="label" style={{ marginTop: 16 }}>Recurring expenses</div>
       {data.recurring.length === 0 && <p className="small muted">None yet. Rent, wages and electricity belong here so the forecast counts them.</p>}
-      <table className="table dense">
+      <div className="scroll-x"><table className="table dense">
         <tbody>
           {data.recurring.map((r: any) => (
             <tr key={r.id}><td>{r.label}</td><td className="small muted">{r.day_of_month > 28 ? `day ${r.day_of_month}, or the last day of shorter months` : `day ${r.day_of_month} of each month`}</td><td className="money">{rupees(r.amount_paise)}</td>
               <td className="right"><ConfirmButton label="Remove" confirmLabel="Remove?" disabled={delRx.isPending} onConfirm={() => delRx.mutate(r.id)} /></td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <form className="row-wrap" style={{ marginTop: 8 }} onSubmit={(e) => {
         e.preventDefault()
         if (!rxAmount.ok || !rxDay.ok || rxLabel) return
@@ -424,14 +425,14 @@ function MoneyRules({ data }: { data: any }) {
 
       <div className="label" style={{ marginTop: 16 }}>Approved credit facilities</div>
       {data.facilities.length === 0 && <p className="small muted">None. Add an approved overdraft or loan to try "Borrow to bridge" in the engine.</p>}
-      <table className="table dense">
+      <div className="scroll-x"><table className="table dense">
         <tbody>
           {data.facilities.map((f: any) => (
             <tr key={f.id}><td>{f.label}</td><td className="small muted">{(f.annual_rate_bps / 100).toFixed(2)}% a year · fee {rupees(f.drawdown_fee_paise)} · {shortDate(f.available_from)} to {shortDate(f.repayment_date)}</td>
               <td className="money">{rupees(f.approved_limit_paise)}</td><td className="right"><ConfirmButton label="Remove" confirmLabel="Remove?" disabled={delCf.isPending} onConfirm={() => delCf.mutate(f.id)} /></td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <form className="row-wrap" style={{ marginTop: 8 }} onSubmit={(e) => {
         e.preventDefault()
         if (cfLabel || !cfLimit.ok || !cfRate.ok || !cfFee.ok || cfDates) return
@@ -466,14 +467,14 @@ function Team({ team, me }: { team: any[]; me: Me }) {
   return (
     <Section title="Team and access">
       <p className="small muted">Owner sees everything. Accountant sees everything except this team list. Supervisor sees orders and stock only; the server removes every amount before it reaches their screen.</p>
-      <table className="table dense">
+      <div className="scroll-x"><table className="table dense">
         <tbody>
           {team.map((u) => (
             <tr key={u.id}><td>{u.name}</td><td className="mono small">{u.email}</td><td className="small">{u.role.toLowerCase()}</td>
               <td className="right">{u.id !== me.user.id && <ConfirmButton label="Remove" confirmLabel={`Remove ${u.name.split(' ')[0]}?`} disabled={remove.isPending} onConfirm={() => remove.mutate(u.id, { onSuccess: () => ui.toast(`${u.name} removed.`) })} />}</td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <form className="row-wrap" style={{ marginTop: 8 }} onSubmit={(e) => {
         e.preventDefault()
         if (!ready) return
@@ -520,7 +521,7 @@ function DataSection({ me }: { me: Me }) {
         {owner && <ConfirmButton className="btn btn-secondary" label="Load demo data" confirmLabel="Replace everything with demo data?" disabled={demo.isPending}
           onConfirm={() => demo.mutate(undefined, { onSuccess: () => { ui.setScenario(null); ui.toast('Demo data restored.') } })} />}
       </div>
-      <p className="micro faint" style={{ marginTop: 8 }}>The company datasheet is one neat CSV for the whole business. A single customer's or supplier's datasheet is on their page in Khata.</p>
+      <p className="micro faint" style={{ marginTop: 8 }}>The company datasheet is one neat CSV for the whole business. A single customer's or supplier's datasheet is on their page in Collect and Pay.</p>
       {demo.isError && <ErrorNote text={errorText(demo.error)} />}
       {owner && (
         <div style={{ marginTop: 16 }}>
@@ -542,8 +543,8 @@ function Sessions() {
   useEffect(() => { api.get<{ sessions: any[] }>('/sessions').then((r) => setRows(r.sessions)).catch(() => setRows([])) }, [])
   if (!rows.length) return null
   return (
-    <table className="table dense">
+    <div className="scroll-x"><table className="table dense">
       <tbody>{rows.map((s, i) => <tr key={i}><td className="small truncate" style={{ maxWidth: 420 }}>{s.user_agent || 'Unknown device'}</td><td className="mono small">{String(s.created_at).slice(0, 16).replace('T', ' ')}</td></tr>)}</tbody>
-    </table>
+    </table></div>
   )
 }

@@ -272,7 +272,7 @@ class N_TransportAndPageHeaders(unittest.TestCase):
             (Path(folder) / "favicon.svg").write_text("<svg/>", encoding="utf-8")
             with mock.patch("backend.app.main.DIST", Path(folder)):
                 c = client()
-                for path, status in (("/login", 200), ("/privacy", 200), ("/terms", 200), ("/app/today", 200), ("/", 200), ("/nope", 404), ("/app/zzz", 404),
+                for path, status in (("/login", 200), ("/privacy", 200), ("/terms", 200), ("/app/today", 200), ("/", 200), ("/nope", 404), ("/app/zzz", 404), ("/app/clients/biz-1", 200), ("/app/clients/a/b", 404),
                                      ("/.env", 404), ("/assets/missing.js", 404), ("/favicon.svg", 200), ("/robots.txt", 200), ("/sitemap.xml", 200)):
                     self.assertEqual(c.get(path).status_code, status, path)
                 self.assertEqual(c.get("/api/nope").json()["error"]["code"], "NOT_FOUND")
@@ -280,6 +280,16 @@ class N_TransportAndPageHeaders(unittest.TestCase):
                 with mock.patch.dict("os.environ", {"PUBLIC_BASE_URL": "https://ripple.example"}):
                     self.assertIn("content='https://ripple.example/og-image.png'", c.get("/login").text)
                     self.assertIn("https://ripple.example/privacy", c.get("/sitemap.xml").text)
+
+    def test_every_screen_in_the_app_is_a_known_page(self):
+        import re
+        from pathlib import Path
+        from backend.app.main import _page_status
+        routes = (Path(__file__).resolve().parents[1] / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")
+        screens = re.findall(r'<Route path="([a-z]+)"', routes)
+        self.assertGreaterEqual(len(screens), 10)
+        for screen in screens:
+            self.assertEqual(_page_status(f"/app/{screen}"), 200, screen)
 
     def test_robots_and_sitemap_list_only_public_pages(self):
         c = client()

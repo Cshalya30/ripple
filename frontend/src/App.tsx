@@ -11,13 +11,14 @@ import { useMe } from './lib/queries'
 import { homeFor, isFinance } from './lib/roles'
 import type { Me } from './lib/types'
 import { CookieNotice } from './components/CookieNotice'
-import { Book } from './pages/Book'
-import { Khata } from './pages/Khata'
 import { Privacy, Terms } from './pages/Legal'
 import { Login } from './pages/Login'
 import { NotFound } from './pages/NotFound'
 import { Today } from './pages/Today'
 
+const Ask = lazy(() => import('./pages/Ask'))
+const Book = lazy(() => import('./pages/Book').then((m) => ({ default: m.Book })))
+const Khata = lazy(() => import('./pages/Khata').then((m) => ({ default: m.Khata })))
 const Engine = lazy(() => import('./pages/Engine'))
 const Orders = lazy(() => import('./pages/Orders'))
 const Inventory = lazy(() => import('./pages/Inventory'))
@@ -43,8 +44,8 @@ function applyPrefs(me: Me) {
 
 const TITLES: Record<string, string> = {
   '/login': 'Sign in', '/setup': 'Set up your business', '/privacy': 'Privacy', '/terms': 'Terms of use',
-  '/app/today': 'Today', '/app/engine': 'Engine', '/app/book': 'Book', '/app/khata': 'Khata', '/app/orders': 'Orders',
-  '/app/inventory': 'Inventory', '/app/import': 'Tally export', '/app/bank': 'Bank and CA', '/app/settings': 'Settings', '/app/clients': 'Your clients',
+  '/app/today': 'Today', '/app/engine': 'Day by day', '/app/book': 'The next 90 days', '/app/khata': 'Collect and Pay', '/app/orders': 'Orders and Stock', '/app/ask': 'Ask Ripple',
+  '/app/inventory': 'Stock', '/app/import': 'Tally export', '/app/bank': 'Bank and CA', '/app/settings': 'Settings', '/app/clients': 'Your clients',
 }
 const DESCRIPTIONS: Record<string, string> = {
   '/login': 'Sign in to Ripple, or open a private demo business, to see how one late payment travels through a small business.',
@@ -93,6 +94,7 @@ function Protected() {
           {finance && <Route path="khata" element={<Khata me={me.data} />} />}
           {finance && <Route path="import" element={<Tally />} />}
           {finance && <Route path="bank" element={<Bank me={me.data} />} />}
+          {!ca && <Route path="ask" element={<Ask me={me.data} />} />}
           {ca && <Route path="clients" element={<Clients />} />}
           {ca && <Route path="clients/:id" element={<Clients />} />}
           {!ca && <Route path="orders" element={<Orders me={me.data} />} />}

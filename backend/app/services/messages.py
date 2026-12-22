@@ -2,7 +2,7 @@
 records; the language model is never used here. Ripple never sends anything: it builds
 a wa.me click-to-chat link the owner opens.
 
-Tamil and Hindi templates must be reviewed by a fluent speaker before real use.
+Kannada, Tamil and Hindi templates must be reviewed by a fluent speaker before real use.
 """
 from __future__ import annotations
 
@@ -15,12 +15,14 @@ MONTHS = {
     "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     "ta": ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"],
     "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+    "kn": ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"],
 }
 
 INTRO = {
     "en": "Namaste {party}, this is {owner} from {business}.",
     "ta": "வணக்கம் {party}, நான் {business} நிறுவனத்திலிருந்து {owner}.",
     "hi": "नमस्ते {party}, {business} की ओर से {owner} का संदेश।",
+    "kn": "ನಮಸ್ಕಾರ {party}, {business} ಕಡೆಯಿಂದ {owner}.",
 }
 
 TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
@@ -37,6 +39,10 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
             "polite": "{intro} बिल {invoice} ({amount}) की भुगतान तिथि {due_date} थी। कृपया इस सप्ताह भुगतान की व्यवस्था कर दें। धन्यवाद।",
             "firm": "प्रिय {party}, बिल {invoice} ({amount}) की भुगतान तिथि {due_date} थी और अब {days_late} दिन बीत चुके हैं। कृपया {pay_by} तक भुगतान कर दें। {owner}, {business}",
         },
+        "kn": {
+            "polite": "{intro} ಬಿಲ್ {invoice}, ಮೊತ್ತ {amount}, {due_date} ರಂದು ಪಾವತಿಯಾಗಬೇಕಿತ್ತು. ದಯವಿಟ್ಟು ಈ ವಾರದಲ್ಲಿ ಪಾವತಿಸಲು ಸಾಧ್ಯವೇ? ಧನ್ಯವಾದಗಳು.",
+            "firm": "ಮಾನ್ಯ {party}, ಬಿಲ್ {invoice}, ಮೊತ್ತ {amount}, {due_date} ರಂದು ಪಾವತಿಯಾಗಬೇಕಿತ್ತು. ಈಗ {days_late} ದಿನ ತಡವಾಗಿದೆ. ದಯವಿಟ್ಟು {pay_by} ರೊಳಗೆ ಪಾವತಿಸಿ. {owner}, {business}.",
+        },
     },
     "reminder_upcoming": {
         "en": {
@@ -50,6 +56,28 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
         "hi": {
             "polite": "{intro} याद दिलाना था कि बिल {invoice} ({amount}) की भुगतान तिथि {due_date} है। धन्यवाद।",
             "firm": "प्रिय {party}, बिल {invoice} ({amount}) की भुगतान तिथि {due_date} है। कृपया समय पर भुगतान करें। {owner}, {business}",
+        },
+        "kn": {
+            "polite": "{intro} ಬಿಲ್ {invoice}, ಮೊತ್ತ {amount}, {due_date} ರಂದು ಪಾವತಿಸಬೇಕು ಎಂದು ನೆನಪಿಸುತ್ತಿದ್ದೇವೆ. ಧನ್ಯವಾದಗಳು.",
+            "firm": "ಮಾನ್ಯ {party}, ಬಿಲ್ {invoice}, ಮೊತ್ತ {amount}, {due_date} ರಂದು ಪಾವತಿಸಬೇಕು. ದಯವಿಟ್ಟು ಸಮಯಕ್ಕೆ ಪಾವತಿಸಿ. {owner}, {business}.",
+        },
+    },
+    "reminder_by": {  # Chase: the money is needed by a day the forecast worked out, whether or not the bill is late yet
+        "en": {
+            "polite": "{intro} Invoice {invoice} for {amount} is due on {due_date}. Could you please pay it by {pay_by}? It would help us a lot. Thank you.",
+            "firm": "Dear {party}, please pay invoice {invoice} for {amount}, due on {due_date}, by {pay_by}. Regards, {owner}, {business}.",
+        },
+        "ta": {
+            "polite": "{intro} பில் {invoice}, தொகை {amount}, செலுத்த வேண்டிய நாள் {due_date}. {pay_by}க்குள் செலுத்த முடியுமா? எங்களுக்கு மிகவும் உதவியாக இருக்கும். நன்றி.",
+            "firm": "அன்புள்ள {party}, பில் {invoice}, தொகை {amount}, செலுத்த வேண்டிய நாள் {due_date}. தயவுசெய்து {pay_by}க்குள் செலுத்தவும். {owner}, {business}.",
+        },
+        "hi": {
+            "polite": "{intro} बिल {invoice} ({amount}) की भुगतान तिथि {due_date} है। क्या आप {pay_by} तक भुगतान कर सकते हैं? इससे हमें बहुत मदद मिलेगी। धन्यवाद।",
+            "firm": "प्रिय {party}, बिल {invoice} ({amount}) की भुगतान तिथि {due_date} है। कृपया {pay_by} तक भुगतान करें। {owner}, {business}।",
+        },
+        "kn": {
+            "polite": "{intro} ಬಿಲ್ {invoice}, ಮೊತ್ತ {amount}, ಪಾವತಿ ದಿನ {due_date}. {pay_by} ರೊಳಗೆ ಪಾವತಿಸಲು ಸಾಧ್ಯವೇ? ನಮಗೆ ತುಂಬಾ ಸಹಾಯವಾಗುತ್ತದೆ. ಧನ್ಯವಾದಗಳು.",
+            "firm": "ಮಾನ್ಯ {party}, ಬಿಲ್ {invoice}, ಮೊತ್ತ {amount}, ಪಾವತಿ ದಿನ {due_date}. ದಯವಿಟ್ಟು {pay_by} ರೊಳಗೆ ಪಾವತಿಸಿ. {owner}, {business}.",
         },
     },
     "early_discount": {
@@ -65,6 +93,10 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
             "polite": "{intro} अगर आप बिल {invoice} ({amount}) का भुगतान {pay_by} तक कर दें, तो {discount} की छूट के साथ केवल {discounted} देना होगा। कृपया बताएं कि क्या यह ठीक है।",
             "firm": "{intro} बिल {invoice} ({amount}): {pay_by} तक {discounted} दें और {discount} की छूट पाएं। यह प्रस्ताव केवल {pay_by} तक है।",
         },
+        "kn": {
+            "polite": "{intro} ಬಿಲ್ {invoice} ({amount}) ಅನ್ನು {pay_by} ರೊಳಗೆ ಪಾವತಿಸಿದರೆ {discount} ರಿಯಾಯಿತಿ ಸಿಗುತ್ತದೆ, {discounted} ಮಾತ್ರ ಕೊಟ್ಟರೆ ಸಾಕು. ಇದು ನಿಮಗೆ ಸರಿಯೇ ಎಂದು ತಿಳಿಸಿ.",
+            "firm": "{intro} ಬಿಲ್ {invoice} ({amount}): {pay_by} ರೊಳಗೆ {discounted} ಪಾವತಿಸಿ, {discount} ರಿಯಾಯಿತಿ ಪಡೆಯಿರಿ. ಈ ಕೊಡುಗೆ {pay_by} ರವರೆಗೆ ಮಾತ್ರ.",
+        },
     },
     "extension": {
         "en": {
@@ -78,6 +110,10 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
         "hi": {
             "polite": "{intro} {invoice} के लिए {amount} का भुगतान {due_date} को देय है। एक ग्राहक से आने वाला भुगतान देर से आ रहा है। क्या आप हमें {new_date} तक का समय दे सकते हैं? उस दिन हम पूरा भुगतान कर देंगे। आपके सहयोग के लिए धन्यवाद।",
             "firm": "{intro} {invoice} ({amount}) की भुगतान तिथि {due_date} से {new_date} करने का अनुरोध है। {new_date} को पूरा भुगतान कर दिया जाएगा।",
+        },
+        "kn": {
+            "polite": "{intro} {invoice} ಗಾಗಿ {amount} ಅನ್ನು {due_date} ರಂದು ಪಾವತಿಸಬೇಕು. ನಮಗೆ ಬರಬೇಕಾದ ಒಬ್ಬ ಗ್ರಾಹಕರ ಹಣ ತಡವಾಗಿದೆ. {new_date} ರವರೆಗೆ ಸಮಯ ಕೊಡಬಹುದೇ? ಆ ದಿನ ಪೂರ್ತಿ ಪಾವತಿಸುತ್ತೇವೆ. ನಿಮ್ಮ ಸಹಕಾರಕ್ಕೆ ಧನ್ಯವಾದಗಳು.",
+            "firm": "{intro} {invoice} ({amount}) ಪಾವತಿ ದಿನವನ್ನು {due_date} ರಿಂದ {new_date} ಕ್ಕೆ ಬದಲಿಸಲು ಕೋರುತ್ತೇವೆ. {new_date} ರಂದು ಪೂರ್ತಿ ಮೊತ್ತ ಪಾವತಿಸುತ್ತೇವೆ.",
         },
     },
     "instalment": {
@@ -93,6 +129,10 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
             "polite": "{intro} {invoice} के लिए {amount} का भुगतान {due_date} को देय है। हम {due_date} को {first_amount} और बाकी {second_amount} {second_date} को देना चाहते हैं। क्या आप पहली किस्त के बाद अगला माल भेज सकते हैं? धन्यवाद।",
             "firm": "{intro} {invoice} ({amount}) के लिए हम {due_date} को {first_amount} और {second_date} को {second_amount} देंगे। कृपया पहली किस्त के बाद अगला माल भेजें।",
         },
+        "kn": {
+            "polite": "{intro} {invoice} ಗಾಗಿ {amount} ಅನ್ನು {due_date} ರಂದು ಪಾವತಿಸಬೇಕು. {due_date} ರಂದು {first_amount}, ಉಳಿದ {second_amount} ಅನ್ನು {second_date} ರಂದು ಪಾವತಿಸಲು ಬಯಸುತ್ತೇವೆ. ಮೊದಲ ಕಂತಿನ ನಂತರ ಮುಂದಿನ ಸರಕು ಕಳುಹಿಸಬಹುದೇ? ಧನ್ಯವಾದಗಳು.",
+            "firm": "{intro} {invoice} ({amount}): {due_date} ರಂದು {first_amount}, {second_date} ರಂದು {second_amount} ಪಾವತಿಸುತ್ತೇವೆ. ಮೊದಲ ಕಂತಿನ ನಂತರ ಮುಂದಿನ ಸರಕು ಕಳುಹಿಸಿ.",
+        },
     },
     "deposit": {
         "en": {
@@ -107,6 +147,10 @@ TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
             "polite": "{intro} ऑर्डर {order} ({amount}) के लिए, क्या आप {pay_by} तक {deposit} अग्रिम दे सकते हैं? बाकी राशि डिलीवरी के बाद सामान्य शर्तों पर। इससे हम आपके ऑर्डर के लिए सामग्री समय पर खरीद सकेंगे।",
             "firm": "{intro} ऑर्डर {order} ({amount}) समय पर शुरू करने के लिए {pay_by} तक {deposit} अग्रिम चाहिए। बाकी राशि डिलीवरी के बाद सामान्य शर्तों पर।",
         },
+        "kn": {
+            "polite": "{intro} ಆರ್ಡರ್ {order} ({amount}) ಗಾಗಿ {pay_by} ರೊಳಗೆ {deposit} ಮುಂಗಡ ಕೊಡಬಹುದೇ? ಉಳಿದ ಮೊತ್ತ ಡೆಲಿವರಿ ನಂತರ ಎಂದಿನ ಷರತ್ತಿನಂತೆ. ಇದರಿಂದ ನಿಮ್ಮ ಆರ್ಡರ್‌ಗೆ ಸಾಮಗ್ರಿಯನ್ನು ಸಮಯಕ್ಕೆ ಖರೀದಿಸಬಹುದು.",
+            "firm": "{intro} ಆರ್ಡರ್ {order} ({amount}) ಅನ್ನು ಸಮಯಕ್ಕೆ ಆರಂಭಿಸಲು {pay_by} ರೊಳಗೆ {deposit} ಮುಂಗಡ ಬೇಕು. ಉಳಿದ ಮೊತ್ತ ಡೆಲಿವರಿ ನಂತರ ಎಂದಿನ ಷರತ್ತಿನಂತೆ.",
+        },
     },
 }
 
@@ -114,6 +158,7 @@ MSME_LINE = {
     "en": "As per Section 15 of the MSMED Act, 2006, payment to a registered micro or small enterprise is due within 45 days. Our Udyam registration: {udyam}.",
     "ta": "MSMED சட்டம் 2006, பிரிவு 15-இன்படி, பதிவு செய்யப்பட்ட குறு அல்லது சிறு நிறுவனத்திற்கான பணம் 45 நாட்களுக்குள் செலுத்தப்பட வேண்டும். எங்கள் உத்யம் பதிவு: {udyam}.",
     "hi": "MSMED अधिनियम, 2006 की धारा 15 के अनुसार, पंजीकृत सूक्ष्म या लघु उद्यम को भुगतान 45 दिनों के भीतर देय है। हमारा उद्यम पंजीकरण: {udyam}।",
+    "kn": "MSMED ಕಾಯ್ದೆ 2006, ಸೆಕ್ಷನ್ 15 ರ ಪ್ರಕಾರ, ನೋಂದಾಯಿತ ಸೂಕ್ಷ್ಮ ಅಥವಾ ಸಣ್ಣ ಉದ್ಯಮಕ್ಕೆ 45 ದಿನಗಳೊಳಗೆ ಪಾವತಿಸಬೇಕು. ನಮ್ಮ ಉದ್ಯಮ್ ನೋಂದಣಿ: {udyam}.",
 }
 
 INTENTS = {"reminder", "early_discount", "extension", "instalment", "deposit"}

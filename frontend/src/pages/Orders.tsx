@@ -1,6 +1,8 @@
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { OrderTabs } from '../components/OrderTabs'
 import { Amount, Dialog, ErrorNote, Section, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { isFinance } from '../lib/roles'
@@ -11,28 +13,28 @@ import type { Me } from '../lib/types'
 import { parseMoney, parseQuantity } from '../lib/validate'
 
 const STAGES = ['PLANNED', 'MATERIALS_READY', 'IN_PRODUCTION', 'READY', 'DELIVERED', 'PAID'] as const
-const STAGE_LABEL: Record<string, string> = { PLANNED: 'Planned', MATERIALS_READY: 'Materials ready', IN_PRODUCTION: 'In production', READY: 'Ready', DELIVERED: 'Delivered', PAID: 'Paid' }
+type Stage = (typeof STAGES)[number]
 
 export default function Orders({ me }: { me: Me }) {
-  const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') ?? 'sales'
+  const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const asked = params.get('tab')
   const finance = isFinance(me.user.role)
+  const tab = asked === 'purchase' ? 'purchase' : asked === 'new' && finance ? 'new' : 'sales'
   return (
     <div className="page">
-      <div className="page-head"><h1 className="h1">Orders</h1></div>
-      <div className="tabs" role="tablist">
-        <button className="tab" role="tab" aria-selected={tab === 'sales'} onClick={() => setParams({})}>Sales orders</button>
-        <button className="tab" role="tab" aria-selected={tab === 'purchase'} onClick={() => setParams({ tab: 'purchase' })}>Purchase orders</button>
-        {finance && <button className="tab" role="tab" aria-selected={tab === 'new'} onClick={() => setParams({ tab: 'new' })}>Can I take this order?</button>}
-      </div>
+      <div className="page-head"><h1 className="h1">{t('go.orders')}</h1></div>
+      <OrderTabs at={tab} finance={finance} />
       {tab === 'sales' && <Sales finance={finance} />}
       {tab === 'purchase' && <Purchases finance={finance} preset={params.get('new') === '1' ? (params.get('material') ?? '') : null} />}
-      {tab === 'new' && finance && <WhatIf />}
+      {tab === 'new' && <WhatIf />}
     </div>
   )
 }
 
 function Sales({ finance }: { finance: boolean }) {
+  const { t } = useTranslation()
+  const stage = (s: string) => t(`ord.s_${s as Stage}`)
   const orders = useSalesOrders()
   const ui = useUI()
   const navigate = useNavigate()
@@ -40,13 +42,14 @@ function Sales({ finance }: { finance: boolean }) {
   const [undo, setUndo] = useState<{ order: any; to: string } | null>(null)
   if (orders.isLoading) return <SkeletonRows rows={6} h={48} />
   if (orders.isError) return <ErrorNote text={errorText(orders.error)} retry={() => orders.refetch()} />
+  if (!orders.data!.orders.length) return <p className="muted">{t('ord.noSales')}</p>
   return (
     <>
       {advance.isError && <ErrorNote text={errorText(advance.error)} />}
       <div className="table-wrap">
-        <table className="table tight">
+        <table className="table tight cards">
           <thead>
-            <tr><th>Order</th><th>Customer</th><th>Product × qty</th>{finance && <th className="money">Value</th>}<th>Promised</th><th>Forecast delivery</th><th>Stage</th><th>Materials</th><th /></tr>
+            <tr><th>{t('ord.order')}</th><th>{t('ord.item')}</th>{finance && <th className="money">{t('ord.value')}</th>}<th>{t('ord.promised')}</th><th>{t('ord.likely')}</th><th>{t('ord.stage')}</th><th>{t('ord.materials')}</th><th /></tr>
           </thead>
           <tbody>
             {orders.data!.orders.map((o) => {
@@ -56,42 +59,41 @@ function Sales({ finance }: { finance: boolean }) {
               const change = o.last_change as { direction: string; from: string; to: string } | null
               return (
                 <tr key={o.id}>
-                  <td className="mono nowrap">{o.number}</td>
-                  <td>{o.customer}</td>
-                  <td className="wrap small" style={{ minWidth: 150 }}>{o.product}<span className="sub mono">× {o.qty}</span></td>
-                  {finance && <td className="money"><Amount paise={o.value_paise} /></td>}
-                  <td className="mono small">{shortDate(o.promised_date)}</td>
-                  <td className="small">
-                    {o.forecast_delivery ? <span className="mono">{shortDate(o.forecast_delivery)}</span> : o.stage === 'DELIVERED' || o.stage === 'PAID' ? <span className="faint">done</span> : <span className="amt-out">beyond forecast</span>}
-                    {o.forecast_lateness_days ? <> <Status tone="attn">+{o.forecast_lateness_days} days</Status></> : o.forecast_delivery ? <> <Status tone="in">On time</Status></> : null}
+                  <td className="wrap c-main"><span className="nowrap">{o.number}</span><span className="sub">{o.customer}</span></td>
+                  <td className="wrap small c-wide" style={{ minWidth: 150 }}>{o.product}<span className="sub mono">× {o.qty}</span></td>
+                  {finance && <td className="money c-amt"><Amount paise={o.value_paise} /></td>}
+                  <td className="mono small nowrap" data-l={t('ord.promised')}>{shortDate(o.promised_date)}</td>
+                  <td className="small wrap" data-l={t('ord.likely')}>
+                    {o.forecast_delivery ? <span className="mono">{shortDate(o.forecast_delivery)}</span> : o.stage === 'DELIVERED' || o.stage === 'PAID' ? <span className="faint">{t('ord.done')}</span> : <span className="amt-out">{t('ord.beyond')}</span>}
+                    {o.forecast_lateness_days ? <> <Status tone="attn">{t('ord.lateBy', { days: o.forecast_lateness_days })}</Status></> : o.forecast_delivery ? <> <Status tone="in">{t('ord.onTime')}</Status></> : null}
                   </td>
-                  <td style={{ minWidth: 140 }}>
-                    <div className="stepper" role="img" aria-label={`Stage: ${STAGE_LABEL[o.stage]}`}>{STAGES.map((s, i) => <span key={s} className={i < index ? 'done' : i === index ? 'now' : ''} />)}</div>
-                    <span className="sub">{STAGE_LABEL[o.stage]}</span>
-                    {change?.direction === 'BACK' && change.to === o.stage && <span className="sub">moved back from {STAGE_LABEL[change.from].toLowerCase()}</span>}
+                  <td className="wrap" data-l={t('ord.stage')} style={{ minWidth: 130 }}>
+                    <div className="stepper" role="img" aria-label={stage(o.stage)}>{STAGES.map((s, i) => <span key={s} className={i < index ? 'done' : i === index ? 'now' : ''} />)}</div>
+                    <span className="sub">{stage(o.stage)}</span>
+                    {change?.direction === 'BACK' && change.to === o.stage && <span className="sub">{t('ord.back', { stage: stage(change.from) })}</span>}
                   </td>
-                  <td className="small">
+                  <td className="small wrap" data-l={t('ord.materials')}>
                     {o.materials?.status === 'SHORT'
-                      ? <button className="btn-quiet small" style={{ border: 0, background: 'none', cursor: finance ? 'pointer' : 'default', padding: 0 }} disabled={!finance}
+                      ? <button className="linkish plain" disabled={!finance}
                         onClick={() => { ui.selectEvent(o.materials.event_id); ui.setEngineView('flow'); ui.setDay(o.materials.waits_from_day); navigate('/app/engine') }}>
-                        <Status tone="out">Short {o.materials.short_label}</Status>
+                        <Status tone="out">{t('ord.short', { what: o.materials.short_label })}</Status>
                         <span className="sub">{o.materials.material}</span>
                       </button>
-                      : o.materials?.status === 'READY' ? <Status tone="in">Ready</Status> : <span className="faint">·</span>}
+                      : o.materials?.status === 'READY' ? <Status tone="in">{t('ord.s_READY')}</Status> : <span className="faint">·</span>}
                   </td>
-                  <td className="right"><div className="row-actions">
+                  <td className="right c-wide"><div className="row-actions">
                     {previous && (
-                      <button className="btn btn-sm btn-quiet" disabled={advance.isPending} onClick={() => setUndo({ order: o, to: previous })} title={`Move back to ${STAGE_LABEL[previous]}`}>
-                        <ArrowCounterClockwiseIcon size={14} /> Undo
+                      <button className="btn btn-sm btn-quiet" disabled={advance.isPending} onClick={() => setUndo({ order: o, to: previous })}>
+                        <ArrowCounterClockwiseIcon size={16} /> {t('ord.undo')}
                       </button>
                     )}{' '}
                     {next && next !== 'PAID' && (
                       <button className="btn btn-sm btn-secondary" disabled={advance.isPending} onClick={() => advance.mutate({ id: o.id, stage: next },
-                        { onSuccess: () => ui.toast(`${o.number} moved to ${STAGE_LABEL[next]}. Stock and forecast updated.`) })}>
-                        {next === 'IN_PRODUCTION' ? 'Start production' : next === 'DELIVERED' ? 'Mark delivered' : `Mark ${STAGE_LABEL[next].toLowerCase()}`}
+                        { onSuccess: () => ui.toast(t('ord.moved', { order: o.number, stage: stage(next) })) })}>
+                        {t(`ord.do_${next as 'READY'}`)}
                       </button>
                     )}
-                    {o.stage === 'PAID' && <span className="small faint">Paid</span>}
+                    {o.stage === 'PAID' && <span className="small faint">{t('ord.s_PAID')}</span>}
                   </div></td>
                 </tr>
               )
@@ -99,18 +101,19 @@ function Sales({ finance }: { finance: boolean }) {
           </tbody>
         </table>
       </div>
-      <p className="micro faint" style={{ marginTop: 8 }}>Forecast delivery comes from the engine. Starting production uses the recipe quantities from stock; delivering creates the invoice on the customer's terms. Undo takes back exactly what the step recorded.</p>
-      <UndoDialog open={!!undo} title={undo ? `Move ${undo.order.number} back to ${STAGE_LABEL[undo.to]}?` : ''} effects={undo ? stageUndoEffects(undo.order, undo.to) : []}
-        busy={advance.isPending} error={advance.isError ? errorText(advance.error) : null} confirmLabel={undo ? `Move back to ${STAGE_LABEL[undo.to]}` : ''}
+      <p className="small muted" style={{ marginTop: 14, maxWidth: '70ch' }}>{t('ord.note')}</p>
+      <UndoDialog open={!!undo} title={undo ? `${undo.order.number}: ${t('ord.undo')}, ${stage(undo.to)}` : ''} effects={undo ? stageUndoEffects(undo.order, undo.to) : []}
+        busy={advance.isPending} error={advance.isError ? errorText(advance.error) : null} confirmLabel={t('ord.undo')}
         onClose={() => { setUndo(null); advance.reset() }}
         onConfirm={() => undo && advance.mutate({ id: undo.order.id, stage: undo.to }, {
-          onSuccess: () => { ui.toast(`${undo.order.number} moved back to ${STAGE_LABEL[undo.to]}. Stock, money and forecast restored.`); setUndo(null) },
+          onSuccess: () => { ui.toast(t('ord.moved', { order: undo.order.number, stage: stage(undo.to) })); setUndo(null) },
         })} />
     </>
   )
 }
 
 function Purchases({ finance, preset }: { finance: boolean; preset: string | null }) {
+  const { t } = useTranslation()
   const orders = usePurchaseOrders()
   const ui = useUI()
   const [creating, setCreating] = useState(preset !== null && finance)
@@ -120,35 +123,35 @@ function Purchases({ finance, preset }: { finance: boolean; preset: string | nul
   if (orders.isError) return <ErrorNote text={errorText(orders.error)} retry={() => orders.refetch()} />
   return (
     <>
-      {finance && <div className="row" style={{ marginBottom: 12 }}><span className="spacer" /><button className="btn btn-secondary" onClick={() => setCreating(!creating)}>New purchase order</button></div>}
+      {finance && <div className="row" style={{ marginBottom: 12 }}><span className="spacer" /><button className="btn btn-secondary" aria-expanded={creating} onClick={() => setCreating(!creating)}>{t('ord.newPo')}</button></div>}
       {creating && <NewPO initialMaterial={preset} onDone={() => setCreating(false)} />}
       {mark.isError && <ErrorNote text={errorText(mark.error)} />}
-      <div className="table-wrap">
-        <table className="table tight">
-          <thead><tr><th>Order</th><th>Supplier</th><th>Material × qty</th>{finance && <th className="money">Value</th>}<th>Terms</th><th>Expected arrival</th><th>Payment</th><th>Status</th><th /></tr></thead>
+      {!orders.data!.orders.length && <p className="muted">{t('ord.noPurchases')}</p>}
+      <div className="table-wrap" hidden={!orders.data!.orders.length}>
+        <table className="table tight cards">
+          <thead><tr><th>{t('ord.order')}</th><th>{t('ord.material')}</th>{finance && <th className="money">{t('ord.value')}</th>}<th>{t('ord.terms')}</th><th>{t('ord.arrives')}</th><th>{t('ord.payment')}</th><th>{t('ord.status')}</th><th /></tr></thead>
           <tbody>
             {orders.data!.orders.map((o) => (
               <tr key={o.id}>
-                <td className="mono">{o.number}</td>
-                <td>{o.supplier}</td>
-                <td className="small">{o.material} × {o.qty_label}</td>
-                {finance && <td className="money"><Amount paise={o.value_paise} direction="OUT" /></td>}
-                <td className="small">{o.terms_type === 'CREDIT' ? 'Credit' : o.terms_type === 'ADVANCE' ? 'Advance' : 'On delivery'}</td>
-                <td className="small wrap">
-                  {o.forecast_arrival ? <span className="mono">{shortDate(o.forecast_arrival)}</span> : o.status === 'ARRIVED' || o.status === 'CLOSED' ? <span className="faint">arrived</span> : <span className="amt-out">beyond forecast</span>}
-                  {o.held_until_paid && <span className="sub">held until {o.held_until_paid} is paid</span>}
+                <td className="wrap c-main"><span className="nowrap">{o.number}</span><span className="sub">{o.supplier}</span></td>
+                <td className="small wrap c-wide">{o.material}<span className="sub">× {o.qty_label}</span></td>
+                {finance && <td className="money c-amt"><Amount paise={o.value_paise} direction="OUT" /></td>}
+                <td className="small" data-l={t('ord.terms')}>{o.terms_type === 'CREDIT' ? t('khataPage.credit') : o.terms_type === 'ADVANCE' ? t('khataPage.advance') : t('khataPage.onDelivery')}</td>
+                <td className="small wrap" data-l={t('ord.arrives')}>
+                  {o.forecast_arrival ? <span className="mono">{shortDate(o.forecast_arrival)}</span> : o.status === 'ARRIVED' || o.status === 'CLOSED' ? <span className="faint">{t('ord.arrived')}</span> : <span className="amt-out">{t('ord.beyond')}</span>}
+                  {o.held_until_paid && <span className="sub">{t('ord.heldUntil', { who: o.held_until_paid })}</span>}
                 </td>
-                <td className="small">{o.forecast_payment ? <span className="mono">{shortDate(o.forecast_payment)}</span> : <span className="faint">·</span>}</td>
-                <td>{o.status === 'ARRIVED' || o.status === 'CLOSED' ? <Status tone="in">Arrived</Status> : o.status === 'PAID' ? <Status tone="wait">Paid, awaited</Status> : o.status === 'CANCELLED' ? <Status tone="wait">Cancelled</Status> : <Status tone="wait">Ordered</Status>}</td>
-                <td className="right"><div className="row-actions">
+                <td className="small nowrap" data-l={t('ord.payment')}>{o.forecast_payment ? <><span className="mono">{shortDate(o.forecast_payment)}</span>{o.payment_due && o.payment_due !== o.forecast_payment && <span className="sub">{t('ord.dueOn', { date: shortDate(o.payment_due) })}</span>}</> : <span className="faint">·</span>}</td>
+                <td data-l={t('ord.status')}>{o.status === 'ARRIVED' || o.status === 'CLOSED' ? <Status tone="in">{t('ord.arrived')}</Status> : <Status tone="wait">{t(o.status === 'PAID' ? 'ord.paidWaiting' : o.status === 'CANCELLED' ? 'ord.cancelled' : 'ord.ordered')}</Status>}</td>
+                <td className="right c-wide"><div className="row-actions">
                   {(o.status === 'ARRIVED' || (finance && (o.status === 'PAID' || o.status === 'CANCELLED'))) && (
                     <button className="btn btn-sm btn-quiet" disabled={mark.isPending} onClick={() => setUndo(o)}>
-                      <ArrowCounterClockwiseIcon size={14} /> {o.status === 'ARRIVED' ? 'Undo received' : o.status === 'PAID' ? 'Undo payment' : 'Reopen'}
+                      <ArrowCounterClockwiseIcon size={16} /> {t(o.status === 'ARRIVED' ? 'ord.undoReceived' : o.status === 'PAID' ? 'ord.undoPayment' : 'ord.reopen')}
                     </button>
                   )}{' '}
-                  {finance && o.status === 'ORDERED' && <button className="btn btn-sm btn-quiet" disabled={mark.isPending} onClick={() => mark.mutate({ id: o.id, status: 'CANCELLED' }, { onSuccess: () => ui.toast(`${o.number} cancelled.`) })}>Cancel</button>}
-                  {finance && o.status === 'ORDERED' && o.terms_type !== 'CREDIT' && <button className="btn btn-sm btn-quiet" disabled={mark.isPending} onClick={() => mark.mutate({ id: o.id, status: 'PAID' })}>Mark paid</button>}{' '}
-                  {(o.status === 'ORDERED' || o.status === 'PAID') && <button className="btn btn-sm btn-secondary" disabled={mark.isPending} onClick={() => mark.mutate({ id: o.id, status: 'ARRIVED' }, { onSuccess: () => ui.toast(`${o.number} received. Stock updated.`) })}>Received</button>}
+                  {finance && o.status === 'ORDERED' && <button className="btn btn-sm btn-quiet" disabled={mark.isPending} onClick={() => mark.mutate({ id: o.id, status: 'CANCELLED' }, { onSuccess: () => ui.toast(t('ord.cancelledToast', { number: o.number })) })}>{t('common.cancel')}</button>}
+                  {finance && o.status === 'ORDERED' && o.terms_type !== 'CREDIT' && <button className="btn btn-sm btn-quiet" disabled={mark.isPending} onClick={() => mark.mutate({ id: o.id, status: 'PAID' })}>{t('common.markPaid')}</button>}{' '}
+                  {(o.status === 'ORDERED' || o.status === 'PAID') && <button className="btn btn-sm btn-secondary" disabled={mark.isPending} onClick={() => mark.mutate({ id: o.id, status: 'ARRIVED' }, { onSuccess: () => ui.toast(t('ord.receivedToast', { number: o.number })) })}>{t('common.received')}</button>}
                 </div></td>
               </tr>
             ))}
@@ -244,6 +247,7 @@ function NewPO({ onDone, initialMaterial }: { onDone: () => void; initialMateria
 }
 
 function WhatIf() {
+  const { t } = useTranslation()
   const cat = useCatalogue()
   const me = cat.data
   const ui = useUI()
@@ -271,33 +275,33 @@ function WhatIf() {
 
   return (
     <div style={{ maxWidth: 820 }}>
-      <p className="muted" style={{ marginTop: 0 }}>Test an order against everything else before you accept it. Ripple runs the engine twice, with and without the order and the material it needs.</p>
+      <p className="lead" style={{ marginTop: 0 }}>{t('ord.tryWhy')}</p>
       <div className="form-grid">
-        <label className="field"><span className="field-label">New order from</span>
-          <select className="select" value={customer} onChange={(e) => setCustomer(e.target.value)}><option value="">Choose customer</option>{me?.customers.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <label className="field"><span className="field-label">{t('ord.customer')}</span>
+          <select className="select" value={customer} onChange={(e) => setCustomer(e.target.value)}><option value="">{t('ord.choose')}</option>{me?.customers.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         </label>
-        <label className="field"><span className="field-label">Product</span>
+        <label className="field"><span className="field-label">{t('ord.product')}</span>
           <select className="select" value={product} onChange={(e) => { setProduct(e.target.value); const pp = me.products.find((x: any) => x.id === e.target.value); if (pp) setPrice(String(pp.unit_price_paise / 100)) }}>
-            <option value="">Choose product</option>{me?.products.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            <option value="">{t('ord.choose')}</option>{me?.products.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </label>
-        <label className="field"><span className="field-label">Qty</span><input className="input mono" inputMode="numeric" value={qty} aria-invalid={!qtyCheck.ok} onChange={(e) => setQty(e.target.value)} />
+        <label className="field"><span className="field-label">{t('ord.qty')}</span><input className="input mono" inputMode="numeric" value={qty} aria-invalid={!qtyCheck.ok} onChange={(e) => setQty(e.target.value)} />
           {!qtyCheck.ok && <span className="micro" role="alert" style={{ color: 'var(--out)' }}>{qtyCheck.error}</span>}</label>
-        <label className="field"><span className="field-label">Price each, ₹</span><input className="input mono" inputMode="decimal" value={price} aria-invalid={priceCheck !== null && !priceCheck.ok} onChange={(e) => setPrice(e.target.value)} />
+        <label className="field"><span className="field-label">{t('ord.price')}</span><input className="input mono" inputMode="decimal" value={price} aria-invalid={priceCheck !== null && !priceCheck.ok} onChange={(e) => setPrice(e.target.value)} />
           {priceCheck && !priceCheck.ok && <span className="micro" role="alert" style={{ color: 'var(--out)' }}>{priceCheck.error}</span>}</label>
-        <label className="field"><span className="field-label">Promised by</span><input className="input mono" type="date" value={promised} min={addDays(new Date().toISOString().slice(0, 10), 1)} onChange={(e) => setPromised(e.target.value)} /></label>
+        <label className="field"><span className="field-label">{t('ord.by')}</span><input className="input mono" type="date" value={promised} min={addDays(new Date().toISOString().slice(0, 10), 1)} onChange={(e) => setPromised(e.target.value)} /></label>
       </div>
       <div className="row" style={{ marginTop: 14 }}>
-        <button className="btn btn-primary" disabled={!ready || busy} onClick={check}>{busy ? 'Running the engine twice' : 'Check this order'}</button>
-        {p && <span className="small faint">{p.production_days} days to make</span>}
+        <button className="btn btn-primary" disabled={!ready || busy} onClick={check}>{busy ? t('ord.checking') : t('ord.checkNow')}</button>
+        {p && <span className="muted">{t('ord.makeDays', { days: p.production_days })}</span>}
       </div>
       {error !== null && <div style={{ marginTop: 12 }}><ErrorNote text={errorText(error)} /></div>}
       {result && (
-        <Section title="If you accept">
+        <Section title={t('ord.ifYes')}>
           <table className="table tight">
             <tbody>
               <tr>
-                <td className="muted" style={{ width: 160 }}>Materials</td>
+                <td className="muted" style={{ width: '34%' }}>{t('ord.materials')}</td>
                 <td className="wrap small">
                   {result.materials.map((m: any) => (
                     <div key={m.material_id}>
@@ -307,30 +311,30 @@ function WhatIf() {
                   ))}
                 </td>
               </tr>
-              <tr><td className="muted">Value</td><td><Amount paise={result.value_paise} direction="IN" sign={false} /></td></tr>
+              <tr><td className="muted">{t('ord.value')}</td><td><Amount paise={result.value_paise} direction="IN" sign={false} /></td></tr>
               <tr>
-                <td className="muted">Delivery</td>
-                <td>{result.delivery.forecast ? <>forecast {dayDate(result.delivery.forecast)} {result.delivery.lateness_days ? <Status tone="attn">{result.delivery.lateness_days} days late</Status> : <Status tone="in">On time</Status>}</> : <Status tone="out">Not within the forecast</Status>}</td>
+                <td className="muted">{t('ord.delivery')}</td>
+                <td>{result.delivery.forecast ? <>{dayDate(result.delivery.forecast)} {result.delivery.lateness_days ? <Status tone="attn">{t('ord.lateBy', { days: result.delivery.lateness_days })}</Status> : <Status tone="in">{t('ord.onTime')}</Status>}</> : <Status tone="out">{t('ord.beyond')}</Status>}</td>
               </tr>
               <tr>
-                <td className="muted">Cash low point</td>
+                <td className="muted">{t('ord.low')}</td>
                 <td className="mono">
                   {result.low_point_before ? `${rupees(result.low_point_before.net_paise)} on ${shortDate(result.low_point_before.date)}` : '·'} → <span className={result.low_point_after?.net_paise < 0 ? 'amt-out' : ''}>{result.low_point_after ? `${rupees(result.low_point_after.net_paise)} on ${shortDate(result.low_point_after.date)}` : '·'}</span>
                 </td>
               </tr>
               <tr>
-                <td className="muted">Risk (30 days)</td>
-                <td className="mono">{result.risk_samples ? `${percent(result.risk_30_before)} → ${percent(result.risk_30_after)}` : 'not enough history'}<span className="sub">{result.risk_samples ? `${result.risk_samples} samples each` : ''}</span></td>
+                <td className="muted">{t('ord.chance')}</td>
+                <td className="mono">{result.risk_samples ? `${percent(result.risk_30_before)} → ${percent(result.risk_30_after)}` : t('ord.noHistory')}</td>
               </tr>
               <tr>
-                <td className="muted">Other orders</td>
-                <td>{result.other_orders_delayed.length ? result.other_orders_delayed.map((o: any) => <div key={o.order_id}><Status tone="attn">{o.order_id} {o.delta_days !== null ? `+${o.delta_days} days` : 'not delivered in window'}</Status></div>) : 'none delayed'}</td>
+                <td className="muted">{t('ord.others')}</td>
+                <td>{result.other_orders_delayed.length ? result.other_orders_delayed.map((o: any) => <div key={o.order_id}><Status tone="attn">{o.order_id}: {o.delta_days !== null ? t('ord.lateBy', { days: o.delta_days }) : t('ord.beyond')}</Status></div>) : t('ord.noneLate')}</td>
               </tr>
             </tbody>
           </table>
           <div className="row" style={{ marginTop: 14 }}>
-            <button className="btn btn-primary" disabled={accept.isPending} onClick={() => accept.mutate(body(), { onSuccess: () => { ui.toast('Order created with its supporting purchase. Forecast recalculated.'); setResult(null) } })}>Accept and create order</button>
-            <button className="btn btn-quiet" onClick={() => setResult(null)}>Not now</button>
+            <button className="btn btn-primary" disabled={accept.isPending} onClick={() => accept.mutate(body(), { onSuccess: () => { ui.toast(t('ord.accepted')); setResult(null) } })}>{t('ord.accept')}</button>
+            <button className="btn btn-quiet" onClick={() => setResult(null)}>{t('ord.notNow')}</button>
           </div>
           {accept.isError && <ErrorNote text={errorText(accept.error)} />}
         </Section>

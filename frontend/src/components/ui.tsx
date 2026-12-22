@@ -13,7 +13,7 @@ export function Amount({ paise, direction, sign, className = '' }: {
 }) {
   if (paise === null || paise === undefined) return <span className={`amt faint ${className}`}>·</span>
   const value = direction === 'OUT' ? -Math.abs(paise) : direction === 'IN' ? Math.abs(paise) : paise
-  const tone = direction === 'IN' ? 'amt-in' : direction === 'OUT' ? 'amt-out' : ''
+  const tone = direction === 'IN' ? 'amt-in' : direction === 'OUT' ? 'amt-pay' : ''
   return <span className={`amt ${tone} ${className}`}>{rupees(value, { sign: sign ?? direction === 'IN' })}</span>
 }
 

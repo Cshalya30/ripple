@@ -1,11 +1,12 @@
 import { MicrophoneIcon, PaperPlaneRightIcon, SpeakerHighIcon, SpeakerSlashIcon, StopIcon, WaveformIcon } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { api, errorText } from '../lib/api'
 import { isFinance } from '../lib/roles'
 import { clock } from '../lib/format'
-import { useUI, type MunimContext } from '../lib/store'
+import { useUI, type MunimContext, type Turn } from '../lib/store'
 import type { EngineView } from '../lib/store'
 import type { AssistantLang, Me, RunPayload } from '../lib/types'
 import { useSpeaker, useSpeechInput } from '../lib/useVoice'
@@ -14,23 +15,12 @@ import { useVoicePrefs } from '../lib/voicePrefs'
 import { Glyph } from './Glyph'
 import { LanguageSelect } from './VoiceSettings'
 
-interface Turn {
-  role: 'user' | 'assistant'
-  content: string
-  mode?: string
-  reason?: string
-  runAt?: string
-  tools?: string[]
-  /** The language the answer is actually written in, when it differs from the one asked for. */
-  answeredIn?: string
-}
-
 const CHIPS: Record<AssistantLang, { finance: string[]; supervisor: string[] }> = {
-  en: { finance: ['Why the dip?', 'Ways to fix', 'Who to chase?', 'How did the engine decide day 34?'], supervisor: ['Which material is short?', 'What does waiting mean?'] },
-  ta: { finance: ['ஏன் குறைவு?', 'தீர்வுகள்', 'யாரிடம் வசூலிக்க?'], supervisor: ['எந்த சரக்கு குறைவு?'] },
-  hi: { finance: ['कमी क्यों?', 'समाधान', 'किससे वसूलें?'], supervisor: ['कौन सा माल कम है?'] },
+  en: { finance: ['When does my limit break?', 'What are my ways out?', 'Who should I chase?', 'What is my drawing power?'], supervisor: ['Which material is short?', 'What does waiting mean?'] },
+  ta: { finance: ['ஏன் குறைவு?', 'தீர்வுகள்', 'யாரிடம் வசூலிக்க?', 'இன்று என்ன செய்ய?'], supervisor: ['எந்த சரக்கு குறைவு?'] },
+  hi: { finance: ['बैंक लिमिट कब टूटेगी?', 'क्या उपाय हैं?', 'किससे वसूलें?', 'आज क्या करूँ?'], supervisor: ['कौन सा माल कम है?'] },
   te: { finance: ['ఎందుకు తగ్గింది?', 'పరిష్కారాలు', 'ఎవరి దగ్గర వసూలు చేయాలి?'], supervisor: ['ఏ సరుకు తక్కువగా ఉంది?'] },
-  kn: { finance: ['ಏಕೆ ಕಡಿಮೆ?', 'ಪರಿಹಾರಗಳು', 'ಯಾರಿಂದ ವಸೂಲಿ ಮಾಡಬೇಕು?'], supervisor: ['ಯಾವ ಸರಕು ಕಡಿಮೆ ಇದೆ?'] },
+  kn: { finance: ['ಬ್ಯಾಂಕ್ ಮಿತಿ ಯಾವಾಗ ಮೀರುತ್ತದೆ?', 'ಏನು ಪರಿಹಾರ?', 'ಯಾರಿಂದ ವಸೂಲಿ ಮಾಡಬೇಕು?', 'ಇಂದು ಏನು ಮಾಡಬೇಕು?'], supervisor: ['ಯಾವ ಸರಕು ಕಡಿಮೆ ಇದೆ?'] },
   ml: { finance: ['എന്തുകൊണ്ട് കുറവ്?', 'പരിഹാരങ്ങൾ', 'ആരോട് പിരിച്ചെടുക്കണം?'], supervisor: ['ഏത് സാധനം കുറവാണ്?'] },
   pa: { finance: ['ਘਾਟ ਕਿਉਂ?', 'ਹੱਲ', 'ਕਿਸ ਤੋਂ ਵਸੂਲੀ ਕਰੀਏ?'], supervisor: ['ਕਿਹੜਾ ਮਾਲ ਘੱਟ ਹੈ?'] },
   de: { finance: ['Warum der Einbruch?', 'Lösungen', 'Wen mahnen?'], supervisor: ['Welches Material fehlt?'] },
@@ -43,13 +33,18 @@ const PLACEHOLDER: Record<AssistantLang, string> = {
   ml: 'നിങ്ങളുടെ കണക്കുകളെക്കുറിച്ച് ചോദിക്കുക', pa: 'ਆਪਣੇ ਖਾਤੇ ਬਾਰੇ ਪੁੱਛੋ', de: 'Fragen Sie zu Ihren Büchern', es: 'Pregunte sobre sus cuentas', zh: '询问您的账目',
 }
 
-export function MunimPanel({ me }: { me: Me }) {
+const NO_TURNS: Turn[] = []
+
+/** Ask Ripple: the same conversation in the side panel and on its own screen. */
+export function MunimPanel({ me, page = false }: { me: Me; page?: boolean }) {
+  const { t } = useTranslation()
   const ui = useUI()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
   const voicePrefs = useVoicePrefs()
-  const [turns, setTurns] = useState<Turn[]>([])
+  const turns = ui.asked.userId === me.user.id ? ui.asked.turns : NO_TURNS
+  const setTurns = (change: (turns: Turn[]) => Turn[]) => ui.setAsked(me.user.id, change)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [lang, setLang] = useState<AssistantLang>(me.prefs.language_assistant)
@@ -88,7 +83,7 @@ export function MunimPanel({ me }: { me: Me }) {
     speaker.stop()
     input.abort()
     const history = turns.slice(-6).map(({ role, content }) => ({ role, content }))
-    setTurns((t) => [...t, { role: 'user', content: trimmed }])
+    setTurns((said) => [...said, { role: 'user', content: trimmed }])
     setText('')
     textRef.current = ''
     setBusy(true)
@@ -98,7 +93,7 @@ export function MunimPanel({ me }: { me: Me }) {
         context: { route: location.pathname, event_id: ui.selectedEventId ?? undefined, party_id: ui.selectedPartyId ?? undefined, ...context },
       })
       const answeredIn = res.language && res.language !== lang ? res.language : undefined
-      setTurns((t) => [...t, { role: 'assistant', content: res.reply, mode: res.mode, reason: res.reason, runAt: res.run_created_at, tools: res.tools, answeredIn }])
+      setTurns((said) => [...said, { role: 'assistant', content: res.reply, mode: res.mode, runAt: res.run_created_at, answeredIn }])
       // The reply is read in the language it is written in, so an English fallback is never spoken with a Telugu voice.
       const spoken = (answeredIn ?? lang) as VoiceLang
       if (readAloud && speaker.supported) {
@@ -108,7 +103,7 @@ export function MunimPanel({ me }: { me: Me }) {
       }
       await runActions(res.actions)
     } catch (error) {
-      setTurns((t) => [...t, { role: 'assistant', content: errorText(error), mode: 'ERROR' }])
+      setTurns((said) => [...said, { role: 'assistant', content: errorText(error), mode: 'ERROR' }])
     } finally {
       setBusy(false)
     }
@@ -124,13 +119,13 @@ export function MunimPanel({ me }: { me: Me }) {
       if (action.type === 'draft_message') {
         ui.openComposer({ partyId: action.party_id, intent: action.intent, tone: action.tone })
       } else if (action.type === 'open_party') {
-        // Keep the reply visible; the owner can open the party from Khata.
+        // Keep the reply visible; the owner can open the party from Collect and Pay.
       } else if (action.type === 'run_scenario' && finance) {
         try {
           const request = { kind: action.fix.kind, event_id: action.fix.params.event_id, date: action.fix.params.date }
           const res = await api.post<any>('/engine/scenario', request)
           ui.setPlaying(false)
-          ui.setScenario({ key: res.key, label: 'Munim what-if', evaluation: res.evaluation, run: res.run as RunPayload, chance: res.chance_after, request })
+          ui.setScenario({ key: res.key, label: 'What if', evaluation: res.evaluation, run: res.run as RunPayload, chance: res.chance_after, request })
           ui.setDiff(true)
           ui.setEngineView('flow')
           navigate('/app/engine')
@@ -145,7 +140,11 @@ export function MunimPanel({ me }: { me: Me }) {
   }
 
   useEffect(() => {
-    if (ui.munimSeed) void send(ui.munimSeed.text, ui.munimSeed.context)
+    // Taken once: opening the panel again must not ask the same question again.
+    const seed = useUI.getState().munimSeed
+    if (!seed) return
+    useUI.setState({ munimSeed: null })
+    void send(seed.text, seed.context)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ui.munimSeed?.nonce])
 
@@ -159,9 +158,8 @@ export function MunimPanel({ me }: { me: Me }) {
 
   return (
     <>
-      <div className="row" style={{ padding: '10px 14px', borderBottom: '1px solid var(--rule)', gap: 6 }}>
-        <Glyph name="NIB" style={{ color: 'var(--haldi)' }} />
-        <strong>Munim</strong>
+      <div className="ask-head">
+        {page ? <h1>{t('go.ask')}</h1> : <strong>{t('go.ask')}</strong>}
         <span className="spacer" />
         <LanguageSelect compact label="Reply language" value={lang as VoiceLang} onChange={changeLang} />
         <button className="icon-btn" onClick={() => void setPref({ read_aloud: !readAloud })} aria-pressed={readAloud} disabled={!speaker.supported}
@@ -170,32 +168,29 @@ export function MunimPanel({ me }: { me: Me }) {
           {readAloud ? <SpeakerHighIcon size={18} /> : <SpeakerSlashIcon size={18} />}
         </button>
         <button className="icon-btn" onClick={() => voicePrefs.setConversation(!voicePrefs.conversation)} aria-pressed={voicePrefs.conversation} disabled={!input.supported || !speaker.supported}
-          aria-label="Hands-free conversation" title="Hands-free: Munim answers aloud, then listens again" style={voicePrefs.conversation ? { color: 'var(--haldi)' } : undefined}>
+          aria-label="Hands-free conversation" title="Hands-free: Ripple answers aloud, then listens again" style={voicePrefs.conversation ? { color: 'var(--haldi)' } : undefined}>
           <WaveformIcon size={18} />
         </button>
-        <button className="icon-btn" onClick={() => ui.setMunimOpen(false)} aria-label="Close Munim"><Glyph name="CROSS" /></button>
+        {!page && <button className="icon-btn" onClick={() => ui.setMunimOpen(false)} aria-label={t('common.close')}><Glyph name="CROSS" /></button>}
       </div>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px' }} aria-live="polite">
+      <div className="ask-said" aria-live="polite">
         {turns.length === 0 && (
-          <div className="small muted">
-            <p style={{ marginTop: 0 }}>I keep your books. I answer only from your records and the engine's results, and I never do the arithmetic myself.</p>
-            <p>I can't record payments or change anything. I can prepare a message or open a screen.</p>
-            {input.supported && <p>Press the microphone and ask in {voiceLanguage(lang).name}. Turn on the speaker to hear my answers.</p>}
+          <div className="muted">
+            <p style={{ marginTop: 0 }}>{t('ask.from')}</p>
+            <p>{t('ask.cannot')}</p>
+            {input.supported && <p>{t('ask.speak', { language: voiceLanguage(lang).name })}</p>}
           </div>
         )}
         {turns.map((turn, i) => turn.role === 'user' ? (
-          <p key={i} className="right" style={{ margin: '14px 0 6px', color: 'var(--text-2)' }}>{turn.content}</p>
+          <p key={i} className="ask-you">{turn.content}</p>
         ) : (
-          <div key={i} className="row" style={{ alignItems: 'flex-start', margin: '6px 0 14px' }}>
-            <Glyph name="NIB" style={{ color: 'var(--haldi)', marginTop: 3, flex: 'none' }} />
+          <div key={i} className="ask-reply">
             <div className="grow">
               <div style={{ whiteSpace: 'pre-wrap' }} lang={turn.answeredIn ?? lang}>{turn.content}</div>
               {turn.answeredIn && <div className="micro" style={{ color: 'var(--haldi)', marginTop: 2 }}>Answered in {voiceLanguage(turn.answeredIn).name}: {voiceLanguage(lang).name} replies need the AI service, which is not answering right now.</div>}
               {turn.runAt && (
                 <div className="micro faint" style={{ marginTop: 4 }}>
-                  From engine run {clock(turn.runAt)}
-                  {turn.mode === 'TEMPLATE' && ` · answered by template${turn.reason ? ` (${turn.reason})` : ''}`}
-                  {turn.tools?.length ? ` · ${turn.tools.join(', ')}` : ''}
+                  {t('ask.at', { time: clock(turn.runAt) })}{turn.mode === 'TEMPLATE' && `, ${t('ask.fixed')}`}
                 </div>
               )}
             </div>
@@ -206,10 +201,10 @@ export function MunimPanel({ me }: { me: Me }) {
             )}
           </div>
         ))}
-        {busy && <p className="small faint">Reading your books…</p>}
+        {busy && <p className="muted">{t('ask.reading')}</p>}
         <div ref={endRef} />
       </div>
-      <div style={{ padding: '10px 14px', borderTop: '1px solid var(--rule)' }}>
+      <div className="ask-foot">
         {notice && (
           <div className="notice bad row small" role="alert" style={{ marginBottom: 8 }}>
             <span className="grow">{notice}</span>
@@ -217,9 +212,9 @@ export function MunimPanel({ me }: { me: Me }) {
           </div>
         )}
         {noVoice && <p className="micro" style={{ color: 'var(--haldi)', margin: '0 0 8px' }}>No {voiceLanguage(lang).name} voice is installed on this device, so replies are not read aloud. Settings, Voice explains how to add one.</p>}
-        <div className="row-wrap" style={{ marginBottom: 8, gap: 6 }}>
+        <div className="ask-chips">
           {CHIPS[lang][finance ? 'finance' : 'supervisor'].map((chip) => (
-            <button key={chip} className="chip" style={{ cursor: 'pointer', background: 'transparent' }} onClick={() => send(chip)}>{chip}</button>
+            <button key={chip} type="button" onClick={() => send(chip)}>{chip}</button>
           ))}
         </div>
         {(input.listening || input.interim) && (
@@ -228,13 +223,13 @@ export function MunimPanel({ me }: { me: Me }) {
           </p>
         )}
         <form className="row" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
-          <input className="input" value={text} maxLength={1000} lang={lang} onChange={(e) => setText(e.target.value)} placeholder={PLACEHOLDER[lang]} aria-label="Message to Munim"
+          <input className="input" value={text} maxLength={1000} lang={lang} onChange={(e) => setText(e.target.value)} placeholder={PLACEHOLDER[lang]} aria-label={t('go.ask')}
             onKeyDown={(e) => { if (e.key === 'Escape' && input.listening) { input.stop(); e.stopPropagation() } }} />
           <button type="button" className={`icon-btn${input.listening ? ' mic-live' : ''}`} onClick={input.toggle} disabled={!input.supported || busy} aria-label={micLabel} title={micLabel}
             aria-pressed={input.listening} style={input.listening ? { color: 'var(--haldi)' } : undefined}>
             <MicrophoneIcon size={18} weight={input.listening ? 'fill' : 'regular'} />
           </button>
-          <button className="icon-btn" disabled={!text.trim() || busy} aria-label="Send"><PaperPlaneRightIcon size={18} /></button>
+          <button className="icon-btn" disabled={!text.trim() || busy} aria-label={t('ask.send')}><PaperPlaneRightIcon size={18} /></button>
         </form>
       </div>
     </>

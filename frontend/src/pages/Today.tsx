@@ -6,14 +6,14 @@ import { Morning } from '../components/Morning'
 import { Amount, ErrorNote, Section, Skeleton, SkeletonRows, StripCell } from '../components/ui'
 import type { GuardBrief } from '../guard/types'
 import { api, errorText } from '../lib/api'
-import { clock, compact, dayDate, percent, rupees, shortDate, weekday } from '../lib/format'
-import { useToday, useWrite, type TodayData } from '../lib/queries'
+import { addDays, clock, dayDate, percent, rupees, shortDate, weekday } from '../lib/format'
+import { useBank, useToday, useWrite, type TodayData } from '../lib/queries'
 import { useUI } from '../lib/store'
 
 export function Today() {
   const { t } = useTranslation()
   const today = useToday()
-  const navigate = useNavigate()
+  const bank = useBank()
 
   if (today.isLoading) {
     return (
@@ -40,56 +40,59 @@ export function Today() {
   }
   const d = today.data
   const s = d.summary
+  const account = bank.data?.account
+  const over = bank.data?.forecast?.first_day_over
 
   return (
     <div className="page">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span className="lead" style={{ fontWeight: 600 }}>{dayDate(d.date)}</span>
-        <span className="mono small faint">{t('todayPage.dayOf', { day: 0, total: d.horizon_days })}</span>
-      </div>
-
       <Answers />
       <Morning />
 
       <div className="strip" style={{ marginTop: 20 }}>
-        <StripCell label={t('common.cashNow')}>{rupees(d.position.cash_now_paise)}</StripCell>
+        {account
+          ? <StripCell label={t('go.roomLeft')}><span className={account.room_paise < 0 ? 'amt-out' : ''}>{rupees(account.room_paise)}</span></StripCell>
+          : <StripCell label={t('common.cashNow')}>{rupees(d.position.cash_now_paise)}</StripCell>}
         <StripCell label={t('common.toReceive')} sub={t('common.customers', { count: d.position.customers_owing })}>
-          <span className="amt-in">{rupees(d.position.to_receive_paise, { sign: true })}</span>
+          <span className="amt-in">{rupees(d.position.to_receive_paise)}</span>
         </StripCell>
         <StripCell label={t('common.toPay')} sub={t('common.suppliers', { count: d.position.suppliers_owed })}>
-          <span className="amt-out">{rupees(-d.position.to_pay_paise)}</span>
+          {rupees(d.position.to_pay_paise)}
         </StripCell>
-        <StripCell label={t('common.runway')}
+        {account ? (
+          <StripCell label={over ? t('go.overIn') : t('go.limitHolds')} sub={over ? t('go.overOn', { date: shortDate(over.date) }) : undefined}>
+            {over ? t('common.days', { count: over.day }) : t('common.days', { count: bank.data!.days.length })}
+          </StripCell>
+        ) : <StripCell label={t('common.runway')}
           sub={s.buffer_breach ? t('common.bufferBreach', { date: shortDate(s.buffer_breach.date) }) : t('common.noShortfall', { days: s.horizon_days })}>
           {s.runway_days !== null ? t('common.days', { count: s.runway_days }) : `${s.horizon_days}+ days`}
-        </StripCell>
+        </StripCell>}
       </div>
 
       <div className="today-grid">
         <Section title={t('today.doToday')}>
-          <DoToday items={d.do_today} />
+          <DoToday items={d.do_today} today={d.date} />
         </Section>
         <Section title={t('today.thisWeek')}>
           <Week days={d.week} />
         </Section>
       </div>
 
-      <GuardStrip brief={d.guard} />
+      {/* With a bank limit, the answer at the top already says this; the rest is under More, Risk and loans. */}
+      {!account && <GuardStrip brief={d.guard} />}
 
       {d.changes && (
         <Section title={t('today.changed')} aside={<span className="micro faint mono">since {clock(d.changes.since)}</span>}>
           <Changes changes={d.changes} />
         </Section>
       )}
-      <p className="micro faint" style={{ marginTop: 24 }}>
-        Every figure on this page comes from engine run {d.run.run_id} at {clock(d.run.created_at)}.{' '}
-        <button className="btn-quiet micro" style={{ border: 0, background: 'none', cursor: 'pointer' }} onClick={() => navigate('/app/engine')}>{t('todayPage.openEngine')}</button>
+      <p className="small muted" style={{ marginTop: 24 }}>
+        {t('go.worked', { time: clock(d.run.created_at).slice(0, 5) })} <Link to="/app/engine">{t('go.dayByDay')}</Link>
       </p>
     </div>
   )
 }
 
-function DoToday({ items }: { items: any[] }) {
+function DoToday({ items, today }: { items: any[]; today: string }) {
   const { t } = useTranslation()
   const ui = useUI()
   const navigate = useNavigate()
@@ -111,7 +114,7 @@ function DoToday({ items }: { items: any[] }) {
             )}
             {a.kind === 'PAY' && (
               <>
-                <div className="row"><span className="grow">{t('today.pay', { party: a.party_name })}</span><Amount paise={a.amount_paise} direction="OUT" /></div>
+                <div className="row"><span className="grow">{t('today.pay', { party: a.party_name })}</span><Amount paise={a.amount_paise} direction="OUT" sign={false} /></div>
                 <span className="sub">{t('today.due', { date: dayDate(a.due_date) })} · {a.invoice_number}</span>
               </>
             )}
@@ -124,7 +127,7 @@ function DoToday({ items }: { items: any[] }) {
             {a.kind === 'STOCK' && (
               <>
                 <div>{t('today.stock', { order: a.order_id })}</div>
-                <span className="sub" style={{ color: 'var(--out)' }}>{a.material_name}: short {a.short_label} · waits D{a.from_day} to D{a.to_day}</span>
+                <span className="sub" style={{ color: 'var(--out)' }}>{t('go.waitsFor', { order: a.order_id, material: a.material_name, what: a.short_label, date: shortDate(addDays(today, a.to_day)) })}</span>
               </>
             )}
           </div>
@@ -136,44 +139,32 @@ function DoToday({ items }: { items: any[] }) {
           )}
           {a.kind === 'PAY' && <button className="btn btn-secondary" onClick={() => ui.openPayment({ partyId: a.party_id, invoiceId: a.invoice_id, amountPaise: a.amount_paise, direction: 'OUT' })}>{t('common.markPaid')}</button>}
           {a.kind === 'RECEIVE' && <button className="btn btn-secondary" disabled={receive.isPending} onClick={() => receive.mutate(a.po_id, { onSuccess: () => ui.toast('Goods received. Stock and forecast updated.') })}>{t('common.received')}</button>}
-          {a.kind === 'STOCK' && <button className="btn btn-secondary" onClick={() => { ui.selectEvent(a.event_id); ui.setEngineView('flow'); ui.setDay(a.from_day); navigate('/app/engine') }}>{t('common.showInEngine')}</button>}
+          {a.kind === 'STOCK' && <button className="btn btn-secondary" onClick={() => { ui.selectEvent(a.event_id); ui.setEngineView('flow'); ui.setDay(a.from_day); navigate('/app/engine') }}>{t('go.dayByDay')}</button>}
         </li>
       ))}
     </ol>
   )
 }
 
+/** Payments that do not fit on their day. An order that waits for material is not one of them. */
+const unpaid = (d: TodayData['week'][number]): any[] => d.blocked_items.filter((b: any) => b.amount_paise)
+
 function Week({ days }: { days: TodayData['week'] }) {
   const { t } = useTranslation()
-  const cell = (key: number, paise: number, dir: 'IN' | 'OUT', title: string, blocked = false) => (
-    <td key={key} className="money" title={title} style={{ padding: '0 4px' }}>
-      {paise ? <span className={dir === 'IN' ? 'amt-in' : 'amt-out'}>{dir === 'IN' ? '+' : ''}{compact(dir === 'IN' ? paise : -paise)}</span>
-        : blocked ? <span className="amt-out" title={t('todayPage.blockedTitle')}>✕</span> : <span className="faint">·</span>}
-    </td>
-  )
+  const busy = days.filter((d) => d.in_paise || d.out_paise || unpaid(d).length)
+  if (!busy.length) return <p className="muted">{t('go.quietWeek')}</p>
   return (
-    <div className="table-wrap">
-      <table className="table">
-        <thead>
-          <tr>
-            <th />
-            {days.map((d) => <th key={d.day} className="money" style={{ padding: '8px 4px' }}>{weekday(d.date)}<span className="sub">{shortDate(d.date)}</span></th>)}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td className="small muted">{t('common.in')}</td>
-            {days.map((d) => cell(d.day, d.in_paise, 'IN', d.in_items.map((i: any) => `${i.label} ${rupees(i.amount_paise)}`).join('\n') || 'Nothing'))}
-          </tr>
-          <tr>
-            <td className="small muted">{t('common.out')}</td>
-            {days.map((d) => cell(d.day, d.out_paise, 'OUT', [...d.out_items, ...d.blocked_items.map((b: any) => ({ ...b, label: `${b.label} (cannot pay)` }))]
-              .map((i: any) => `${i.label} ${rupees(i.amount_paise)}`).join('\n') || 'Nothing', d.blocked_items.length > 0))}
-          </tr>
-        </tbody>
-      </table>
-      <p className="micro faint" style={{ marginTop: 6 }}>{t('todayPage.abbreviated')}</p>
-    </div>
+    <ul className="week">
+      <li className="head" aria-hidden="true"><span /><span className="money">{t('common.in')}</span><span className="money">{t('common.out')}</span></li>
+      {busy.map((d) => (
+        <li key={d.day}>
+          <span>{weekday(d.date)} {shortDate(d.date)}</span>
+          <span className="money amt-in">{d.in_paise ? <><span className="sr-only">{t('common.in')} </span>{rupees(d.in_paise)}</> : ''}</span>
+          <span className="money">{d.out_paise ? <><span className="sr-only">{t('common.out')} </span>{rupees(d.out_paise)}</> : ''}</span>
+          {unpaid(d).map((b, i) => <span key={i} className="cannot">{t('go.cannotPay', { what: b.label, amount: rupees(b.amount_paise) })}</span>)}
+        </li>
+      ))}
+    </ul>
   )
 }
 

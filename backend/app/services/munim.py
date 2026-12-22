@@ -1,6 +1,6 @@
-"""Munim, the assistant (PRD 8.10, 12.4, 12.5).
+"""Ask Ripple, the assistant (PRD 8.10, 12.4, 12.5).
 
-Munim reads only tool results; it never computes. Every number in a reply must appear in
+It reads only tool results; it never computes. Every number in a reply must appear in
 a tool result from the same turn (the grounding check). Without a configured provider, or
 when the provider fails, a templated answer is built from the same tools and labelled.
 """
@@ -24,7 +24,7 @@ from .views import cached_views, do_today, why_the_dip
 MAX_TOOL_CALLS = 5
 LANG_NAMES = {"en": "English", "ta": "Tamil", "hi": "Hindi", "te": "Telugu", "kn": "Kannada", "ml": "Malayalam", "pa": "Punjabi (Gurmukhi script)",
               "de": "German", "es": "Spanish", "zh": "Chinese (Simplified)"}
-TEMPLATE_LANGS = ("en", "ta", "hi")  # languages with a written fallback answer; the AI service can answer in all of LANG_NAMES
+TEMPLATE_LANGS = ("en", "ta", "hi", "kn")  # languages with a written fallback answer; the AI service can answer in all of LANG_NAMES
 
 GLOSSARY = {
     "blocked": "Blocked means the engine could not run an event on a day because cash or material was short. The engine tries again the next day.",
@@ -76,6 +76,7 @@ def tool_get_position(ctx: Context, **_: Any) -> dict[str, Any]:
     return {
         "cash_now": rupees(pos["cash_now_paise"]), "to_receive": rupees(pos["to_receive_paise"]),
         "to_pay": rupees(pos["to_pay_paise"]), "net_of_books": rupees(pos["net_paise"]),
+        **({"bank_limit_used": rupees(pos["bank_used_paise"])} if pos["bank_used_paise"] else {}),
         "customers_owing": pos["customers_owing"], "suppliers_owed": pos["suppliers_owed"],
     }
 
@@ -112,6 +113,20 @@ def _cause(ctx: Context, item: dict[str, Any]) -> dict[str, Any]:
     else:
         cause["paid"] = ctx.day_label(item["day"])
     return cause
+
+
+def tool_get_bank_limit(ctx: Context, **_: Any) -> dict[str, Any]:
+    """The bank limit, the day it breaks and the ways out that were proved enough, in the same words as the morning message."""
+    from . import answers, bank, morning
+    account = bank.status(ctx.business_id)
+    if account is None:
+        return {"has_bank_limit": False}
+    said = morning.compose(answers.answers(ctx.run), ctx.lang if ctx.lang in morning.LANGUAGES else "en")
+    ctx.actions.append({"type": "open_view", "screen": "today"})
+    return {"has_bank_limit": True, "sanctioned_limit": rupees(account["sanctioned_limit_paise"]),
+            "drawing_power": rupees(account["drawing_power_paise"]) if account["drawing_power_paise"] is not None else "no stock statement yet",
+            "limit_you_can_use": rupees(account["usable_limit_paise"]), "used_today": rupees(account["used_paise"]), "room_left_today": rupees(account["room_paise"]),
+            "forecast": re.sub(r"^[^.।]+[.।]\s+", "", said["lead"]), "ways_out": [f"{w['name']}: {w['line']}" for w in said["ways"]], "summary": said["end"]}
 
 
 def tool_explain_day(ctx: Context, day: int | str = 0, **_: Any) -> dict[str, Any]:
@@ -367,6 +382,7 @@ def tool_open_view(ctx: Context, screen: str = "today", **params: Any) -> dict[s
 
 TOOLS: dict[str, tuple[Callable[..., dict[str, Any]], str, dict[str, Any]]] = {
     "get_position": (tool_get_position, "Cash now, money to receive, money to pay.", {}),
+    "get_bank_limit": (tool_get_bank_limit, "The bank limit, drawing power, room left today, the first day over the limit, and the ways out: cash, chase or hold.", {}),
     "get_runway": (tool_get_runway, "When cash runs short, by how much, and the causes.", {}),
     "explain_day": (tool_explain_day, "The engine's decisions on one simulated day, in order.", {"day": {"type": "string", "description": "Day number like 34 or D34, or a date YYYY-MM-DD"}}),
     "explain_event": (tool_explain_event, "Why one event (payment, delivery, receipt) happened when it did.", {"query_text": {"type": "string", "description": "Party name, order number or event id"}}),
@@ -380,9 +396,9 @@ TOOLS: dict[str, tuple[Callable[..., dict[str, Any]], str, dict[str, Any]]] = {
     "draft_message": (tool_draft_message, "Prepare a WhatsApp message draft for the owner to review.", {"party": {"type": "string"}, "intent": {"type": "string", "enum": ["reminder", "early_discount", "extension", "instalment", "deposit"]}, "tone": {"type": "string", "enum": ["polite", "firm"]}}),
     "inventory_status": (tool_inventory_status, "Stock of each material and which orders are short.", {}),
     "glossary": (tool_glossary, "Meaning of a term used in Ripple.", {"term": {"type": "string"}}),
-    "open_view": (tool_open_view, "Open a screen for the owner.", {"screen": {"type": "string", "enum": ["today", "engine", "book", "khata", "orders", "inventory"]}}),
+    "open_view": (tool_open_view, "Open a screen for the owner.", {"screen": {"type": "string", "enum": ["today", "engine", "book", "khata", "orders", "inventory", "bank"]}}),
 }
-FINANCE_TOOLS = {"get_guard", "top_owed", "get_position", "get_runway", "explain_day", "explain_event", "get_risk", "get_party", "list_due", "run_scenario", "list_fixes", "draft_message"}
+FINANCE_TOOLS = {"get_bank_limit", "get_guard", "top_owed", "get_position", "get_runway", "explain_day", "explain_event", "get_risk", "get_party", "list_due", "run_scenario", "list_fixes", "draft_message"}
 
 
 def allowed_tools(role: str) -> list[str]:
@@ -429,7 +445,7 @@ def grounding(reply: str, tool_text: str) -> list[str]:
 
 # ---------------------------------------------------------------- LLM loop
 
-SYSTEM = """You are Munim, the accountant inside Ripple, a cash and materials simulator for a small Indian manufacturer.
+SYSTEM = """You are Ripple, a cash and materials simulator for a small Indian manufacturer.
 Rules you must follow:
 - Answer only from tool results in this conversation. Never calculate, estimate, add or subtract numbers yourself.
 - Copy every amount, date, day number and percentage exactly as the tool wrote it (for example ₹1,45,000 or Tue 17 Nov (D34)).
@@ -529,28 +545,40 @@ T = {
         "en": "Cash runs short on {date}: {what} cannot be paid, short by {short}. {cause}",
         "ta": "{date} அன்று பணம் போதாது: {what} செலுத்த முடியாது, {short} குறைவு. {cause}",
         "hi": "{date} को नकद कम पड़ेगा: {what} का भुगतान नहीं हो पाएगा, {short} की कमी। {cause}",
+        "kn": "{date} ರಂದು ಹಣ ಸಾಲದು: {what} ಪಾವತಿಸಲು ಆಗುವುದಿಲ್ಲ, {short} ಕೊರತೆ. {cause}",
     },
     "safe": {
         "en": "No shortfall in the next {days} days. Lowest net position is {low} on {date}.",
         "ta": "அடுத்த {days} நாட்களில் பணப் பற்றாக்குறை இல்லை. குறைந்த நிகர நிலை {date} அன்று {low}.",
         "hi": "अगले {days} दिनों में कोई कमी नहीं। सबसे कम शुद्ध स्थिति {date} को {low}।",
+        "kn": "ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ ಹಣದ ಕೊರತೆ ಇಲ್ಲ. ಅತಿ ಕಡಿಮೆ ನಿವ್ವಳ ಸ್ಥಿತಿ {date} ರಂದು {low}.",
     },
     "cause_late": {
         "en": "{party} owes {amount} and is expected to pay on {expected}.",
         "ta": "{party} தர வேண்டிய {amount}, {expected} அன்று வரும் என்று எதிர்பார்க்கப்படுகிறது.",
         "hi": "{party} पर {amount} बाकी है, भुगतान {expected} को अपेक्षित है।",
+        "kn": "{party} {amount} ಕೊಡಬೇಕು, {expected} ರಂದು ಪಾವತಿಸುವ ನಿರೀಕ್ಷೆ ಇದೆ.",
     },
     "help": {
         "en": "I answer from your books. Ask me: why is there a dip, who owes me the most, how much can I safely spend, is anything suspicious, what should I do today, or give a customer's name.",
-        "ta": "I answer from your books. Ask me: why is there a dip, who owes me the most, how much can I safely spend, is anything suspicious, what should I do today, or give a customer's name.",
-        "hi": "I answer from your books. Ask me: why is there a dip, who owes me the most, how much can I safely spend, is anything suspicious, what should I do today, or give a customer's name.",
+        "ta": "உங்கள் கணக்குகளிலிருந்து பதில் சொல்கிறேன். கேளுங்கள்: ஏன் குறைவு, யார் அதிகம் தர வேண்டும், எவ்வளவு பாதுகாப்பாகச் செலவிடலாம், சந்தேகமாக ஏதாவது உள்ளதா, இன்று என்ன செய்ய வேண்டும், அல்லது ஒரு வாடிக்கையாளர் பெயர்.",
+        "hi": "मैं आपके हिसाब से जवाब देता हूँ। पूछें: कमी क्यों है, सबसे ज़्यादा किससे लेना है, कितना सुरक्षित खर्च कर सकता हूँ, कुछ संदिग्ध है क्या, आज क्या करूँ, या किसी ग्राहक का नाम।",
+        "kn": "ನಿಮ್ಮ ಲೆಕ್ಕದಿಂದ ಉತ್ತರಿಸುತ್ತೇನೆ. ಕೇಳಿ: ಏಕೆ ಕೊರತೆ, ಯಾರು ಹೆಚ್ಚು ಕೊಡಬೇಕು, ಎಷ್ಟು ಸುರಕ್ಷಿತವಾಗಿ ಖರ್ಚು ಮಾಡಬಹುದು, ಅನುಮಾನಾಸ್ಪದ ಏನಾದರೂ ಇದೆಯೇ, ಇಂದು ಏನು ಮಾಡಬೇಕು, ಅಥವಾ ಗ್ರಾಹಕರ ಹೆಸರು.",
     },
     "unknown": {
         "en": "I can only answer from your books. I can't answer that one. Try: why the dip, ways to fix, who owes me, how much can I safely spend, or a customer's name.",
         "ta": "உங்கள் கணக்குகளிலிருந்து மட்டுமே பதில் சொல்ல முடியும். இதற்குப் பதில் இல்லை. முயற்சிக்கவும்: ஏன் குறைவு, தீர்வுகள், யாரிடம் வசூலிக்க, அல்லது ஒரு வாடிக்கையாளர் பெயர்.",
         "hi": "मैं केवल आपकी किताबों से जवाब दे सकता हूँ। इसका जवाब नहीं दे सकता। आज़माएँ: कमी क्यों, समाधान, किससे वसूलें, या किसी ग्राहक का नाम।",
+        "kn": "ನಿಮ್ಮ ಲೆಕ್ಕದಿಂದ ಮಾತ್ರ ಉತ್ತರಿಸಬಲ್ಲೆ. ಇದಕ್ಕೆ ಉತ್ತರ ಇಲ್ಲ. ಪ್ರಯತ್ನಿಸಿ: ಏಕೆ ಕೊರತೆ, ಪರಿಹಾರ, ಯಾರಿಂದ ವಸೂಲಿ, ಅಥವಾ ಗ್ರಾಹಕರ ಹೆಸರು.",
     },
 }
+
+
+def _bank_question(text: str) -> bool:
+    """Questions about the limit, the dip or the ways out. A business without a bank limit gets the older cash answers instead."""
+    return bool(re.search(r"\b(dip|short|shortfall|runs? out|why|when|gap|limit|bank|overdraft|drawing power|stock statement|fix|option|solve|solution|way out|ways|cash|money|balance)\b", text)) \
+        or any(w in text for w in ("what can i do", "பற்றாக்குறை", "குறைவு", "தீர்வு", "வங்கி", "பணம்", "कमी", "समाधान", "उपाय", "बैंक", "लिमिट", "नकद", "पैसा",
+                                   "ಏಕೆ", "ಕೊರತೆ", "ಪರಿಹಾರ", "ಬ್ಯಾಂಕ್", "ಮಿತಿ", "ಹಣ"))
 
 
 def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
@@ -568,7 +596,7 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
     party = next((p for p in query("SELECT name FROM party WHERE business_id = ?", (ctx.business_id,))
                   if p["name"].lower().split()[0] in text), None)
     date_match = re.search(r"(20\d\d-\d\d-\d\d)", text)
-    if any(w in text for w in ("what does", "meaning", "mean?", "define", "என்ன அர்த்தம்", "मतलब")):
+    if any(w in text for w in ("what does", "meaning", "mean?", "define", "என்ன அர்த்தம்", "मतलब", "ಅರ್ಥ")):
         term = next((t for t in GLOSSARY if t in text), text.split("mean")[0].split()[-1] if "mean" in text else "")
         g = use("glossary", term=term)
         reply = g["meaning"] or T["unknown"][lang]
@@ -581,13 +609,19 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
         r = use("explain_day", day=day)
         lines = [f"{row['order_in_day']}. {row['event']}: {row['outcome']}" + (f", {row['reason']}" if row.get("reason") else "") for row in r["log"]] or ["Nothing was eligible that day."]
         reply = f"{r['day']}: opening cash {r['opening_cash']}, closing {r['closing_cash']}.\n" + "\n".join(lines)
-    elif any(w in text for w in ("fix", "option", "what can i do", "solve", "தீர்வு", "समाधान", "उपाय")) and ctx.role != "SUPERVISOR":
+    elif ctx.role != "SUPERVISOR" and _bank_question(text) and use("get_bank_limit").get("has_bank_limit"):
+        b = tool_log[-1]["result"]
+        if any(w in text for w in ("drawing power", "stock statement")):
+            reply = f"Drawing power is {b['drawing_power']}. The bank limit is {b['sanctioned_limit']}, so you can use {b['limit_you_can_use']}. Used today: {b['used_today']}. Left: {b['room_left_today']}."
+        else:
+            reply = "\n".join([b["forecast"], *(f"- {w}" for w in b["ways_out"]), b["summary"]])
+    elif any(w in text for w in ("fix", "option", "what can i do", "solve", "தீர்வு", "समाधान", "उपाय", "ಪರಿಹಾರ")) and ctx.role != "SUPERVISOR":
         r = use("list_fixes")
         reply = "\n".join(f"- {o['option']}: lowest point after {o['lowest_net_position_after']}, cost {o['cost']}" for o in r["options"]) or "Nothing needs fixing in the forecast."
-    elif any(w in text for w in ("chase", "who to", "today", "due", "யாரிட", "किससे", "आज")) and ctx.role != "SUPERVISOR":
+    elif any(w in text for w in ("chase", "who to", "today", "due", "யாரிட", "किससे", "आज", "இன்று", "ಯಾರಿಂದ", "ಇಂದು")) and ctx.role != "SUPERVISOR":
         r = use("list_due", days=7)
         reply = "\n".join(f"- {a}" for a in r["do_today"]) or "Nothing urgent today."
-    elif any(w in text for w in ("risk", "chance", "likely", "probab", "வாய்ப்பு", "संभावना")) and ctx.role != "SUPERVISOR":
+    elif any(w in text for w in ("risk", "chance", "likely", "probab", "வாய்ப்பு", "संभावना", "ಸಾಧ್ಯತೆ")) and ctx.role != "SUPERVISOR":
         r = use("get_risk")
         if r["status"] == "ready":
             drivers = ", ".join(f"{d['customer']} {d['share']}" for d in r["biggest_drivers"])
@@ -625,7 +659,7 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
             reply += f" {item['invoice']} {item['amount']} due {item['due']}" + (f", {item['days_overdue']} days overdue." if item["days_overdue"] else ".")
         if intent:
             reply += " The reminder draft is open for you to check."
-    elif any(w in text for w in ("stock", "yarn", "material", "inventory", "சரக்கு", "माल")):
+    elif any(w in text for w in ("stock", "yarn", "material", "inventory", "சரக்கு", "माल", "ಸರಕು", "ಸ್ಟಾಕ್")):
         r = use("inventory_status")
         reply = "\n".join(f"- {m['material']}: on hand {m['on_hand']}, free {m['free']}, {m['status']}" for m in r["materials"])
     elif ctx.role != "SUPERVISOR" and any(w in text for w in ("cash", "money", "balance", "position", "பணம்", "पैसा", "नकद")) and not any(w in text for w in ("short", "run out", "dip")):
@@ -633,7 +667,7 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
         reply = f"Cash now {r['cash_now']}. To receive {r['to_receive']} from {r['customers_owing']} customers. To pay {r['to_pay']} to {r['suppliers_owed']} suppliers."
     elif ctx.role != "SUPERVISOR" and re.fullmatch(r"\W*(hi|hello|hey|namaste|vanakkam|help|what can you do)\W*", text):
         reply = T["help"][lang]
-    elif ctx.role != "SUPERVISOR" and any(w in text for w in ("dip", "short", "run out", "runs out", "runway", "why", "when", "gap", "பற்றாக்குறை", "कमी")):
+    elif ctx.role != "SUPERVISOR" and any(w in text for w in ("dip", "short", "run out", "runs out", "runway", "why", "when", "gap", "பற்றாக்குறை", "ஏன்", "कमी", "ಏಕೆ", "ಕೊರತೆ")):
         r = use("get_runway")
         if r["first_shortfall"]:
             blocked = next((c for c in r["causes"] if c["kind"] == "BLOCKED_PAYMENT"), None)

@@ -40,7 +40,7 @@ export function Morning() {
           <p className="small muted">{t('morning.written', { time: amPm(m!.ran_at) })} {m!.out_of_date && t('morning.old')} {t('morning.youSend')}</p>
         </>
       ) : (
-        <div className="stack" style={{ gap: 12, justifyItems: 'start' }}>
+        <div className="stack" style={{ gap: 12, alignItems: 'flex-start' }}>
           <p style={{ margin: 0 }}>{t(enabled ? 'morning.waits' : 'morning.off', { time: amPm(time) })}</p>
           <button className="btn btn-secondary" disabled={run.isPending} onClick={() => run.mutate()}>{t('morning.now')}</button>
         </div>

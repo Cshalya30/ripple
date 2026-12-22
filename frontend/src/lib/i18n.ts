@@ -4,6 +4,7 @@
  */
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { kn } from './kn'
 import { pick } from './words'
 
 const en = {
@@ -11,8 +12,8 @@ const en = {
   common: {
     cashNow: 'Cash now', toReceive: 'To receive', toPay: 'To pay', runway: 'Runway', net: 'Net', days: '{{count}} days',
     customers: '{{count}} customers', suppliers: '{{count}} suppliers', bufferBreach: 'buffer breach {{date}}', noShortfall: 'no shortfall in {{days}} days',
-    remind: 'Remind', recordPayment: 'Record payment', markPaid: 'Mark paid', received: 'Received', createPO: 'Create PO', showInEngine: 'Show in Engine',
-    seeWhy: 'See why', tryFix: 'Try a fix', explain: 'Explain with Munim', close: 'Close', cancel: 'Cancel', save: 'Save', loading: 'Loading',
+    remind: 'Remind', recordPayment: 'Record payment', markPaid: 'Mark paid', received: 'Received', createPO: 'Create PO', showInEngine: 'See it day by day',
+    seeWhy: 'See why', tryFix: 'Try a fix', explain: 'Ask Ripple why', close: 'Close', cancel: 'Cancel', save: 'Save', loading: 'Loading',
     in: 'In', out: 'Out', balance: 'Balance', date: 'Date', party: 'Party', details: 'Details', medium: 'Medium', ref: 'Ref',
   },
   today: {
@@ -185,15 +186,15 @@ const en = {
   },
 }
 
-type Dict = typeof en
+export type Dict = { [N in keyof typeof en]: { [K in keyof (typeof en)[N]]: string } }
 
 const ta: Dict = {
   nav: { today: 'இன்று', engine: 'இயந்திரம்', book: 'கணக்கு', khata: 'கணக்கேடு', orders: 'ஆர்டர்கள்', inventory: 'சரக்கு', settings: 'அமைப்புகள்' },
   common: {
     cashNow: 'கையிருப்பு', toReceive: 'வர வேண்டியது', toPay: 'கொடுக்க வேண்டியது', runway: 'பணம் போதும் காலம்', net: 'நிகரம்', days: '{{count}} நாட்கள்',
     customers: '{{count}} வாடிக்கையாளர்கள்', suppliers: '{{count}} சப்ளையர்கள்', bufferBreach: 'இருப்பு வரம்புக்குக் கீழ் {{date}}', noShortfall: '{{days}} நாட்களில் பற்றாக்குறை இல்லை',
-    remind: 'நினைவூட்டு', recordPayment: 'பணம் பதிவு', markPaid: 'செலுத்தியது', received: 'வந்தது', createPO: 'ஆர்டர் போடு', showInEngine: 'இயந்திரத்தில் காட்டு',
-    seeWhy: 'ஏன் என்று பார்', tryFix: 'தீர்வு முயற்சி', explain: 'முனீமிடம் விளக்கம்', close: 'மூடு', cancel: 'ரத்து', save: 'சேமி', loading: 'ஏற்றுகிறது',
+    remind: 'நினைவூட்டு', recordPayment: 'பணம் பதிவு', markPaid: 'செலுத்தியது', received: 'வந்தது', createPO: 'ஆர்டர் போடு', showInEngine: 'நாள்வாரியாகப் பார்',
+    seeWhy: 'ஏன் என்று பார்', tryFix: 'தீர்வு முயற்சி', explain: 'ஏன் என்று Ripple-ஐக் கேள்', close: 'மூடு', cancel: 'ரத்து', save: 'சேமி', loading: 'ஏற்றுகிறது',
     in: 'வரவு', out: 'செலவு', balance: 'இருப்பு', date: 'தேதி', party: 'நபர்', details: 'விவரம்', medium: 'முறை', ref: 'குறிப்பு',
   },
   today: {
@@ -371,8 +372,8 @@ const hi: Dict = {
   common: {
     cashNow: 'नकद अभी', toReceive: 'लेना है', toPay: 'देना है', runway: 'नकद कितने दिन', net: 'शुद्ध', days: '{{count}} दिन',
     customers: '{{count}} ग्राहक', suppliers: '{{count}} सप्लायर', bufferBreach: 'सुरक्षा राशि से नीचे {{date}}', noShortfall: '{{days}} दिनों में कोई कमी नहीं',
-    remind: 'याद दिलाएँ', recordPayment: 'भुगतान दर्ज करें', markPaid: 'भुगतान हुआ', received: 'माल आया', createPO: 'ऑर्डर दें', showInEngine: 'इंजन में देखें',
-    seeWhy: 'क्यों, देखें', tryFix: 'समाधान आज़माएँ', explain: 'मुनीम से समझें', close: 'बंद करें', cancel: 'रद्द करें', save: 'सहेजें', loading: 'लोड हो रहा है',
+    remind: 'याद दिलाएँ', recordPayment: 'भुगतान दर्ज करें', markPaid: 'भुगतान हुआ', received: 'माल आया', createPO: 'ऑर्डर दें', showInEngine: 'दिन-ब-दिन देखें',
+    seeWhy: 'क्यों, देखें', tryFix: 'समाधान आज़माएँ', explain: 'Ripple से पूछें क्यों', close: 'बंद करें', cancel: 'रद्द करें', save: 'सहेजें', loading: 'लोड हो रहा है',
     in: 'जमा', out: 'नाम', balance: 'शेष', date: 'तारीख', party: 'पार्टी', details: 'विवरण', medium: 'माध्यम', ref: 'संदर्भ',
   },
   today: {
@@ -546,10 +547,10 @@ const hi: Dict = {
 }
 
 /** Exported so a test can check that every language has every English key. New strings live in words.ts, one row per string. */
-export const dictionaries = { en: { ...en, ...pick(0) }, ta: { ...ta, ...pick(3) }, hi: { ...hi, ...pick(1) } }
+export const dictionaries = { en: { ...en, ...pick(0) }, ta: { ...ta, ...pick(3) }, hi: { ...hi, ...pick(1) }, kn: { ...kn, ...pick(2) } }
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: dictionaries.en }, ta: { translation: dictionaries.ta }, hi: { translation: dictionaries.hi } },
+  resources: { en: { translation: dictionaries.en }, ta: { translation: dictionaries.ta }, hi: { translation: dictionaries.hi }, kn: { translation: dictionaries.kn } },
   lng: 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

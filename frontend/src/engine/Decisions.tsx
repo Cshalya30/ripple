@@ -68,7 +68,7 @@ function Row({ row, stock, onSelect, selected }: { row: DecisionRow; stock: Stoc
         <span className="grow">{row.label}</span>
       </div>
       <div className="row-wrap" style={{ paddingLeft: 26, gap: 10 }}>
-        {row.amount_paise ? <span className={`amt ${row.direction === 'IN' ? 'amt-in' : row.direction === 'OUT' ? 'amt-out' : ''}`}>{rupees(row.direction === 'OUT' ? -row.amount_paise : row.amount_paise, { sign: row.direction === 'IN' })}</span> : null}
+        {row.amount_paise ? <span className={`amt ${row.direction === 'IN' ? 'amt-in' : row.direction === 'OUT' ? 'amt-pay' : ''}`}>{rupees(row.direction === 'OUT' ? -row.amount_paise : row.amount_paise, { sign: row.direction === 'IN' })}</span> : null}
         {blocked ? <Status tone="out">Blocked</Status> : <Status tone="in">Done</Status>}
         {!blocked && <span className="mono micro faint">cash {rupees(row.cash_after_paise)}</span>}
       </div>

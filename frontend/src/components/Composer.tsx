@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { api, errorText } from '../lib/api'
+import { LANGUAGES } from '../lib/languages'
 import { useMe } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Lang } from '../lib/types'
@@ -36,7 +37,7 @@ export function Composer() {
     enabled: !!composer,
     queryFn: () => api.post<{ text: string; wa_link: string | null; party_name: string; phone: string | null; msme_line_available: boolean; template: string }>('/messages/draft', {
       intent: composer!.intent, party_id: composer!.partyId, invoice_id: composer!.invoiceId, fix_id: composer!.fixId,
-      tone, language: lang, include_msme: msme,
+      tone, language: lang, include_msme: msme, pay_by: composer!.payBy,
     }),
   })
 
@@ -47,7 +48,7 @@ export function Composer() {
       description="Drafted from a fixed template with amounts from your books. Ripple never sends anything; you send it from WhatsApp.">
       <div className="row-wrap" style={{ marginBottom: 12, gap: 12 }}>
         <Seg label="Tone" value={tone} onChange={setTone} options={[{ value: 'polite', label: 'Polite' }, { value: 'firm', label: 'Firm' }]} />
-        <Seg label="Language" value={lang} onChange={setLang} options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }, { value: 'hi', label: 'हिन्दी' }]} />
+        <Seg label="Language" value={lang} onChange={setLang} options={LANGUAGES} />
       </div>
       {data?.msme_line_available && (
         <label className="check small" style={{ marginBottom: 12 }}>

@@ -312,7 +312,7 @@ def company_sheet(business_id: str) -> tuple[str, str]:
     s = run.derived["summary"]
     sheet.title("Position today")
     sheet.kv([("Cash now", inr(pos["cash_now_paise"])), ("To receive from customers", inr(pos["to_receive_paise"])),
-              ("To pay suppliers", inr(pos["to_pay_paise"])), ("Net position", inr(pos["net_paise"])),
+              ("To pay suppliers", inr(pos["to_pay_paise"])), *([("Bank limit used", inr(pos["bank_used_paise"]))] if pos["bank_used_paise"] else []), ("Net position", inr(pos["net_paise"])),
               ("Customers owing", pos["customers_owing"]), ("Suppliers owed", pos["suppliers_owed"]),
               ("Material on the way (orders)", pos["materials_on_the_way"]["count"]), ("Material on the way (value)", inr(pos["materials_on_the_way"]["value_paise"])),
               ("Goods to deliver (orders)", pos["goods_to_deliver"]["count"]), ("Goods to deliver (value)", inr(pos["goods_to_deliver"]["value_paise"])),

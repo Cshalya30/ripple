@@ -27,7 +27,7 @@ SHARED_DEMO_BUSINESS = "mahalakshmi"
 
 DEFAULT_PREFS = {
     "language_ui": "en", "language_assistant": "en", "language_messages": "en",
-    "theme": "night", "text_size": "M", "density": "auto", "number_format": "indian",
+    "theme": "day", "text_size": "M", "density": "auto", "number_format": "indian",
     "reduce_motion": False, "high_contrast": False, "read_aloud": False, "large_targets": False,
 }
 

@@ -17,7 +17,7 @@ const en = flatten(dictionaries.en as Tree)
 const placeholders = (text: string) => [...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort()
 const tags = (text: string) => [...text.matchAll(/<\/?(\w+)>/g)].map((m) => m[0]).sort()
 
-describe.each(['ta', 'hi'] as const)('%s dictionary', (lang) => {
+describe.each(['ta', 'hi', 'kn'] as const)('%s dictionary', (lang) => {
   const other = flatten(dictionaries[lang] as Tree)
 
   it('has every English key and no extras', () => {

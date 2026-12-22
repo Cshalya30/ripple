@@ -3,11 +3,12 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { GuardView } from '../guard/GuardView'
 import { RunwayChart, RunwayTable } from '../components/RunwayChart'
+import { Transactions } from '../components/Transactions'
 import { Amount, ErrorNote, Section, Seg, Skeleton, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { isFinance } from '../lib/roles'
-import { clock, dayDate, percent, rupees, shortDate } from '../lib/format'
-import { useBook, useFixes, useRisk, useTransactions, useWrite } from '../lib/queries'
+import { dayDate, percent, rupees, shortDate } from '../lib/format'
+import { useBook, useFixes, useRisk } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { ChanceAfter, DipItem, Evaluation, Me, Risk, RunPayload } from '../lib/types'
 
@@ -33,9 +34,7 @@ export function Book({ me }: { me: Me }) {
   return (
     <div className="page">
       <div className="page-head">
-        <h1 className="h1">{t('nav.book')}</h1>
-        <span className="spacer" />
-        <span className="mono micro faint">engine run {clock(run.created_at)} · {run.event_count} events</span>
+        <h1 className="h1">{t('go.ahead')}</h1>
       </div>
       <div className="tabs" role="tablist">
         <button className="tab" role="tab" aria-selected={tab === 'position'} onClick={() => setParams({})}>{t('book.position')}</button>
@@ -49,9 +48,9 @@ export function Book({ me }: { me: Me }) {
         <>
           <p className="book-line">
             <strong>{t('bookPage.netToday', { amount: rupees(pos.net_paise, { sign: true }) })}</strong>
-            <span className="muted"> = cash {rupees(pos.cash_now_paise)} + to receive {rupees(pos.to_receive_paise)} − to pay {rupees(pos.to_pay_paise)}.</span>
+            <span className="muted"> = cash {rupees(pos.cash_now_paise)} + to receive {rupees(pos.to_receive_paise)} − to pay {rupees(pos.to_pay_paise)}{pos.bank_used_paise ? <> − bank limit used {rupees(pos.bank_used_paise)}</> : null}.</span>
             {pos.pending_cheques.count ? <span className="muted"> {pos.pending_cheques.count} cheque pending, {rupees(pos.pending_cheques.value_paise)}.</span> : null}
-            <span className="muted"> Materials on the way {rupees(pos.materials_on_the_way.value_paise)} ({pos.materials_on_the_way.count} lots). Goods to deliver {rupees(pos.goods_to_deliver.value_paise)} ({pos.goods_to_deliver.count} orders).</span>
+            <span className="muted"> Materials on the way {rupees(pos.materials_on_the_way.value_paise)} ({pos.materials_on_the_way.count} {pos.materials_on_the_way.count === 1 ? 'lot' : 'lots'}). Goods to deliver {rupees(pos.goods_to_deliver.value_paise)} ({pos.goods_to_deliver.count} {pos.goods_to_deliver.count === 1 ? 'order' : 'orders'}).</span>
           </p>
 
           <div className="cols-2-1">
@@ -202,14 +201,14 @@ function Fixes({ me }: { me: Me }) {
             {fixes.data.fixes.map((f) => (
               <tr key={f.fix.id} className={`clickable${selected === f.fix.id ? ' selected' : ''}`} onClick={() => setSelected(f.fix.id)}>
                 <td><input type="radio" name="fix" checked={selected === f.fix.id} onChange={() => setSelected(f.fix.id)} aria-label={f.fix.title} /></td>
-                <td className="wrap">{f.fix.title}<span className="sub">{f.fix.summary}</span></td>
+                <td className="wrap" style={{ minWidth: 220 }}>{f.fix.title}<span className="sub">{f.fix.summary}</span></td>
                 <td className="money"><span className={f.dip_after_paise !== null && f.dip_after_paise < 0 ? 'amt-out' : ''}>{rupees(f.dip_after_paise, { sign: true })}</span></td>
                 <td className="money">
                   {f.chance_after?.status === 'READY'
                     ? <span title={`${f.chance_after.n_samples} samples`}>{percent(f.chance_after.shortfall_chance?.['30'])} · {percent(f.chance_after.shortfall_chance?.['60'])}</span>
                     : <span className="faint small">{f.chance_after?.status === 'INSUFFICIENT_HISTORY' ? 'no history' : 'calculating'}</span>}
                 </td>
-                <td className="money">{f.fix.cost_paise ? <span className="amt-out">{rupees(-f.fix.cost_paise)}</span> : <span className="faint">{t('bookPage.costNone')}</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
+                <td className="money">{f.fix.cost_paise ? <span>{rupees(-f.fix.cost_paise)}</span> : <span className="faint">{t('bookPage.costNone')}</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
                 <td>{f.first_shortfall_after ? <Status tone="out">D{f.first_shortfall_after.day}</Status> : <Status tone="in">{t('bookPage.none')}</Status>}</td>
                 <td className="right"><button className="btn btn-sm btn-secondary" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void tryInEngine(f) }}>{busy === f.fix.id ? t('bookPage.running') : t('bookPage.tryInEngine')}</button></td>
               </tr>
@@ -232,71 +231,6 @@ function Fixes({ me }: { me: Me }) {
               Draft the message
             </button>
           )}
-        </div>
-      )}
-    </>
-  )
-}
-
-function Transactions() {
-  const { t } = useTranslation()
-  const [direction, setDirection] = useState('')
-  const [medium, setMedium] = useState('')
-  const ui = useUI()
-  const tx = useTransactions({ direction, medium })
-  const settle = useWrite(({ id, status }: { id: string; status: 'CLEARED' | 'BOUNCED' }) => api.patch(`/transactions/${encodeURIComponent(id)}`, { status }))
-  return (
-    <>
-      {settle.isError && <ErrorNote text={errorText(settle.error)} />}
-      <div className="row-wrap" style={{ margin: '8px 0 12px' }}>
-        <select className="select" style={{ width: 'auto' }} value={direction} onChange={(e) => setDirection(e.target.value)} aria-label={t('bookPage.directionAria')}>
-          <option value="">{t('bookPage.all')}</option><option value="IN">{t('bookPage.only', { label: t('book.ledgerIn') })}</option><option value="OUT">{t('bookPage.only', { label: t('book.ledgerOut') })}</option>
-        </select>
-        <select className="select" style={{ width: 'auto' }} value={medium} onChange={(e) => setMedium(e.target.value)} aria-label={t('common.medium')}>
-          <option value="">{t('bookPage.anyMedium')}</option>{['UPI', 'NEFT', 'RTGS', 'IMPS', 'CASH', 'CHEQUE'].map((m) => <option key={m}>{m}</option>)}
-        </select>
-        <span className="spacer" />
-        <button className="btn btn-secondary" onClick={() => ui.openPayment({})}>{t('common.recordPayment')}</button>
-        <a className="btn btn-quiet" href="/api/export/transactions.csv">{t('bookPage.exportCsv')}</a>
-      </div>
-      {tx.isLoading && <SkeletonRows />}
-      {tx.isError && <ErrorNote text={errorText(tx.error)} />}
-      {tx.data && (
-        <div className="table-wrap" style={{ maxHeight: 520, overflowY: 'auto' }} tabIndex={0} role="region" aria-label={t('bookPage.tableAria')}>
-          <table className="table">
-            <thead style={{ position: 'sticky', top: 0, background: 'var(--ground)' }}>
-              <tr>
-                <th>{t('common.date')}</th><th>{t('common.party')}</th><th>{t('common.details')}</th><th>{t('common.medium')}</th><th>{t('common.ref')}</th>
-                <th className="money money-first">{t('book.ledgerIn')}</th><th className="money">{t('book.ledgerOut')}</th><th className="money">{t('common.balance')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tx.data.rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="mono nowrap">{shortDate(r.date)} <span className="faint">{r.date.slice(2, 4)}</span></td>
-                  <td className="truncate" style={{ maxWidth: 200 }}>{r.party_name ?? <span className="faint">·</span>}</td>
-                  <td className={r.status === 'PENDING' ? 'small' : 'small truncate'} style={{ maxWidth: r.status === 'PENDING' ? 320 : 220 }}>{r.details}{r.status === 'PENDING' && <> <Status tone="wait">{t('bookPage.pending')}</Status>{' '}
-                    <button className="btn btn-sm btn-secondary" disabled={settle.isPending} aria-label={`Mark the pending ${r.medium.toLowerCase()} ${r.direction === 'IN' ? 'from' : 'to'} ${r.party_name ?? 'this party'} as cleared`}
-                      onClick={() => settle.mutate({ id: r.id, status: 'CLEARED' })}>{t('bookPage.cleared')}</button>{' '}
-                    <button className="btn btn-sm btn-quiet" disabled={settle.isPending} aria-label={`Mark the pending ${r.medium.toLowerCase()} ${r.direction === 'IN' ? 'from' : 'to'} ${r.party_name ?? 'this party'} as bounced`}
-                      onClick={() => settle.mutate({ id: r.id, status: 'BOUNCED' })}>{t('bookPage.bounced')}</button></>}{r.status === 'BOUNCED' && <> <Status tone="out">{t('bookPage.bounced')}</Status></>}</td>
-                  <td className="small">{r.medium}</td>
-                  <td className="mono small faint">{r.reference ? `${r.reference.slice(0, 6)}…` : '·'}</td>
-                  <td className="money money-first amt-in">{r.direction === 'IN' ? rupees(r.amount_paise) : ''}</td>
-                  <td className="money amt-out">{r.direction === 'OUT' ? rupees(r.amount_paise) : ''}</td>
-                  <td className="money">{rupees(r.balance_paise)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={5} className="right small muted">Totals, cleared ({tx.data.count} entries)</td>
-                <td className="money money-first"><span>{rupees(tx.data.totals.in_paise)}</span></td>
-                <td className="money"><span>{rupees(tx.data.totals.out_paise)}</span></td>
-                <td />
-              </tr>
-            </tfoot>
-          </table>
         </div>
       )}
     </>

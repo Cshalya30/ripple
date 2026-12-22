@@ -1,6 +1,6 @@
 /* Bank limit, the three answers, the stock statement. Built on the tokens only. */
-.page-title { font-size: var(--t-h1); line-height: var(--lh-h1); font-weight: 720; font-stretch: 84%; letter-spacing: -0.01em; margin: 0; }
-.answer { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.12; font-weight: 700; font-stretch: 82%; letter-spacing: -0.01em; margin: 14px 0 20px; max-width: 24ch; text-wrap: balance; }
+.page-title { font-size: var(--t-h1); line-height: var(--lh-h1); font-weight: 750; font-stretch: 78%; letter-spacing: -0.02em; margin: 0; }
+.answer { font-size: clamp(31px, 4.4vw, 52px); line-height: 1.02; font-weight: 750; font-stretch: 78%; letter-spacing: -0.02em; margin: 14px 0 20px; max-width: 24ch; text-wrap: balance; }
 .answer.bad, .facts dd.bad, .bad-text { color: var(--out); }
 .empty-start { max-width: 46ch; padding: 24px 0; display: grid; gap: 16px; justify-items: start; }
 
@@ -45,7 +45,7 @@
 .way { border-top: 1px solid var(--rule-strong); }
 .way-pick { display: grid; grid-template-columns: 92px 1fr auto; align-items: baseline; gap: 4px 16px; width: 100%; min-height: 64px; padding: 16px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .way-pick:disabled { cursor: default; color: var(--text-2); }
-.way-name { font-size: 21px; font-weight: 720; font-stretch: 84%; }
+.way-name { font-size: 21px; font-weight: 750; font-stretch: 78%; letter-spacing: -0.015em; }
 .way-line { font-size: var(--t-lead); line-height: 1.35; }
 .way-mark { font-weight: 640; color: var(--in); white-space: nowrap; }
 .way-mark.no { color: var(--text-2); }
@@ -66,7 +66,7 @@
 .tally > .lead { max-width: 60ch; margin: 8px 0 18px; }
 .tally-file { border-top: 1px solid var(--rule-strong); padding: 18px 0; }
 .tally-head { display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; flex-wrap: wrap; }
-.tally-head h2 { margin: 0; font-size: 21px; font-weight: 720; font-stretch: 84%; }
+.tally-head h2 { margin: 0; font-size: 21px; font-weight: 750; font-stretch: 78%; letter-spacing: -0.015em; }
 .tally-head p, .tally-read p { margin: 4px 0 0; }
 .tally-read { margin-top: 14px; display: grid; gap: 10px; }
 .tally-read > * { min-width: 0; }
@@ -104,9 +104,10 @@
 .clients { list-style: none; margin: 22px 0 0; padding: 0; border-bottom: 1px solid var(--rule-strong); }
 .clients li { border-top: 1px solid var(--rule-strong); }
 .clients a { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 4px 20px; align-items: baseline; padding: 16px 4px; color: inherit; text-decoration: none; }
-.client-name { font-size: 21px; font-weight: 720; font-stretch: 84%; }
+.client-name { font-size: 21px; font-weight: 750; font-stretch: 78%; letter-spacing: -0.015em; }
 .client-name small { font-size: var(--t-small); font-weight: 400; font-stretch: 100%; color: var(--text-2); }
 .client-power b, .client-used b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .client-state { grid-column: 1 / -1; display: grid; gap: 4px; }
+.client-state .status { white-space: normal; align-items: baseline; min-width: 0; }
 @media (hover: hover) { .clients a:hover { background: var(--hover); } }
 @media (max-width: 640px) { .clients a { grid-template-columns: 1fr; } }

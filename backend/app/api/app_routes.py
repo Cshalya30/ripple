@@ -1275,8 +1275,9 @@ class DraftBody(Strict):
     invoice_id: str | None = Field(default=None, max_length=160)
     fix_id: str | None = Field(default=None, max_length=80)
     tone: Literal["polite", "firm"] = "polite"
-    language: Literal["en", "ta", "hi"] = "en"
+    language: Literal["en", "ta", "hi", "kn"] = "en"
     include_msme: bool = False
+    pay_by: date | None = None  # Chase: the day the forecast needs the money
 
 
 @router.post("/messages/draft")
@@ -1304,6 +1305,9 @@ def draft_message(body: DraftBody, principal: Principal = Depends(FINANCE)):
                      days_late=str(invoice["days_overdue"]), pay_by=human_date(today() + timedelta(days=7), lang))
     if body.intent == "reminder":
         key = "reminder_overdue" if invoice["days_overdue"] > 0 else "reminder_upcoming"
+        if body.pay_by and body.pay_by >= today():
+            key = "reminder_by"
+            slots["pay_by"] = human_date(body.pay_by, lang)
     elif body.intent == "early_discount":
         params = fix["params"] if fix and fix["kind"] == "EARLY_DISCOUNT" else {"date": (today() + timedelta(days=7)).isoformat(), "discount_paise": invoice["outstanding_paise"] * fixes_service.terms(bid)["fix_discount_bp"] // 10_000}
         slots.update(pay_by=human_date(params["date"], lang), discount=rupees(params["discount_paise"]),
@@ -1339,9 +1343,9 @@ def draft_message(body: DraftBody, principal: Principal = Depends(FINANCE)):
             "template": f"{key}.{lang}.{body.tone}"}
 
 
-# ---------------------------------------------------------------- Munim
+# ---------------------------------------------------------------- Ask Ripple
 
-# Munim can answer in ten languages (the AI service writes the reply; the templates cover English, Tamil and Hindi).
+# Ripple can answer in ten languages (the AI service writes the reply; the templates cover English, Tamil, Hindi and Kannada).
 AssistantLang = Literal["en", "ta", "hi", "te", "kn", "ml", "pa", "de", "es", "zh"]
 
 

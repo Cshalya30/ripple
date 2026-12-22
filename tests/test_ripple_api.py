@@ -132,12 +132,17 @@ class DemoStoryTests(unittest.TestCase):
     def test_message_draft_uses_record_amounts(self):
         parties = {p["name"]: p for p in self.c.get("/api/parties?kind=CUSTOMER").json()["parties"]}
         kaveri = parties["Kaveri Boutique"]
-        for lang in ("en", "ta", "hi"):
+        for lang in ("en", "ta", "hi", "kn"):
             body = self.c.post("/api/messages/draft", json={"intent": "reminder", "party_id": kaveri["id"], "language": lang, "tone": "firm",
                                                            "include_msme": True}).json()
             self.assertIn("₹1,45,000", body["text"])
             self.assertIn("45", body["text"])
             self.assertTrue(body["wa_link"].startswith("https://wa.me/919800000201?text="))
+            asked = self.c.post("/api/messages/draft", json={"intent": "reminder", "party_id": kaveri["id"], "language": lang, "pay_by": "2026-10-20"}).json()
+            self.assertEqual(asked["template"], f"reminder_by.{lang}.polite")
+            self.assertIn("20 ", asked["text"])
+        past = self.c.post("/api/messages/draft", json={"intent": "reminder", "party_id": kaveri["id"], "pay_by": "2026-10-01"}).json()
+        self.assertNotIn("1 Oct", past["text"])  # a day already gone is never asked for
         wrong = self.c.post("/api/messages/draft", json={"intent": "extension", "party_id": kaveri["id"]})
         self.assertEqual(wrong.status_code, 422)
 

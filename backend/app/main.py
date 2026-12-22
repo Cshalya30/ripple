@@ -303,7 +303,7 @@ async def api_not_found(rest: str):
 NEWLINE = chr(10)
 PUBLIC_PAGES = ("login", "privacy", "terms")  # the only pages a search engine should know about
 KNOWN_PAGES = {"", "login", "setup", "privacy", "terms"}
-APP_SCREENS = {"today", "engine", "book", "khata", "orders", "inventory", "bank", "settings"}
+APP_SCREENS = {"today", "engine", "book", "khata", "orders", "inventory", "bank", "ask", "clients", "import", "settings"}
 
 
 def _public_base(request: Request) -> str:
@@ -334,7 +334,7 @@ def _page_status(path: str) -> int:
     trimmed = path.strip("/")
     if trimmed in KNOWN_PAGES:
         return 200
-    if trimmed == "app" or (trimmed.startswith("app/") and trimmed[4:].rstrip("/") in APP_SCREENS):
+    if trimmed == "app" or (trimmed.startswith("app/") and (trimmed[4:] in APP_SCREENS or re.fullmatch(r"clients/[\w-]{1,80}", trimmed[4:]))):
         return 200
     return 404
 

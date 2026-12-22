@@ -34,6 +34,8 @@ const api = async (page, method, path, body) => {
   const response = await page.request.fetch(`${BASE}/api${path}`, { method, headers: { 'X-Ripple': '1', 'Content-Type': 'application/json' }, data: body ? JSON.stringify(body) : undefined })
   return { status: response.status(), json: await response.json().catch(() => null) }
 }
+/** The screens that are not one of the five places are under More. */
+const more = async (page, name) => { await page.getByRole('button', { name: 'More' }).click(); await page.getByRole('link', { name: new RegExp(`^${name}`) }).click() }
 const ERR = /went wrong|try again|could not|couldn.t|unavailable/i
 
 await block('R1', async () => {
@@ -43,9 +45,9 @@ await block('R1', async () => {
   const msg = page.getByText('This screen hit a problem')
   await msg.waitFor({ timeout: 8000 }).catch(() => {})
   check('R1a', 'a screen crash shows the recovery message instead of a blank app', await msg.isVisible())
-  check('R1b', 'the navigation is still on screen after the crash', await page.getByRole('link', { name: 'Book' }).isVisible().catch(() => false))
+  check('R1b', 'the navigation is still on screen after the crash', await page.getByRole('link', { name: 'Collect and Pay' }).isVisible().catch(() => false))
   await page.unroute('**/api/today')
-  await page.getByRole('link', { name: 'Book' }).click({ timeout: 5000 })
+  await more(page, 'The next 90 days')
   await page.waitForSelector('text=Runway', { timeout: 10000 }).catch(() => {})
   check('R1c', 'moving to another screen clears the crash message', !(await msg.isVisible()))
   await ctx.close()
@@ -53,8 +55,8 @@ await block('R1', async () => {
 
 await block('R2', async () => {
   const { ctx, page } = await fresh()
-  await page.getByRole('button', { name: 'Munim' }).click()
-  const box = page.getByRole('textbox', { name: 'Message to Munim' })
+  await page.getByRole('link', { name: 'Ask Ripple' }).click()
+  const box = page.getByRole('textbox', { name: 'Ask Ripple' })
   await box.fill('Who owes me the most?')
   const request = page.waitForRequest((r) => r.url().includes('/api/assistant/chat'))
   await box.press('Enter')
@@ -68,8 +70,8 @@ await block('R2', async () => {
 
 await block('R3', async () => {
   const { ctx, page } = await fresh()
-  await page.getByRole('button', { name: 'Munim' }).click()
-  const box = page.getByRole('textbox', { name: 'Message to Munim' })
+  await page.getByRole('link', { name: 'Ask Ripple' }).click()
+  const box = page.getByRole('textbox', { name: 'Ask Ripple' })
   let calls = 0
   page.on('request', (r) => { if (r.url().includes('/api/assistant/chat')) calls++ })
   await box.fill('    ')
@@ -95,7 +97,7 @@ await block('R3', async () => {
 await block('R4', async () => {
   const { ctx, page } = await fresh()
   await page.route('**/api/book/summary', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":{"code":"UNAUTHENTICATED","details":null}}' }))
-  await page.getByRole('link', { name: 'Book' }).click()
+  await more(page, 'The next 90 days')
   await page.waitForURL(/\/login/, { timeout: 8000 }).catch(() => {})
   check('R4a', 'a 401 mid-session returns to the sign-in page', page.url().includes('/login'), page.url())
   await page.unroute('**/api/book/summary')
@@ -110,7 +112,7 @@ await block('R5', async () => {
   await page.getByRole('button', { name: 'Check it' }).click()
   await page.getByText('Best').first().waitFor({ timeout: 15000 }).catch(() => {})
   check('R5a', 'a recommended option is marked', await page.getByText('Best').first().isVisible())
-  await page.getByRole('button', { name: 'Show in Engine' }).first().click()
+  await page.getByRole('button', { name: 'See it day by day' }).first().click()
   await page.waitForURL(/\/app\/engine/, { timeout: 10000 }).catch(() => {})
   await page.getByText('Back to baseline').first().waitFor({ timeout: 10000 }).catch(() => {})
   check('R5b', 'the option opens as a what-if in the Engine', page.url().includes('/app/engine') && (await page.getByText('Back to baseline').count()) > 0)
@@ -130,11 +132,11 @@ await block('R6', async () => {
   await page.waitForURL(/tab=risk/, { timeout: 8000 }).catch(() => {})
   check('R6a', 'the RISK command opens Book, Risk & Finance', page.url().includes('tab=risk'), page.url())
   await page.evaluate(() => document.activeElement && document.activeElement.blur())
-  const open = async () => (await page.getByRole('textbox', { name: 'Message to Munim' }).count()) > 0
+  const open = async () => (await page.getByRole('textbox', { name: 'Ask Ripple' }).count()) > 0
   const before = await open()
   await page.keyboard.press('m')
   await page.waitForTimeout(500)
-  check('R6b', 'the M key toggles Munim', (await open()) !== before)
+  check('R6b', 'the M key opens Ask Ripple', (await open()) !== before)
   await ctx.close()
 })
 
@@ -263,7 +265,7 @@ await block('R12', async () => {
 
 await block('R13', async () => {
   const { ctx, page } = await fresh()
-  await page.getByRole('button', { name: 'Munim' }).click()
+  await page.getByRole('link', { name: 'Ask Ripple' }).click()
   const before = (await page.locator('body').innerText()).split(NL)
   await page.getByRole('button', { name: /^Speak in/ }).click()
   await page.waitForTimeout(2500)

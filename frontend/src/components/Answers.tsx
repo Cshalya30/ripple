@@ -124,7 +124,7 @@ function Act({ answer }: { answer: CashAnswer | ChaseAnswer | HoldAnswer }) {
   if (answer.kind === 'CASH') return <button className="btn btn-secondary" onClick={() => navigate('/app/book')}>{t('answers.askWay')}</button>
   if (answer.kind === 'CHASE') {
     return <div className="row-wrap">{answer.bills.map((b) => (
-      <button key={b.event_id} className="btn btn-primary" onClick={() => ui.openComposer({ partyId: b.party_id, intent: 'reminder', invoiceId: b.invoice_id })}>{t('answers.writeTo', { party: b.party_name })}</button>
+      <button key={b.event_id} className="btn btn-primary" onClick={() => ui.openComposer({ partyId: b.party_id, intent: 'reminder', invoiceId: b.invoice_id, payBy: answer.by })}>{t('answers.writeTo', { party: b.party_name })}</button>
     ))}</div>
   }
   const p = answer.purchase!

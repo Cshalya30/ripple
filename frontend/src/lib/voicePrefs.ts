@@ -8,7 +8,7 @@ interface VoicePrefs {
   voices: Partial<Record<VoiceLang, string>>
   /** Send what I said without pressing Send. */
   autoSend: boolean
-  /** After Munim speaks, listen again (hands-free). */
+  /** After Ripple speaks, listen again (hands-free). */
   conversation: boolean
   setRate: (rate: number) => void
   setVoice: (lang: VoiceLang, uri: string | null) => void

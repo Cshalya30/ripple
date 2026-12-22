@@ -4,7 +4,7 @@
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
 .dot.out { background: var(--out); }
-.dot.attention { background: var(--haldi); }
+.dot.attention { background: var(--gold); }
 .dot.ok { background: var(--in); }
 
 /* verdict */
@@ -15,9 +15,8 @@
 .guard-verdict { display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px 10px; }
 .guard-light { flex: none; width: 14px; height: 14px; margin-top: 7px; border-radius: 50%; background: var(--text-3); box-shadow: 0 0 0 4px var(--hover); }
 .level-ok .guard-light { background: var(--in); box-shadow: 0 0 10px var(--in-wash), 0 0 0 4px var(--in-wash); }
-.level-watch .guard-light { background: var(--haldi); box-shadow: 0 0 10px var(--haldi-wash), 0 0 0 4px var(--haldi-wash); }
-.level-act .guard-light { background: var(--out); box-shadow: 0 0 10px var(--out-wash), 0 0 0 4px var(--out-wash); animation: guard-pulse 2.4s var(--ease) infinite; }
-@keyframes guard-pulse { 50% { box-shadow: 0 0 16px var(--out), 0 0 0 6px var(--out-wash); } }
+.level-watch .guard-light { background: var(--gold); box-shadow: 0 0 10px var(--haldi-wash), 0 0 0 4px var(--haldi-wash); }
+.level-act .guard-light { background: var(--out); }
 .guard-headline { font-size: var(--t-h2, 1.5rem); font-weight: 600; line-height: 1.2; }
 .guard-reasons { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); }
 .guard-reasons li { margin: 2px 0; }
@@ -53,7 +52,7 @@
 .gp-link::after { content: ''; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--rule-strong); border-right: 0; }
 .gp-link.lit { background: linear-gradient(90deg, var(--haldi) 0 100%); }
 .gp-link.lit::after { border-left-color: var(--haldi); }
-.gp-link i { position: absolute; top: -2px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--haldi); opacity: 0; }
+.gp-link i { position: absolute; top: -2px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0; }
 .gp-link.lit i { animation: gp-travel 1.8s linear infinite; }
 @keyframes gp-travel { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
 html[data-motion="reduce"] .gp-link i, .reduce-motion .gp-link i { animation: none; opacity: 0; }
@@ -108,7 +107,7 @@ html[data-motion="reduce"] .f-path, .reduce-motion .f-path { animation: none; }
 .ladder-bars { position: relative; height: 12px; background: var(--hover); border-radius: 2px; overflow: hidden; }
 .ladder-plan, .ladder-cautious { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
 .ladder-plan { background: var(--haldi-wash); border-right: 2px solid var(--haldi); }
-.ladder-cautious { background: var(--haldi); opacity: 0.85; }
+.ladder-cautious { background: var(--gold); opacity: 0.85; }
 .ladder-fig { text-align: right; }
 
 .flag { padding: 10px 0; border-bottom: 1px solid var(--rule); }
@@ -129,12 +128,12 @@ html[data-motion="reduce"] .f-path, .reduce-motion .f-path { animation: none; }
 .pcheck-result { margin-top: 12px; }
 .pcheck-reco { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--haldi); background: var(--haldi-wash); border-radius: 0 var(--r-2) var(--r-2) 0; }
 .pcheck tr.best td { background: var(--haldi-wash); }
-.chip-best { margin-left: 8px; padding: 0 7px; border-radius: 9px; font: 600 10px/17px var(--font-mono); background: var(--haldi); color: var(--ground); vertical-align: 1px; }
+.chip-best { margin-left: 8px; padding: 0 7px; border-radius: 9px; font: 600 10px/17px var(--font-mono); background: var(--gold); color: var(--ground); vertical-align: 1px; }
 
 .trust { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
 @media (max-width: 900px) { .trust { grid-template-columns: minmax(0, 1fr); } }
 .trust-gauge { position: relative; height: 12px; margin: 8px 0; background: var(--hover); border-radius: 6px; overflow: hidden; }
-.trust-fill { height: 100%; background: var(--haldi); border-radius: 6px; }
+.trust-fill { height: 100%; background: var(--gold); border-radius: 6px; }
 .trust-target { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); }
 
 /* Today: one line from the engine */

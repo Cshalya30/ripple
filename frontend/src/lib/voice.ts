@@ -236,7 +236,7 @@ const ERROR_TEXT: Record<string, string> = {
 // Brave ships the SpeechRecognition API but not the Google speech service behind it, so every attempt
 // ends in a "network" error even when the connection is fine.
 const isBrave = () => typeof navigator !== 'undefined' && !!(navigator as any).brave
-const BRAVE_TEXT = "Brave does not include the speech service that voice input needs. Use Chrome or Edge to talk to Munim, or type instead."
+const BRAVE_TEXT = "Brave does not include the speech service that voice input needs. Use Chrome or Edge to talk to Ripple, or type instead."
 
 const errorText = (code: string) =>
   code === 'network' && isBrave() ? BRAVE_TEXT : ERROR_TEXT[code] ?? `Voice input stopped (${code}).`

@@ -66,6 +66,9 @@ def inventory_rows(business_id: str, run=None) -> dict[str, Any]:
                                                                "shortfall_quantity": wait["first_details"]["shortfall_quantity"]})
 
     since = (as_of - timedelta(days=30)).isoformat()
+    long_ago = (as_of - timedelta(days=60)).isoformat()
+    # "No use in 60 days" can only be said by a business whose stock use has been recorded for 60 days.
+    use_known = any(mv["qty_delta"] < 0 and mv["date"] < long_ago for mv in movements)
     rows = []
     for m in materials:
         used_30 = -sum(mv["qty_delta"] for mv in movements if mv["item_id"] == m["id"] and mv["reason"] == "PRODUCTION_USE" and mv["date"] > since and mv["date"] <= as_of.isoformat())
@@ -89,8 +92,10 @@ def inventory_rows(business_id: str, run=None) -> dict[str, Any]:
             status = "UNUSED"  # a material just added: nothing uses it yet
         elif free + on_way <= rop:
             status = "REORDER"
-        elif last_move is None or last_move < (as_of - timedelta(days=60)).isoformat():
+        elif use_known and (last_move is None or last_move < long_ago):
             status = "SLOW"
+        elif avg_use <= 0 and last_move is None:
+            status = "UNUSED"
         else:
             status = "OK"
         value = have * m["avg_cost_paise"] // (m["unit_factor"] or 1)
@@ -109,7 +114,7 @@ def inventory_rows(business_id: str, run=None) -> dict[str, Any]:
             "next_arrival": min((po["expected_arrival"] for po in incoming if po["expected_arrival"]), default=None),
             "incoming": [{"po_number": po["number"], "qty_label": _fmt(po["qty"], m), "expected_arrival": po["expected_arrival"],
                           "held": bool(po["release_after_invoice_id"])} for po in incoming],
-            "avg_daily_use_label": _fmt(avg_use, m), "avg_use_basis": basis, "days_of_cover": cover,
+            "avg_daily_use_label": _fmt(round(avg_use / (m["unit_factor"] or 1), 1) * (m["unit_factor"] or 1), m), "avg_use_basis": basis, "days_of_cover": cover,
             "reorder_point": rop, "reorder_point_label": _fmt(rop, m), "safety_days": m["reorder_safety_days"], "lead_time_days": lead,
             "status": status, "stock_value_paise": value, "avg_cost_paise": m["avg_cost_paise"],
             "main_supplier": supplier and {"id": supplier["id"], "name": supplier["name"]},

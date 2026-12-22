@@ -17,6 +17,8 @@ async function page(viewport = { width: 1440, height: 900 }) {
 }
 
 const shot = (p, name) => p.screenshot({ path: `${OUT}/${name}.png`, fullPage: false })
+/** The screens that are not one of the five places are under More. */
+const more = async (p, name) => { await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('link', { name: new RegExp(`^${name}`) }).click() }
 const step = async (name, fn) => { try { await fn() } catch (e) { errors.push(`[step ${name}] ${e.message.split('\n')[0]}`) } }
 
 const p = await page()
@@ -30,7 +32,7 @@ await shot(p, 'today')
 
 if (!only || only === 'engine') {
   await step('engine', async () => {
-    await p.getByRole('link', { name: 'Engine' }).click({ timeout: 10000 }).catch(() => p.goto(`${BASE}/app/engine`))
+    await more(p, 'Day by day')
     await p.waitForSelector('.pnode', { timeout: 15000 })
     await p.waitForTimeout(800)
     await shot(p, 'engine-network')
@@ -48,7 +50,7 @@ if (!only || only === 'engine') {
   })
 }
 await step('book', async () => {
-  await p.getByRole('link', { name: 'Book' }).click()
+  await more(p, 'The next 90 days')
   await p.waitForSelector('text=Ways to fix it', { timeout: 15000 })
   await p.waitForTimeout(6000)
   await shot(p, 'book-position')
@@ -72,7 +74,7 @@ await step('scenario', async () => {
   await shot(p, 'scenario-comparison')
 })
 await step('khata', async () => {
-  await p.getByRole('link', { name: 'Khata' }).click()
+  await p.getByRole('link', { name: 'Collect and Pay' }).click()
   await p.waitForSelector('text=Kaveri Boutique', { timeout: 15000 })
   await shot(p, 'khata')
   await p.locator('tr', { hasText: 'Kaveri Boutique' }).first().click()
@@ -90,28 +92,28 @@ await step('khata', async () => {
   await p.locator('.drawer').getByRole('button', { name: 'Close' }).click()
   await p.waitForSelector('.drawer', { state: 'detached' })
 })
-await step('munim', async () => {
-  if (!(await p.getByRole('textbox', { name: 'Message to Munim' }).count())) await p.keyboard.press('m')
-  await p.getByRole('textbox', { name: 'Message to Munim' }).fill('Why is there a dip?')
+await step('ask', async () => {
+  await p.getByRole('link', { name: 'Ask Ripple' }).click()
+  await p.getByRole('textbox', { name: 'Ask Ripple' }).fill('Why is there a dip?')
   await p.keyboard.press('Enter')
-  await p.waitForSelector('text=From engine run', { timeout: 20000 })
-  await shot(p, 'munim')
+  await p.waitForSelector('text=From your records', { timeout: 20000 })
+  await shot(p, 'ask')
 })
 await step('orders', async () => {
-  await p.getByRole('link', { name: 'Orders' }).click()
+  await p.getByRole('link', { name: 'Orders and Stock' }).click()
   await p.waitForSelector('text=SO-0109', { timeout: 15000 })
   await shot(p, 'orders')
-  await p.getByRole('tab', { name: 'Can I take this order?' }).click()
+  await p.getByRole('link', { name: 'New order?' }).click()
   await p.waitForTimeout(500)
   await shot(p, 'order-check')
 })
 await step('inventory', async () => {
-  await p.getByRole('link', { name: 'Inventory' }).click()
+  await p.getByRole('link', { name: 'Stock', exact: true }).click()
   await p.waitForSelector('text=RM-YRN-C40', { timeout: 15000 })
   await shot(p, 'inventory')
 })
 await step('settings', async () => {
-  await p.getByRole('link', { name: 'Settings' }).first().click()
+  await more(p, 'Settings')
   await p.waitForSelector('text=Money rules', { timeout: 15000 })
   await shot(p, 'settings')
 })
