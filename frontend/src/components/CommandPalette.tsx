@@ -2,6 +2,7 @@ import { Command } from 'cmdk'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { rupees } from '../lib/format'
+import { isFinance } from '../lib/roles'
 import { useParties } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me } from '../lib/types'
@@ -22,7 +23,7 @@ export function CommandPalette({ me }: { me: Me }) {
   const ui = useUI()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const finance = me.user.role !== 'SUPERVISOR'
+  const finance = isFinance(me.user.role)
   const customers = useParties('CUSTOMER', finance && ui.commandOpen)
   const suppliers = useParties('SUPPLIER', finance && ui.commandOpen)
   if (!ui.commandOpen) return null

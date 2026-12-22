@@ -5,6 +5,7 @@ import { GuardView } from '../guard/GuardView'
 import { RunwayChart, RunwayTable } from '../components/RunwayChart'
 import { Amount, ErrorNote, Section, Seg, Skeleton, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
+import { isFinance } from '../lib/roles'
 import { clock, dayDate, percent, rupees, shortDate } from '../lib/format'
 import { useBook, useFixes, useRisk, useTransactions, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
@@ -226,7 +227,7 @@ function Fixes({ me }: { me: Me }) {
             <strong>{chosen.fix.title}.</strong> {chosen.changed_events.length} events move. {chosen.snapshot_edits.length ? chosen.snapshot_edits.join(' ') : ''}
             {chosen.late_orders_after.length ? ` Late orders after: ${chosen.late_orders_after.map((o) => `${o.order_id} +${o.lateness_days}d`).join(', ')}.` : ' No late orders after.'}
           </span>
-          {chosen.fix.message && me.user.role !== 'SUPERVISOR' && (
+          {chosen.fix.message && isFinance(me.user.role) && (
             <button className="btn btn-primary" onClick={() => ui.openComposer({ partyId: chosen.fix.message!.party_id, intent: chosen.fix.message!.intent as any, fixId: chosen.fix.id })}>
               Draft the message
             </button>

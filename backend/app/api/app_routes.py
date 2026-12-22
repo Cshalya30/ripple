@@ -33,7 +33,7 @@ from ..simulation.schemas import MAX_SAFE_INTEGER, ComparisonRequest, Simulation
 from ..snapshot.builder import build_from_records, load_records, OPEN_ORDER_STAGES
 from ..services import fixes as fixes_service
 from ..services.drafts import DraftBox
-from ..services import datasheet, guard, munim, risk as risk_service, runs
+from ..services import bank, datasheet, guard, munim, risk as risk_service, runs
 from ..services.inventory import inventory_rows, movement_rows
 from ..services.messages import CUSTOMER_INTENTS, INTENTS, human_date, render, rupees, wa_link
 from ..services.position import delay_model, exposures, open_invoices, position
@@ -190,6 +190,10 @@ def get_alerts(principal: Principal = Depends(ANYONE)):
                 alerts.append({"id": f"due-{inv['id']}", "kind": "DUE_SOON", "severity": "attention", "party_name": names.get(inv["party_id"]),
                                "party_id": inv["party_id"], "amount_paise": inv["outstanding_paise"], "date": inv["due_date"],
                                "invoice": inv["number"], "link": "/app/khata"})
+        account = bank.status(bid)
+        for warning in account["warnings"] if account else []:
+            alerts.append({"id": f"bank-{warning}", "kind": "BANK", "severity": "attention" if warning in ("NO_STATEMENT", "STATEMENT_GETTING_OLD") else "out",
+                           "warning": warning, "date": account["statement"]["too_old_from"], "link": "/app/bank"})
         risk = risk_for(run)
         if risk.get("status") == "READY":
             chance = risk["shortfall_chance"]["30"]

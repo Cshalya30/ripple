@@ -1,0 +1,1 @@
+Anek (Ek Type), SIL Open Font License 1.1, https://github.com/EkType/Anek. Fixed-weight cuts of the variable fonts the website and the app use, made with fontTools. Used only for the stock statement PDF.

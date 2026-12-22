@@ -120,6 +120,12 @@ export function longDate(iso: string | null | undefined): string {
   return lang === 'kn' ? `${month} ${day}, ${name}` : `${name} ${day} ${month}`
 }
 
+/** January 2027, from 2027-01 */
+export function longMonth(period: string): string {
+  const [year, month] = period.split('-').map(Number)
+  return `${LONG_MONTHS[lang][month - 1]} ${year}`
+}
+
 export function weekday(iso: string): string {
   return WEEKDAYS[lang][parseISO(iso).getUTCDay()]
 }

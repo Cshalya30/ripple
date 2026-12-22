@@ -8,6 +8,7 @@ import { onUnauthorized } from './lib/api'
 import { setDateLanguage, setNumberFormat } from './lib/format'
 import i18n from './lib/i18n'
 import { useMe } from './lib/queries'
+import { homeFor, isFinance } from './lib/roles'
 import type { Me } from './lib/types'
 import { CookieNotice } from './components/CookieNotice'
 import { Book } from './pages/Book'
@@ -21,6 +22,7 @@ const Engine = lazy(() => import('./pages/Engine'))
 const Orders = lazy(() => import('./pages/Orders'))
 const Inventory = lazy(() => import('./pages/Inventory'))
 const Bank = lazy(() => import('./pages/Bank'))
+const Clients = lazy(() => import('./pages/Clients'))
 const Tally = lazy(() => import('./pages/Tally'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Setup = lazy(() => import('./pages/Setup'))
@@ -42,7 +44,7 @@ function applyPrefs(me: Me) {
 const TITLES: Record<string, string> = {
   '/login': 'Sign in', '/setup': 'Set up your business', '/privacy': 'Privacy', '/terms': 'Terms of use',
   '/app/today': 'Today', '/app/engine': 'Engine', '/app/book': 'Book', '/app/khata': 'Khata', '/app/orders': 'Orders',
-  '/app/inventory': 'Inventory', '/app/import': 'Tally export', '/app/bank': 'Bank and CA', '/app/settings': 'Settings',
+  '/app/inventory': 'Inventory', '/app/import': 'Tally export', '/app/bank': 'Bank and CA', '/app/settings': 'Settings', '/app/clients': 'Your clients',
 }
 const DESCRIPTIONS: Record<string, string> = {
   '/login': 'Sign in to Ripple, or open a private demo business, to see how one late payment travels through a small business.',
@@ -57,6 +59,7 @@ function PageMeta() {
   useEffect(() => {
     const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
     const known = path in TITLES
+    if (path.startsWith('/app/clients/')) { document.title = 'Stock statement · Ripple'; return }
     document.title = known ? `${TITLES[path]} · Ripple` : path === '/' ? 'Ripple' : 'Page not found · Ripple'
     document.querySelector('meta[name="description"]')?.setAttribute('content', DESCRIPTIONS[path] ?? DEFAULT_DESCRIPTION)
   }, [pathname])
@@ -76,8 +79,9 @@ function Protected() {
   useEffect(() => { if (me.data) applyPrefs(me.data) }, [me.data])
   if (me.isLoading) return <Loading />
   if (me.isError || !me.data) return <Navigate to="/login" replace />
-  const finance = me.data.user.role !== 'SUPERVISOR'
-  const home = finance ? '/app/today' : '/app/orders'
+  const finance = isFinance(me.data.user.role)
+  const ca = me.data.user.role === 'CA'
+  const home = homeFor(me.data.user.role)
   return (
     <Shell me={me.data}>
       <ErrorBoundary resetKey={location.pathname + location.search} home={home}>
@@ -88,9 +92,11 @@ function Protected() {
           {finance && <Route path="book" element={<Book me={me.data} />} />}
           {finance && <Route path="khata" element={<Khata me={me.data} />} />}
           {finance && <Route path="import" element={<Tally />} />}
-          {finance && <Route path="bank" element={<Bank />} />}
-          <Route path="orders" element={<Orders me={me.data} />} />
-          <Route path="inventory" element={<Inventory me={me.data} />} />
+          {finance && <Route path="bank" element={<Bank me={me.data} />} />}
+          {ca && <Route path="clients" element={<Clients />} />}
+          {ca && <Route path="clients/:id" element={<Clients />} />}
+          {!ca && <Route path="orders" element={<Orders me={me.data} />} />}
+          {!ca && <Route path="inventory" element={<Inventory me={me.data} />} />}
           <Route path="settings" element={<Settings me={me.data} />} />
           {!finance && <Route path="today" element={<Navigate to={home} replace />} />}
           {!finance && <Route path="engine" element={<Navigate to={home} replace />} />}

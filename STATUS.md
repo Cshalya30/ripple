@@ -8,7 +8,7 @@ Branch `finish/v5`. Nothing is pushed or deployed.
 | 2 The three answers | Done |
 | 3 Tally import | Done. **Not yet tested on a real factory's file** |
 | 4 Morning message | Done. Kannada and Hindi wording not yet checked by a fluent reader |
-| 5 CA screen | Not started |
+| 5 CA screen | Done. The statement layout has not been checked by a CA or against a bank's own form |
 | 6 App look | Not started |
 | 7 Finish the site | Not started |
 | 8 Prove it | Not started |

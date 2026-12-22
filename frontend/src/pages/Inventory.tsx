@@ -5,6 +5,7 @@ import { MaterialDialog, type MaterialRow } from '../components/MaterialDialog'
 import { RecipeDialog } from '../components/RecipeDialog'
 import { Amount, Dialog, ErrorNote, SkeletonRows, Status, StripCell } from '../components/ui'
 import { api, errorText } from '../lib/api'
+import { isFinance } from '../lib/roles'
 import { rupees, shortDate } from '../lib/format'
 import { useInventory, useMovements, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
@@ -17,7 +18,7 @@ const STATUS_LABEL: Record<string, string> = { SHORT: 'Short', REORDER: 'Reorder
 export default function Inventory({ me }: { me: Me }) {
   const [tab, setTab] = useState<Tab>('raw')
   const inv = useInventory()
-  const finance = me.user.role !== 'SUPERVISOR'
+  const finance = isFinance(me.user.role)
   const [adjust, setAdjust] = useState<any>(null)
   const [material, setMaterial] = useState<{ open: boolean; row: MaterialRow | null }>({ open: false, row: null })
   const [recipe, setRecipe] = useState<any>(null)

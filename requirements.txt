@@ -7,3 +7,4 @@ groq==1.7.0             # intake extractor and Munim
 openpyxl==3.1.5        # reads and writes Excel (Tally export, stock statement)
 defusedxml==0.7.1       # safe XML for uploaded files; openpyxl uses it too
 reportlab==5.1.3        # the stock statement as PDF
+uharfbuzz==0.57.0       # joins Kannada, Hindi and Tamil letters correctly in that PDF

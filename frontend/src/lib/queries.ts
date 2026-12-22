@@ -2,8 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import type { Guard, GuardBrief } from '../guard/types'
 import type {
-  AnswersData, BankData, DayLog, DipItem, Evaluation, Me, Network, OpenItem, PartyRow, Position, Risk, RunMeta, RunPayload, SeriesPoint, Summary,
-} from './types'
+  AnswersData, BankData, DayLog, DipItem, Evaluation, Me, Network, OpenItem, PartyRow, Position, Risk, RunMeta, RunPayload, SeriesPoint, Summary, ClientRow, Statement, StatementList } from './types'
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api.get<Me>('/me'), retry: false, staleTime: 60_000 })
 
@@ -35,6 +34,13 @@ export interface TodayData {
 export const useToday = () => useQuery({ queryKey: ['today'], queryFn: () => api.get<TodayData>('/today') })
 
 export const useBank = (enabled = true) => useQuery({ queryKey: ['bank'], queryFn: () => api.get<BankData>('/bank'), enabled })
+
+const forClient = (client?: string) => (client ? `?client=${encodeURIComponent(client)}` : '')
+export const useStatements = (client?: string) => useQuery({ queryKey: ['statements', client ?? ''], queryFn: () => api.get<StatementList>(`/statements${forClient(client)}`) })
+export const useStatement = (period: string, client?: string) =>
+  useQuery({ queryKey: ['statement', client ?? '', period], queryFn: () => api.get<Statement>(`/statements/${period}${forClient(client)}`) })
+export const useClients = () => useQuery({ queryKey: ['clients'], queryFn: () => api.get<{ clients: ClientRow[] }>('/ca/clients') })
+export const useCaAccess = (enabled: boolean) => useQuery({ queryKey: ['ca-access'], queryFn: () => api.get<{ cas: { id: string; name: string; email: string }[] }>('/ca/access'), enabled })
 
 export interface MorningText { lead: string; ways: { kind: string; name: string; line: string }[]; end: string; text: string; whatsapp: string }
 export interface MorningData {

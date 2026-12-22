@@ -48,3 +48,13 @@ Newest phase last. Each line says what was chosen and why. Change any of them; m
 - "Open in WhatsApp" opens a chat picker with the text typed in. No number is stored for it, and nothing is sent by Ripple.
 - Demo copies are skipped by the clock and get their message when somebody presses the button.
 - WhatsApp rupee prices came only from third parties, so `docs/WHATSAPP_API.md` marks them as not checked against Meta.
+
+## Phase 5: CA screen
+
+- A CA signs in with their own account (new role, CA). They see a client only after the owner adds their email on Bank and CA. They can open statements, the limit and the amount used, and nothing else.
+- One statement a month. A draft starts from the records at month end, or today for the running month. Any figure and any margin can be changed; the server works drawing power out again and the records' own figure stays visible beside a changed one.
+- Only a statement marked "given to the bank" changes the forecast. Ripple sends nothing to a bank.
+- The Excel file holds values, not formulas, so the figures are the server's and show in a phone preview. A name that starts with = is written as plain text.
+- The PDF uses the site's Anek fonts, so buyer names in Kannada, Hindi and Tamil print correctly. The files themselves are in English.
+- Every page of both files says "Draft for CA review", also after it is marked as given, because no CA signs inside Ripple.
+- "Open the sample CA desk" makes three sample clients: one in order, one with an old statement, one above drawing power.

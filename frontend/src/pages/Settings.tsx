@@ -5,6 +5,7 @@ import { DatasheetButton } from '../components/DatasheetButton'
 import { SkeletonRows, ConfirmButton, ErrorNote, Section, Seg } from '../components/ui'
 import { VoiceSettings } from '../components/VoiceSettings'
 import { api, errorText, fieldIssues } from '../lib/api'
+import { isFinance } from '../lib/roles'
 import { rupees, shortDate } from '../lib/format'
 import { useTranslation } from 'react-i18next'
 import { useMorning, useSettings, useWrite } from '../lib/queries'
@@ -27,7 +28,7 @@ function useSettingsWrite<T>(fn: (body: T) => Promise<any>) {
 }
 
 export default function Settings({ me }: { me: Me }) {
-  const finance = me.user.role !== 'SUPERVISOR'
+  const finance = isFinance(me.user.role)
   const owner = me.user.role === 'OWNER'
   const settings = useSettings(finance)
   const qc = useQueryClient()

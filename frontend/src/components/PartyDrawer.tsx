@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, errorText } from '../lib/api'
+import { isFinance } from '../lib/roles'
 import { percent, rupees, shortDate, whatsappNumber } from '../lib/format'
 import { useParty, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
@@ -128,8 +129,8 @@ export function PartyDrawer({ me }: { me: Me }) {
           </Section>
 
           <div className="row-wrap" style={{ marginTop: 24 }}>
-            {me.user.role !== 'SUPERVISOR' && <DatasheetButton target={{ kind: 'party', id: p.id, name: p.name }} label={`Download ${customer ? 'customer' : 'supplier'} datasheet (CSV)`} className="btn btn-primary" />}
-            {me.user.role !== 'SUPERVISOR' && (
+            {isFinance(me.user.role) && <DatasheetButton target={{ kind: 'party', id: p.id, name: p.name }} label={`Download ${customer ? 'customer' : 'supplier'} datasheet (CSV)`} className="btn btn-primary" />}
+            {isFinance(me.user.role) && (
               <button className="btn btn-secondary" onClick={() => { ui.selectParty(p.id); ui.setEngineView('network'); ui.openParty(null); navigate('/app/engine') }}>Show in Engine</button>
             )}
             <button className="btn btn-secondary" onClick={() => { ui.askMunim(`Tell me about ${p.name}`, { party_id: p.id }); ui.openParty(null) }}>Ask Munim about {p.name.split(' ')[0]}</button>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Amount, Dialog, ErrorNote, Section, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
+import { isFinance } from '../lib/roles'
 import { addDays, dayDate, percent, rupees, shortDate } from '../lib/format'
 import { useCatalogue, usePurchaseOrders, useSalesOrders, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
@@ -15,7 +16,7 @@ const STAGE_LABEL: Record<string, string> = { PLANNED: 'Planned', MATERIALS_READ
 export default function Orders({ me }: { me: Me }) {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') ?? 'sales'
-  const finance = me.user.role !== 'SUPERVISOR'
+  const finance = isFinance(me.user.role)
   return (
     <div className="page">
       <div className="page-head"><h1 className="h1">Orders</h1></div>

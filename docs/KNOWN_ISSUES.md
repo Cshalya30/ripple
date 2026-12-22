@@ -33,5 +33,5 @@ build and was not re-checked here. Fix each in its own pull request with a test.
 5. Add foreign keys and a real migration mechanism to the SQLite schema (or move to Postgres before running more than one replica).
 6. Move rate limits, the run cache, risk jobs and drafts out of process memory so more than one worker can run.
 7. Run Ripple Voice against a live Bolna account and fix whatever the first real call shows (see `docs/voice/`).
-8. CA-facing outputs: stock statement, drawing-power working, CMA draft.
+8. ~~CA-facing outputs: stock statement, drawing-power working.~~ Done in `finish/v5`: CA client list, monthly statement, Excel and PDF. A CA still has to check the layout. A CMA draft is not built.
 9. Upgrade to React Router 7 (item 13).

@@ -1,4 +1,4 @@
-export type Role = 'OWNER' | 'ACCOUNTANT' | 'SUPERVISOR'
+export type Role = 'OWNER' | 'ACCOUNTANT' | 'SUPERVISOR' | 'CA'
 export type Lang = 'en' | 'ta' | 'hi'
 /** Munim can talk and listen in these; screens and message drafts are written in Lang only. */
 export type AssistantLang = Lang | 'te' | 'kn' | 'ml' | 'pa' | 'de' | 'es' | 'zh'
@@ -91,6 +91,31 @@ export interface BankAccount {
   statement_max_age_months: number
   statement: { state: 'NONE' | 'OK' | 'GETTING_OLD' | 'TOO_OLD'; as_of: string | null; too_old_from: string | null; days_left: number | null }
   warnings: string[]
+}
+
+type StatementFigure = 'stock_paise' | 'unpaid_suppliers_paise' | 'debtors_paise' | 'debtors_old_paise'
+export interface StatementBill { name: string; number: string; invoice_date: string; age_days: number; amount_paise: number }
+export interface Statement extends Record<StatementFigure, number> {
+  period: string; as_of: string; status: 'DRAFT' | 'FINAL'; finalised_at: string | null; note: string | null
+  business: { name: string; owner_name: string | null; is_sample: boolean }
+  stock_margin_bps: number; debtor_margin_bps: number; debtor_age_days: number
+  net_stock_paise: number; from_stock_paise: number; from_debtors_paise: number; drawing_power_paise: number
+  limit_paise: number | null; usable_limit_paise: number | null; used_paise: number | null; room_paise: number | null; above_power_paise: number | null
+  books: Record<StatementFigure, number> | null
+  changed: StatementFigure[]
+  unvalued_items: string[]
+  lines: { stock: { name: string; qty: number; unit_factor: number; unit: string; value_paise: number }[]; suppliers: StatementBill[]; debtors: StatementBill[]; debtors_old: StatementBill[] }
+  before: ({ period: string; drawing_power_paise: number } & Record<StatementFigure, number>) | null
+}
+export interface StatementList {
+  business: { name: string; is_sample: boolean }
+  statements: { period: string; as_of: string; status: 'DRAFT' | 'FINAL'; drawing_power_paise: number; finalised_at: string | null }[]
+  can_start: string[]
+  account: BankAccount | null
+}
+export interface ClientRow {
+  id: string; name: string; owner_name: string | null; is_sample: boolean; account: BankAccount | null
+  latest: { period: string; as_of: string; status: 'DRAFT' | 'FINAL'; drawing_power_paise: number } | null
 }
 
 export interface BankData {

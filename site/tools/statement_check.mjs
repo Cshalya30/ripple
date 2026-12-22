@@ -1,0 +1,37 @@
+// The CA's path: client list, draft a month, change a figure, download both files, mark it given. Then the owner's own page. node statement_check.mjs <base> <out>
+import { chromium } from 'playwright-core'
+import { mkdirSync, statSync } from 'node:fs'
+const [base, out] = process.argv.slice(2); mkdirSync(out, { recursive: true })
+const b = await chromium.launch({ channel: 'chrome' })
+const sideways = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+await Promise.all([390, 1365].map(async (width) => {
+  const ctx = await b.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
+  const p = await ctx.newPage(); p.setDefaultTimeout(8000); const log = (...a) => console.log(width, ...a)
+  p.on('pageerror', (e) => log('ERROR', e.message)); p.on('console', (m) => m.type() === 'error' && !/401/.test(m.text()) && log('console', m.text()))
+  await p.goto(`${base}/login`)
+  await p.getByRole('button', { name: 'Open the sample CA desk' }).click()
+  await p.waitForSelector('.clients a')
+  log('clients', (await p.locator('.clients a').allInnerTexts()).map((x) => x.replace(/\n+/g, ' / ')).join(' || '), 'sideways', await sideways(p))
+  await p.screenshot({ path: `${out}/clients-${width}.png`, fullPage: true })
+  await p.locator('.clients a', { hasText: 'Sample client 2' }).click()
+  await p.getByRole('button', { name: 'Draft January 2027' }).click()
+  await p.waitForSelector('.sheet >> text=Draft for CA review')
+  log('draft', await p.textContent('.sheet .answer'))
+  await p.screenshot({ path: `${out}/draft-${width}.png`, fullPage: true })
+  await p.getByLabel('Stock', { exact: true }).fill('14,00,000')
+  await p.getByRole('button', { name: 'Save changes' }).click()
+  await p.waitForSelector('text=The records say'); log('changed', await p.textContent('.sheet .answer'), '|', await p.textContent('.sheet .notice'))
+  await p.screenshot({ path: `${out}/changed-${width}.png`, fullPage: true })
+  for (const kind of ['Excel', 'PDF']) {
+    const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('link', { name: `Download ${kind}` }).click()])
+    const to = `${out}/${width}-${d.suggestedFilename()}`; await d.saveAs(to); log(d.suggestedFilename(), statSync(to).size)
+  }
+  await p.getByRole('button', { name: 'Mark as given to the bank' }).click(); await p.getByRole('button', { name: /Press again/ }).click()
+  await p.waitForSelector('text=Marked as given to the bank'); log('final, sideways', await sideways(p))
+  await p.screenshot({ path: `${out}/final-${width}.png`, fullPage: true })
+  await ctx.clearCookies(); await p.goto(`${base}/login`)
+  await p.getByRole('button', { name: 'Open the sample factory' }).click(); await p.waitForSelector('.way-pick')
+  await p.goto(`${base}/app/bank`); await p.waitForSelector('.sheet'); await p.waitForTimeout(400)
+  await p.screenshot({ path: `${out}/owner-${width}.png`, fullPage: true }); log('owner sideways', await sideways(p))
+}))
+await b.close()

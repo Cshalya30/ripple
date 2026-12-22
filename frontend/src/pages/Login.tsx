@@ -6,6 +6,7 @@ import { Logo } from '../components/Glyph'
 import { LoginRipple } from '../components/LoginRipple'
 import { ErrorNote } from '../components/ui'
 import { api, errorText } from '../lib/api'
+import { homeFor } from '../lib/roles'
 import type { Me } from '../lib/types'
 
 export function Login() {
@@ -17,6 +18,7 @@ export function Login() {
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
   const [name, setName] = useState('')
   const [signup, setSignup] = useState(false)
+  const [ca, setCa] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState<'login' | 'signup' | 'demo' | null>(null)
@@ -27,7 +29,7 @@ export function Login() {
     // After a session ended mid-use, go back to the page the person was on. Only an internal /app path from router state is accepted.
     const from = (location.state as { from?: unknown } | null)?.from
     const back = typeof from === 'string' && /^\/app\/[a-z]/.test(from) ? from : null
-    navigate(destination ?? back ?? (me.user.role === 'SUPERVISOR' ? '/app/orders' : '/app/today'))
+    navigate(destination ?? back ?? homeFor(me.user.role))
   }
 
   const createAccount = async (e: React.FormEvent) => {
@@ -35,8 +37,8 @@ export function Login() {
     setBusy('signup')
     setError(null)
     try {
-      const me = await api.post<Me>('/auth/signup', { name: name.trim(), email: email.trim(), password, password_confirmation: passwordConfirmation })
-      done(me, '/setup')
+      const me = await api.post<Me>('/auth/signup', { name: name.trim(), email: email.trim(), password, password_confirmation: passwordConfirmation, kind: ca ? 'CA' : 'OWNER' })
+      done(me, ca ? '/app/clients' : '/setup')
     } catch (err) {
       setError(err)
     } finally {
@@ -57,7 +59,7 @@ export function Login() {
     }
   }
 
-  const demo = async (sample: 'factory' | 'factory-empty' | 'fabrics', to?: string) => {
+  const demo = async (sample: 'factory' | 'factory-empty' | 'fabrics' | 'ca', to?: string) => {
     setBusy('demo')
     setError(null)
     try {
@@ -75,8 +77,15 @@ export function Login() {
       <main className="login-content" style={{ width: 'min(360px, 100%)' }}>
         <div className="login-logo" style={{ marginBottom: 28 }}><Logo /></div>
         <h1 className="h1">{signup ? 'Create your account' : 'Sign in'}</h1>
-        <p className="muted" style={{ marginTop: 6 }}>{signup ? 'Create your owner account, then tell Ripple about your business.' : 'See how one late payment travels through your business, before it does.'}</p>
+        <p className="muted" style={{ marginTop: 6 }}>{signup ? ca ? 'Create your CA account. Owners then add you using this email.' : 'Create your owner account, then tell Ripple about your business.' : 'See how one late payment travels through your business, before it does.'}</p>
         <form className="stack" style={{ gap: 14, marginTop: 20 }} onSubmit={signup ? createAccount : login}>
+          {signup && (
+            <fieldset className="plain-set" style={{ borderTop: 0, padding: 0, gap: 4 }}>
+              <legend className="field-label">I am</legend>
+              <label className="check"><input type="radio" name="kind" checked={!ca} onChange={() => setCa(false)} /> a business owner</label>
+              <label className="check"><input type="radio" name="kind" checked={ca} onChange={() => setCa(true)} /> a CA with clients</label>
+            </fieldset>
+          )}
           {signup && (
             <label className="field">
               <span className="field-label">Your name</span>
@@ -144,6 +153,7 @@ export function Login() {
         <div className="stack" style={{ gap: 10 }}>
           <button className="btn btn-primary" onClick={() => void demo('factory-empty', '/app/import')} disabled={busy !== null}>{busy === 'demo' ? 'Opening' : 'Try it with a sample Tally export'}</button>
           <button className="btn btn-secondary" onClick={() => void demo('factory')} disabled={busy !== null}>Open the sample factory</button>
+          <button className="btn btn-secondary" onClick={() => void demo('ca', '/app/clients')} disabled={busy !== null}>Open the sample CA desk</button>
           <button className="btn btn-quiet" onClick={() => void demo('fabrics')} disabled={busy !== null}>Open demo business: Mahalakshmi Fabrics</button>
         </div>
         <p className="small muted" style={{ marginTop: 8 }}>Everything in these is made up. You get your own copy, deleted after 24 hours.</p>

@@ -11,9 +11,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..core import auth
-from ..core.auth import ANYONE, SHARED_DEMO_BUSINESS, Principal, client_ip, limiter
+from ..core.auth import SIGNED_IN, SHARED_DEMO_BUSINESS, Principal, client_ip, limiter
 from ..core.db import delete_business_data, execute, insert, now_iso, query, query_one, today, tx, update
-from ..records.sample_factory import seed_sample_factory
+from ..records.sample_factory import seed_sample_ca, seed_sample_factory
 from ..records.seed import seed_business
 from ..services import demo as demo_service
 
@@ -51,6 +51,7 @@ class SignupBody(Strict):
     email: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=8, max_length=200)
     password_confirmation: str = Field(min_length=8, max_length=200)
+    kind: Literal["OWNER", "CA"] = "OWNER"
 
     @field_validator("name", mode="before")
     @classmethod
@@ -107,6 +108,7 @@ def cleanup_sandboxes() -> int:
         with tx() as conn:
             delete_business_data(conn, row["id"])
             conn.execute("DELETE FROM session WHERE business_id = ?", (row["id"],))
+            conn.execute("DELETE FROM ca_access WHERE business_id = ? OR user_id IN (SELECT id FROM user WHERE business_id = ?)", (row["id"], row["id"]))
             conn.execute("DELETE FROM user WHERE business_id = ?", (row["id"],))
             conn.execute("DELETE FROM business WHERE id = ?", (row["id"],))
     execute("DELETE FROM session WHERE expires_at < ?", (now_iso(),))
@@ -120,7 +122,7 @@ def me_payload(principal: Principal) -> dict[str, Any]:
         "prefs": principal.prefs,
         "business": {
             "name": business["name"], "owner_name": business["owner_name"], "udyam_number": business["udyam_number"],
-            "msme_category": business["msme_category"], "safety_buffer_paise": business["safety_buffer_paise"] if principal.role != "SUPERVISOR" else None,
+            "msme_category": business["msme_category"], "safety_buffer_paise": business["safety_buffer_paise"] if principal.role in ("OWNER", "ACCOUNTANT") else None,
             "horizon_days": business["horizon_days"], "is_sandbox": bool(business["is_sandbox"]), "is_sample": bool(business["is_sample"]), "gstin": business["gstin"],
         },
         "today": today().isoformat(),
@@ -161,7 +163,8 @@ def signup(body: SignupBody, request: Request, response: Response):
         try:
             insert(conn, "business", {
                 "id": business_id,
-                "name": "My business",
+                "name": "My clients" if body.kind == "CA" else "My business",
+                "morning_enabled": body.kind != "CA",
                 "owner_name": body.name,
                 "safety_buffer_paise": 0,
                 "default_customer_terms_days": 30,
@@ -178,7 +181,7 @@ def signup(body: SignupBody, request: Request, response: Response):
                 "email": body.email,
                 "password_hash": auth.hash_password(body.password),
                 "name": body.name,
-                "role": "OWNER",
+                "role": body.kind,
                 "prefs_json": "{}",
                 "created_at": timestamp,
                 "updated_at": timestamp,
@@ -190,14 +193,15 @@ def signup(body: SignupBody, request: Request, response: Response):
 
     user = query_one("SELECT * FROM user WHERE id = ?", (user_id,))
     auth.create_session(response, request, user)
-    principal = Principal(user_id, business_id, "OWNER", body.email, body.name, dict(auth.DEFAULT_PREFS), False)
+    principal = Principal(user_id, business_id, body.kind, body.email, body.name, dict(auth.DEFAULT_PREFS), False)
     return me_payload(principal)
 
 
 @router.post("/auth/demo")
-def demo(request: Request, response: Response, sample: Literal["fabrics", "factory", "factory-empty"] = "fabrics"):
+def demo(request: Request, response: Response, sample: Literal["fabrics", "factory", "factory-empty", "ca"] = "fabrics"):
     """A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.
-    `factory-empty` is the same factory before its Tally export goes in: orders and a bank limit, but no open bills and no stock."""
+    `factory-empty` is the same factory before its Tally export goes in: orders and a bank limit, but no open bills and no stock.
+    `ca` is a CA's desk with three sample clients."""
     limiter.check(f"demo:{client_ip(request)}", 6, 60)
     limiter.check("demo:global", 120, 3600)
     cleanup_sandboxes()
@@ -207,16 +211,18 @@ def demo(request: Request, response: Response, sample: Literal["fabrics", "facto
     business_id = f"sbx-{secrets.token_hex(6)}"
     user_id = f"u-{secrets.token_hex(6)}"
     with tx() as conn:
-        if sample == "fabrics":
+        if sample == "ca":
+            business_id = seed_sample_ca(conn, business_id, user_id, today())
+        elif sample == "fabrics":
             seed_business(conn, business_id, today(), is_sandbox=True)
         else:
             seed_sample_factory(conn, business_id, today(), is_sandbox=True, books=sample == "factory")
         insert(conn, "user", {"id": user_id, "business_id": business_id, "email": f"{business_id}@sandbox.ripple",
-                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": "Sample owner" if sample != "fabrics" else "Meera Sundaram",
-                              "role": "OWNER", "prefs_json": "{}"})
+                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": {"fabrics": "Meera Sundaram", "ca": "Sample CA"}.get(sample, "Sample owner"),
+                              "role": "CA" if sample == "ca" else "OWNER", "prefs_json": "{}"})
     user = query_one("SELECT * FROM user WHERE id = ?", (user_id,))
     auth.create_session(response, request, user)
-    principal = Principal(user_id, business_id, "OWNER", user["email"], user["name"], dict(auth.DEFAULT_PREFS), True)
+    principal = Principal(user_id, business_id, user["role"], user["email"], user["name"], dict(auth.DEFAULT_PREFS), True)
     return me_payload(principal)
 
 
@@ -227,18 +233,18 @@ def logout(request: Request, response: Response):
 
 
 @router.post("/auth/logout-all")
-def logout_all(request: Request, response: Response, principal: Principal = Depends(ANYONE)):
+def logout_all(request: Request, response: Response, principal: Principal = Depends(SIGNED_IN)):
     auth.end_session(request, response, everywhere=True)
     return {"ok": True}
 
 
 @router.get("/me")
-def me(principal: Principal = Depends(ANYONE)):
+def me(principal: Principal = Depends(SIGNED_IN)):
     return me_payload(principal)
 
 
 @router.put("/me/prefs")
-def put_prefs(body: PrefsBody, principal: Principal = Depends(ANYONE)):
+def put_prefs(body: PrefsBody, principal: Principal = Depends(SIGNED_IN)):
     prefs = {**principal.prefs, **body.model_dump(exclude_none=True)}
     with tx() as conn:
         conn.execute("UPDATE user SET prefs_json = ?, updated_at = ? WHERE id = ?", (json.dumps(prefs), now_iso(), principal.user_id))
@@ -247,6 +253,6 @@ def put_prefs(body: PrefsBody, principal: Principal = Depends(ANYONE)):
 
 
 @router.get("/sessions")
-def sessions(principal: Principal = Depends(ANYONE)):
+def sessions(principal: Principal = Depends(SIGNED_IN)):
     rows = query("SELECT created_at, expires_at, user_agent FROM session WHERE user_id = ? ORDER BY created_at DESC", (principal.user_id,))
     return {"sessions": rows}

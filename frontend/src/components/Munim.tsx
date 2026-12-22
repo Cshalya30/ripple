@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { api, errorText } from '../lib/api'
+import { isFinance } from '../lib/roles'
 import { clock } from '../lib/format'
 import { useUI, type MunimContext } from '../lib/store'
 import type { EngineView } from '../lib/store'
@@ -54,7 +55,7 @@ export function MunimPanel({ me }: { me: Me }) {
   const [lang, setLang] = useState<AssistantLang>(me.prefs.language_assistant)
   const endRef = useRef<HTMLDivElement>(null)
   const textRef = useRef('')
-  const finance = me.user.role !== 'SUPERVISOR'
+  const finance = isFinance(me.user.role)
   const readAloud = me.prefs.read_aloud
 
   const speaker = useSpeaker(lang as VoiceLang)

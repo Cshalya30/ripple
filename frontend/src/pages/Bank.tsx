@@ -2,17 +2,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LimitChart } from '../components/LimitChart'
-import { Dialog, ErrorNote, Section, Skeleton, Status } from '../components/ui'
+import { Statements } from '../components/Statements'
+import { ConfirmButton, Dialog, ErrorNote, Section, Skeleton, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { dayDate, rupees, shortDate } from '../lib/format'
-import { useBank, useWrite } from '../lib/queries'
+import { useBank, useCaAccess, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
-import type { BankAccount, BankData } from '../lib/types'
+import type { BankAccount, BankData, Me } from '../lib/types'
 import { parseMoney, parsePercentToBps, parseWhole } from '../lib/validate'
 
 const plain = (paise: number) => rupees(paise).replace('₹', '')
 
-export default function Bank() {
+export default function Bank({ me }: { me: Me }) {
   const { t } = useTranslation()
   const bank = useBank()
   const [editing, setEditing] = useState(false)
@@ -28,9 +29,35 @@ export default function Bank() {
           <button className="btn btn-primary" onClick={() => setEditing(true)}>{t('bank.add')}</button>
         </div>
       )}
+      <Statements />
       <p><Link className="btn btn-secondary" to="/app/import">{t('tally.open')}</Link></p>
+      {me.user.role === 'OWNER' && <YourCa />}
       {editing && <BankForm data={d} onClose={() => setEditing(false)} />}
     </div>
+  )
+}
+
+/** Who outside the business may open the statements. */
+function YourCa() {
+  const { t } = useTranslation()
+  const toast = useUI((s) => s.toast)
+  const access = useCaAccess(true)
+  const [email, setEmail] = useState('')
+  const add = useWrite((body: object) => api.post('/ca/access', body))
+  const remove = useWrite((id: string) => api.del(`/ca/access/${encodeURIComponent(id)}`))
+  return (
+    <Section title={t('ca.yours')}>
+      <p style={{ maxWidth: '62ch' }}>{t('ca.yoursWhy')}</p>
+      {access.data?.cas.map((c) => (
+        <p key={c.id} className="row-wrap"><span><b>{c.name}</b> {c.email}</span>
+          <ConfirmButton label={t('ca.remove')} confirmLabel={t('ca.removeSure')} disabled={remove.isPending} onConfirm={() => remove.mutate(c.id)} /></p>
+      ))}
+      <form className="row-wrap" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); add.mutate({ email: email.trim() }, { onSuccess: () => { setEmail(''); toast(t('ca.added')) } }) }}>
+        <label className="field" style={{ flex: '1 1 240px', maxWidth: 360 }}><span className="field-label">{t('ca.email')}</span><input className="input" type="email" autoComplete="off" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <button className="btn btn-secondary" disabled={add.isPending}>{t('ca.add')}</button>
+      </form>
+      {(add.isError || remove.isError || access.isError) && <ErrorNote text={errorText(add.error ?? remove.error ?? access.error)} />}
+    </Section>
   )
 }
 

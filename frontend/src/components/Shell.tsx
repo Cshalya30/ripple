@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
+import { homeFor, isFinance } from '../lib/roles'
 import { clock, dayDate, daysBetween, rupees, shortDate } from '../lib/format'
 import { useAlerts, useMe, useRisk, useRun } from '../lib/queries'
 import { useUI } from '../lib/store'
@@ -24,6 +25,7 @@ import { VoiceCallDialog } from './VoiceCallDialog'
 import { Status, Toasts } from './ui'
 
 const NAV = [
+  { to: '/app/clients', key: 'clients', icon: BankGlyph, roles: ['CA'] },
   { to: '/app/today', key: 'today', icon: CalendarCheck, roles: ['OWNER', 'ACCOUNTANT'] },
   { to: '/app/engine', key: 'engine', icon: GraphIcon, roles: ['OWNER', 'ACCOUNTANT'] },
   { to: '/app/book', key: 'book', icon: BookOpen, roles: ['OWNER', 'ACCOUNTANT'] },
@@ -37,11 +39,13 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
   const { t } = useTranslation()
   const ui = useUI()
   const location = useLocation()
-  const finance = me.user.role !== 'SUPERVISOR'
+  const finance = isFinance(me.user.role)
+  const ca = me.user.role === 'CA'
   const engineRoute = location.pathname.startsWith('/app/engine')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ca) return
       const target = e.target as HTMLElement
       const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable
       if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
@@ -53,17 +57,17 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [ui])
+  }, [ui, ca])
 
   return (
     <div className={`app${ui.railCollapsed ? ' rail-collapsed' : ''}${engineRoute ? ' engine-route' : ''}`}>
       <aside className="rail" aria-label={t('shell.mainAria')}>
-        <Link to={finance ? '/app/today' : '/app/orders'} className="rail-brand" aria-label={t('shell.homeAria')}><Logo /></Link>
+        <Link to={homeFor(me.user.role)} className="rail-brand" aria-label={t('shell.homeAria')}><Logo /></Link>
         <nav>
           {NAV.filter((n) => (n.roles as readonly string[]).includes(me.user.role)).map((n) => (
             <NavLink key={n.to} to={n.to} className="rail-link" aria-current={location.pathname.startsWith(n.to) ? 'page' : undefined}>
               <n.icon size={20} />
-              <span className="rail-text">{n.key === 'bank' ? t('bank.title') : t(`nav.${n.key}`)}</span>
+              <span className="rail-text">{n.key === 'bank' ? t('bank.title') : n.key === 'clients' ? t('ca.title') : t(`nav.${n.key}`)}</span>
             </NavLink>
           ))}
           <NavLink to="/app/settings" className="rail-link show-mobile" aria-current={location.pathname.startsWith('/app/settings') ? 'page' : undefined}>
@@ -86,11 +90,11 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
       <header className="topbar">
         <div className="topbar-biz">
           <strong className="truncate">{me.business.name}</strong>
-          <span>{dayDate(me.today)} · {t('shell.day', { day: ui.scenario || engineRoute ? ui.day : 0 })}</span>
+          <span>{dayDate(me.today)} {!ca && <> · {t('shell.day', { day: ui.scenario || engineRoute ? ui.day : 0 })}</>}</span>
         </div>
-        <button className="cmdline" onClick={() => ui.setCommandOpen(true)} aria-label={t('shell.commandAria')}>
+        {!ca && <button className="cmdline" onClick={() => ui.setCommandOpen(true)} aria-label={t('shell.commandAria')}>
           <span className="prompt">›</span><span className="truncate">ENG, BOOK, PAY KAVERI, DAY 34</span><kbd>/</kbd>
-        </button>
+        </button>}
         <span className="spacer" />
         {ui.scenario && (
           <span className="scenario-chip" role="status">
@@ -99,16 +103,16 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
           </span>
         )}
         {finance && <AlertsMenu />}
-        <button className={`btn btn-sm ${ui.munimOpen ? 'btn-secondary' : 'btn-quiet'}`} onClick={() => ui.setMunimOpen(!ui.munimOpen)} aria-pressed={ui.munimOpen}>
+        {!ca && <button className={`btn btn-sm ${ui.munimOpen ? 'btn-secondary' : 'btn-quiet'}`} onClick={() => ui.setMunimOpen(!ui.munimOpen)} aria-pressed={ui.munimOpen}>
           <Glyph name="NIB" /> <span className="hide-mobile">Munim</span>
-        </button>
+        </button>}
       </header>
 
       <main className={`main${engineRoute ? '' : ' density-simple'}`} id="main">{children}</main>
-      {ui.munimOpen && <aside className="munim-dock density-simple" aria-label="Munim"><MunimPanel me={me} /></aside>}
-      {finance ? <FinanceStatusBar /> : <footer className="statusbar">{t('shell.supervisorFooter')}</footer>}
+      {!ca && ui.munimOpen && <aside className="munim-dock density-simple" aria-label="Munim"><MunimPanel me={me} /></aside>}
+      {finance ? <FinanceStatusBar /> : ca ? null : <footer className="statusbar">{t('shell.supervisorFooter')}</footer>}
 
-      <CommandPalette me={me} />
+      {!ca && <CommandPalette me={me} />}
       {finance && <Composer />}
       {finance && <PaymentDialog />}
       {finance && <VoiceCallDialog />}
@@ -173,6 +177,8 @@ function alertText(a: any, t: TFunction): ReactNode {
       return <><Status tone="out">{t('alerts.short')}</Status> {a.material}{a.orders?.length ? t('alerts.forOrders', { orders: a.orders.join(', ') }) : ''}</>
     case 'RISK':
       return <><Status tone={a.severity === 'out' ? 'out' : 'attn'}>{t('alerts.risk')}</Status> {t('alerts.riskChance', { percent: Math.round(a.chance * 100) })}</>
+    case 'BANK':
+      return <Status tone={a.severity === 'out' ? 'out' : 'attn'}>{t(`bank.warn_${a.warning}`, { date: dayDate(a.date) })}</Status>
     default:
       return a.kind
   }

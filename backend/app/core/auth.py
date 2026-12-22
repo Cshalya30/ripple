@@ -20,7 +20,7 @@ from .db import execute, get_conn, insert, now_iso, query_one
 
 COOKIE = "ripple_session"
 SESSION_DAYS = 7
-ROLES = ("OWNER", "ACCOUNTANT", "SUPERVISOR")
+ROLES = ("OWNER", "ACCOUNTANT", "SUPERVISOR", "CA")
 
 # The one credentialed demo business, seeded at startup. Everyone who can sign in to its three accounts shares it.
 SHARED_DEMO_BUSINESS = "mahalakshmi"
@@ -136,7 +136,8 @@ def require(*roles: str) -> Callable[[Request], Principal]:
 
 
 FINANCE = require("OWNER", "ACCOUNTANT")
-ANYONE = require("OWNER", "ACCOUNTANT", "SUPERVISOR")
+ANYONE = require("OWNER", "ACCOUNTANT", "SUPERVISOR")  # the business's own people
+SIGNED_IN = require()  # them and a CA, who sees nothing of a business except through ca_routes.py
 OWNER = require("OWNER")
 
 

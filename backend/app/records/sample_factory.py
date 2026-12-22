@@ -133,3 +133,22 @@ def seed_sample_factory(conn: sqlite3.Connection, business_id: str, anchor: date
         debtor_age_days=90, drawing_power_paise=42_00_000 * R, books_json={}, note="Sample statement", status="FINAL", finalised_at=last.isoformat())
     conn.execute("UPDATE business SET opening_balance_paise = ?, opening_balance_date = ? WHERE id = ?",
                  (-USED_TODAY * R - net, (date.fromisoformat(txns[0]["date"]) - timedelta(days=1)).isoformat(), business_id))
+
+
+def seed_sample_ca(conn: sqlite3.Connection, prefix: str, user_id: str, anchor: date) -> str:
+    """A CA's desk with three made-up clients: one in order, one whose last statement is too old, one using more than its drawing power."""
+    firm = f"{prefix}-ca"
+    insert(conn, "business", {"id": firm, "name": "Sample CA desk", "owner_name": "Sample CA", "safety_buffer_paise": 0, "default_customer_terms_days": 45,
+                              "default_supplier_terms_days": 45, "horizon_days": 90, "opening_balance_paise": 0, "is_sandbox": True, "is_sample": 1, "morning_enabled": 0})
+    for i, name in enumerate(["Sample factory", "Sample client 2", "Sample client 3"], 1):
+        client = f"{prefix}-c{i}"
+        seed_sample_factory(conn, client, anchor, is_sandbox=True, name=name)
+        insert(conn, "ca_access", {"id": f"{client}-access", "user_id": user_id, "business_id": client})
+        if i == 2:
+            old = anchor.replace(day=1)
+            for _ in range(4):  # the last day of the month four months back
+                old = old.replace(day=1) - timedelta(days=1)
+            conn.execute("UPDATE stock_statement SET period = ?, as_of = ? WHERE business_id = ?", (old.strftime("%Y-%m"), old.isoformat(), client))
+        if i == 3:  # stock 14 lakh, suppliers 8 lakh: 4.5 lakh from stock and 27 lakh from debtors
+            conn.execute("UPDATE stock_statement SET stock_paise = ?, drawing_power_paise = ? WHERE business_id = ?", (14_00_000 * R, 31_50_000 * R, client))
+    return firm

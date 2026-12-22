@@ -3577,6 +3577,22 @@
     "title": "SetupPatchBody",
     "type": "object"
    },
+   "ShareBody": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Email",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email"
+    ],
+    "title": "ShareBody",
+    "type": "object"
+   },
    "SignupBody": {
     "additionalProperties": false,
     "properties": {
@@ -3584,6 +3600,15 @@
       "maxLength": 200,
       "minLength": 3,
       "title": "Email",
+      "type": "string"
+     },
+     "kind": {
+      "default": "OWNER",
+      "enum": [
+       "OWNER",
+       "CA"
+      ],
+      "title": "Kind",
       "type": "string"
      },
      "name": {
@@ -3751,6 +3776,132 @@
      "stage"
     ],
     "title": "StageBody",
+    "type": "object"
+   },
+   "StartBody": {
+    "additionalProperties": false,
+    "properties": {
+     "period": {
+      "maxLength": 7,
+      "minLength": 7,
+      "title": "Period",
+      "type": "string"
+     }
+    },
+    "required": [
+     "period"
+    ],
+    "title": "StartBody",
+    "type": "object"
+   },
+   "StatementBody": {
+    "additionalProperties": false,
+    "properties": {
+     "debtor_age_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Debtor Age Days"
+     },
+     "debtor_margin_bps": {
+      "anyOf": [
+       {
+        "maximum": 10000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Debtor Margin Bps"
+     },
+     "debtors_old_paise": {
+      "anyOf": [
+       {
+        "maximum": 9000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Debtors Old Paise"
+     },
+     "debtors_paise": {
+      "anyOf": [
+       {
+        "maximum": 9000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Debtors Paise"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "stock_margin_bps": {
+      "anyOf": [
+       {
+        "maximum": 10000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock Margin Bps"
+     },
+     "stock_paise": {
+      "anyOf": [
+       {
+        "maximum": 9000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock Paise"
+     },
+     "unpaid_suppliers_paise": {
+      "anyOf": [
+       {
+        "maximum": 9000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unpaid Suppliers Paise"
+     }
+    },
+    "title": "StatementBody",
     "type": "object"
    },
    "SupplierInstalment": {
@@ -4038,7 +4189,7 @@
   },
   "/api/auth/demo": {
    "post": {
-    "description": "A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.\n`factory-empty` is the same factory before its Tally export goes in: orders and a bank limit, but no open bills and no stock.",
+    "description": "A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.\n`factory-empty` is the same factory before its Tally export goes in: orders and a bank limit, but no open bills and no stock.\n`ca` is a CA's desk with three sample clients.",
     "operationId": "demo_api_auth_demo_post",
     "parameters": [
      {
@@ -4050,7 +4201,8 @@
        "enum": [
         "fabrics",
         "factory",
-        "factory-empty"
+        "factory-empty",
+        "ca"
        ],
        "title": "Sample",
        "type": "string"
@@ -4262,6 +4414,110 @@
      }
     },
     "summary": "Book Summary"
+   }
+  },
+  "/api/ca/access": {
+   "get": {
+    "operationId": "get_access_api_ca_access_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Access"
+   },
+   "post": {
+    "description": "Let a CA who already has a Ripple CA account open this business's statements.",
+    "operationId": "give_access_api_ca_access_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShareBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Give Access"
+   }
+  },
+  "/api/ca/access/{user_id}": {
+   "delete": {
+    "operationId": "take_access_api_ca_access__user_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Take Access"
+   }
+  },
+  "/api/ca/clients": {
+   "get": {
+    "operationId": "get_clients_api_ca_clients_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Clients"
    }
   },
   "/api/catalogue": {
@@ -6428,6 +6684,355 @@
      }
     },
     "summary": "Setup Draft"
+   }
+  },
+  "/api/statements": {
+   "get": {
+    "operationId": "get_statements_api_statements_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "client",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Client"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Statements"
+   },
+   "post": {
+    "operationId": "start_statement_api_statements_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "client",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Client"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Statement"
+   }
+  },
+  "/api/statements/{period}": {
+   "get": {
+    "operationId": "get_statement_api_statements__period__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "period",
+      "required": true,
+      "schema": {
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "client",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Client"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Statement"
+   },
+   "put": {
+    "operationId": "put_statement_api_statements__period__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "period",
+      "required": true,
+      "schema": {
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "client",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Client"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatementBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Statement"
+   }
+  },
+  "/api/statements/{period}/file.{kind}": {
+   "get": {
+    "operationId": "statement_file_api_statements__period__file__kind__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "period",
+      "required": true,
+      "schema": {
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "enum": [
+        "xlsx",
+        "pdf"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "client",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Client"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Statement File"
+   }
+  },
+  "/api/statements/{period}/{step}": {
+   "post": {
+    "operationId": "move_statement_api_statements__period___step__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "period",
+      "required": true,
+      "schema": {
+       "title": "Period",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "step",
+      "required": true,
+      "schema": {
+       "enum": [
+        "reread",
+        "final",
+        "reopen"
+       ],
+       "title": "Step",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "client",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Client"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Move Statement"
    }
   },
   "/api/stock-movements": {
