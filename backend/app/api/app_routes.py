@@ -965,6 +965,21 @@ def patch_purchase_order(po_id: str, body: POStatusBody, principal: Principal = 
     return for_role(principal, {"order": po})
 
 
+class MovePurchaseBody(Strict):
+    to: Date
+
+
+@router.post("/purchase-orders/{po_id}/move")
+def move_purchase_order(po_id: str, body: MovePurchaseBody, principal: Principal = Depends(FINANCE)):
+    """Hold a purchase: a prepaid one moves its payment date, one on credit moves its delivery date."""
+    try:
+        po = repo.move_po(principal.business_id, po_id, body.to)
+    except repo.RecordError as exc:
+        raise _error(exc) from exc
+    after_write(principal.business_id)
+    return {"order": po}
+
+
 class NewSalesOrder(Strict):
     customer_id: str = Id
     product_id: str = Id
@@ -1284,11 +1299,11 @@ def draft_message(body: DraftBody, principal: Principal = Depends(FINANCE)):
     if body.intent == "reminder":
         key = "reminder_overdue" if invoice["days_overdue"] > 0 else "reminder_upcoming"
     elif body.intent == "early_discount":
-        params = fix["params"] if fix and fix["kind"] == "EARLY_DISCOUNT" else {"date": (today() + timedelta(days=7)).isoformat(), "discount_paise": invoice["outstanding_paise"] * fixes_service.DISCOUNT_BP // 10_000}
+        params = fix["params"] if fix and fix["kind"] == "EARLY_DISCOUNT" else {"date": (today() + timedelta(days=7)).isoformat(), "discount_paise": invoice["outstanding_paise"] * fixes_service.terms(bid)["fix_discount_bp"] // 10_000}
         slots.update(pay_by=human_date(params["date"], lang), discount=rupees(params["discount_paise"]),
                      discounted=rupees(invoice["outstanding_paise"] - params["discount_paise"]))
     elif body.intent == "extension":
-        days = fix["params"]["days"] if fix and fix["kind"] == "EXTENSION" else fixes_service.EXTENSION_DAYS
+        days = fix["params"]["days"] if fix and fix["kind"] == "EXTENSION" else fixes_service.terms(bid)["fix_extension_days"]
         slots["new_date"] = human_date(date.fromisoformat(invoice["due_date"]) + timedelta(days=days), lang)
     elif body.intent == "instalment":
         if fix and fix["kind"] == "SPLIT_SUPPLIER_PAYMENT":
@@ -1306,7 +1321,7 @@ def draft_message(body: DraftBody, principal: Principal = Depends(FINANCE)):
             raise HTTPException(status_code=422, detail={"code": "NO_OPEN_ORDER"})
         so = orders[0]
         value = so["qty"] * so["unit_price_paise"]
-        deposit = fix["params"]["deposit_paise"] if fix and fix["kind"] == "SPLIT_CUSTOMER_COLLECTION" else value * 3 // 10
+        deposit = fix["params"]["deposit_paise"] if fix and fix["kind"] == "SPLIT_CUSTOMER_COLLECTION" else value * fixes_service.terms(bid)["fix_deposit_bp"] // 10_000
         pay_by = fix["params"]["deposit_date"] if fix and fix["kind"] == "SPLIT_CUSTOMER_COLLECTION" else (today() + timedelta(days=5)).isoformat()
         slots.update(order=so["number"], amount=rupees(value), deposit=rupees(deposit), pay_by=human_date(pay_by, lang))
     msme = None
@@ -1452,6 +1467,12 @@ class MoneyBody(Strict):
     default_supplier_terms_days: int | None = Field(strict=True, default=None, ge=0, le=365)
     horizon_days: Literal[30, 60, 90, 120, 180] | None = None
     msme_alerts: bool | None = None
+    receipt_timing: Literal["DUE", "HABIT"] | None = None
+    fix_discount_bp: int | None = Field(strict=True, default=None, ge=0, le=5_000)
+    fix_advance_bp: int | None = Field(strict=True, default=None, ge=100, le=10_000)
+    fix_fee_bp_per_30d: int | None = Field(strict=True, default=None, ge=0, le=2_000)
+    fix_extension_days: int | None = Field(strict=True, default=None, ge=1, le=180)
+    fix_deposit_bp: int | None = Field(strict=True, default=None, ge=100, le=9_900)
 
 
 class RecurringBody(Strict):
@@ -1491,7 +1512,7 @@ def get_settings(principal: Principal = Depends(FINANCE)):
     bid = principal.business_id
     b = query_one("SELECT * FROM business WHERE id = ?", (bid,))
     out = {"business": {k: b[k] for k in ("name", "owner_name", "address", "gstin", "udyam_number", "msme_category", "fy_start", "business_type")},
-           "money": {k: b[k] for k in ("safety_buffer_paise", "default_customer_terms_days", "default_supplier_terms_days", "horizon_days")} | {"msme_alerts": bool(b["msme_alerts"])},
+           "money": {k: b[k] for k in ("safety_buffer_paise", "default_customer_terms_days", "default_supplier_terms_days", "horizon_days", "receipt_timing", *fixes_service.TERMS)} | {"msme_alerts": bool(b["msme_alerts"])},
            "recurring": query("SELECT id, label, amount_paise, day_of_month, active FROM recurring_expense WHERE business_id = ? ORDER BY day_of_month", (bid,)),
            "facilities": query("SELECT id, label, approved_limit_paise, annual_rate_bps, drawdown_fee_paise, available_from, repayment_date FROM credit_facility WHERE business_id = ?", (bid,)),
            "is_sandbox": bool(b["is_sandbox"])}

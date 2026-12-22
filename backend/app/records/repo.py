@@ -385,6 +385,20 @@ def create_sales_order(business_id: str, data: dict[str, Any]) -> dict[str, Any]
     return owned("sales_order", so_id, business_id)
 
 
+def move_po(business_id: str, po_id: str, to: str | date) -> dict[str, Any]:
+    po = owned("purchase_order", po_id, business_id)
+    if po["status"] in {"ARRIVED", "CLOSED", "CANCELLED"}:
+        raise RecordError("INVALID_TRANSITION", {"from": po["status"], "to": "MOVED"})
+    when = to if isinstance(to, date) else date.fromisoformat(to)
+    if when < today():
+        raise RecordError("MOVE_DATE_IN_PAST", {"date": when.isoformat()})
+    prepaid = po["terms_type"] in {"ADVANCE", "ON_DELIVERY"} and po["status"] != "PAID"
+    with tx() as conn:
+        update(conn, "purchase_order", po_id, business_id, {"payment_due" if prepaid else "expected_arrival": when.isoformat()})
+        bump_data_version(conn, business_id)
+    return owned("purchase_order", po_id, business_id)
+
+
 def create_purchase_order(business_id: str, data: dict[str, Any]) -> dict[str, Any]:
     supplier = owned("party", data["supplier_id"], business_id)
     if supplier["kind"] != "SUPPLIER":

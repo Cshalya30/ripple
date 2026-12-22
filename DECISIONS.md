@@ -17,3 +17,13 @@ Newest phase last. Each line says what was chosen and why. Change any of them; m
 - **"Amount used today" is typed from the bank statement.** It resets the opening balance, so the app starts from the bank's figure.
 - **When buyers will pay** is a setting: on the due date (default), or by habit (due date plus that buyer's middle delay, once three bills have been paid). The sample factory uses habit; that is how the 12 days late appears without being typed in.
 - **"Buy" and "Wait" come from one run.** "Buy" shows the account if everything due is paid on its date. "Wait" is the first day the payment fits.
+
+## Phase 2: Cash, Chase, Hold
+
+- **Each answer is judged from today to 30 days after the first day over.** A break after that is shown separately, because one phone call cannot fix a gap months away.
+- **Chase asks for money already due first, with the fewest calls**, up to three bills together. Bills not yet due are used only when nothing else works, and the app says it is asking early. Disputed bills are never the answer.
+- **Hold moves only purchases**, never a bill for goods already received. It picks the one that delays orders least. For goods on credit it moves the delivery date.
+- **"The cash can go back on" comes from the engine** (20 January for the sample, when money arrives). The website used to assume it goes back when Buyer A pays.
+- **"Move it to 20 January" really moves the purchase** in the records, after a second tap.
+- **The five fixed terms are now settings** (Settings, "Terms you can offer or get"). The old values stay as the starting values. A 0% discount hides that offer.
+- Businesses with no bank account get the same three answers, against the cash they have.

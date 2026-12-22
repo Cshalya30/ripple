@@ -5,8 +5,8 @@ Branch `finish/v5`. Nothing is pushed or deployed.
 | Phase | State |
 | --- | --- |
 | 1 Bank limit in the engine | Done |
-| 2 The three answers | Next |
-| 3 Tally import | Not started |
+| 2 The three answers | Done |
+| 3 Tally import | In progress |
 | 4 Morning message | Not started |
 | 5 CA screen | Not started |
 | 6 App look | Not started |

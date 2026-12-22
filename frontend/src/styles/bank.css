@@ -35,3 +35,28 @@
 .plain-set { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 14px 0 0; display: grid; gap: 12px; min-width: 0; }
 .plain-set legend { font-weight: 640; padding: 0 10px 0 0; }
 .plain-set p { margin: 0; }
+
+/* The one-line answer and the three ways out */
+.answers { margin-top: 10px; }
+.answers .answer { max-width: 22ch; margin-bottom: 8px; }
+.answer.good { color: var(--in); }
+.answer-sub { margin: 0 0 18px; color: var(--text-2); font-size: var(--t-lead); line-height: var(--lh-lead); }
+.ways { border-bottom: 1px solid var(--rule-strong); }
+.way { border-top: 1px solid var(--rule-strong); }
+.way-pick { display: grid; grid-template-columns: 92px 1fr auto; align-items: baseline; gap: 4px 16px; width: 100%; min-height: 64px; padding: 16px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.way-pick:disabled { cursor: default; color: var(--text-2); }
+.way-name { font-size: 21px; font-weight: 720; font-stretch: 84%; }
+.way-line { font-size: var(--t-lead); line-height: 1.35; }
+.way-mark { font-weight: 640; color: var(--in); white-space: nowrap; }
+.way-mark.no { color: var(--text-2); }
+.way.open { background: var(--surface); }
+.way-more { padding: 0 4px 18px 112px; display: grid; gap: 8px; justify-items: start; }
+.way-more p { margin: 0; max-width: 60ch; }
+.ways-chart { margin-top: 18px; }
+.limit-chart .ghost-line { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+@media (hover: hover) { .way-pick:not(:disabled):hover { background: var(--hover); } }
+@media (max-width: 640px) {
+  .way-pick { grid-template-columns: 1fr auto; padding: 14px 8px; }
+  .way-line { grid-column: 1 / -1; }
+  .way-more { padding: 0 8px 16px; }
+}

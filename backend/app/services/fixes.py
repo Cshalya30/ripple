@@ -19,12 +19,19 @@ from ..simulation.schemas import BusinessSnapshot, Event, EventType, Scenario
 from ..simulation.validation import SimulationValidationError
 from .messages import rupees
 from .position import round_up
-from .runs import Run, run_variant
+from .runs import Run, business_row, run_variant
 
-DISCOUNT_BP = 200          # 2% early-payment discount
-FINANCE_ADVANCE_BP = 9_000  # 90% advance
-FINANCE_FEE_BP_PER_30D = 150  # 1.5% per 30 days on the advance
-EXTENSION_DAYS = 10
+TERMS = ("fix_discount_bp", "fix_advance_bp", "fix_fee_bp_per_30d", "fix_extension_days", "fix_deposit_bp")
+
+
+def terms(business_id: str) -> dict[str, int]:
+    """The terms this business offers and is offered: discount, invoice finance, extension, deposit. Set in Settings, defaults in core/db.py."""
+    row = business_row(business_id)
+    return {key: row[key] for key in TERMS}
+
+
+def percent(bp: int) -> str:
+    return f"{bp / 100:g}%"
 
 
 class FixError(ValueError):
@@ -80,6 +87,8 @@ def candidates(run: Run) -> list[dict[str, Any]]:
     situation = _situation(run)
     if situation is None:
         return []
+    offer = terms(run.business_id)
+    extension_days = offer["fix_extension_days"]
     start = run.built.snapshot.start_date
     day, payment, receipt = situation["day"], situation["payment"], situation["receipt"]
     meta = situation["meta"]
@@ -89,14 +98,14 @@ def candidates(run: Run) -> list[dict[str, Any]]:
     due = payment.due_date or payment.earliest_date
     out: list[dict[str, Any]] = []
 
-    if receipt is not None:
+    if receipt is not None and offer["fix_discount_bp"] > 0:
         customer = meta[receipt.id]["party_name"]
         pay_by = min(start + timedelta(days=max(1, day - 1)), start + timedelta(days=7))
-        discount = (receipt.amount_paise or 0) * DISCOUNT_BP // 10_000
+        discount = (receipt.amount_paise or 0) * offer["fix_discount_bp"] // 10_000
         out.append({
             "id": "early-discount", "kind": "EARLY_DISCOUNT", "party_id": receipt.counterparty_id, "party_name": customer,
-            "title": f"Ask {customer} to pay early for 2% off",
-            "summary": f"{customer} pays {meta[receipt.id].get('invoice_number') or receipt.id.replace('receipt-', '').upper()} by {_human(pay_by)} and keeps a 2% discount.",
+            "title": f"Ask {customer} to pay early for {percent(offer['fix_discount_bp'])} off",
+            "summary": f"{customer} pays {meta[receipt.id].get('invoice_number') or receipt.id.replace('receipt-', '').upper()} by {_human(pay_by)} and keeps a {percent(offer['fix_discount_bp'])} discount.",
             "cost_paise": discount, "cost_label": "discount",
             "params": {"event_id": receipt.id, "date": pay_by.isoformat(), "discount_paise": discount},
             "message": {"intent": "early_discount", "party_id": receipt.counterparty_id},
@@ -114,23 +123,23 @@ def candidates(run: Run) -> list[dict[str, Any]]:
         })
     out.append({
         "id": "extension", "kind": "EXTENSION", "party_id": supplier_id, "party_name": supplier,
-        "title": f"Ask {supplier} for a {EXTENSION_DAYS}-day extension",
-        "summary": f"Move the {supplier} payment from {_human(due)} to {_human(due + timedelta(days=EXTENSION_DAYS))}.",
+        "title": f"Ask {supplier} for a {extension_days}-day extension",
+        "summary": f"Move the {supplier} payment from {_human(due)} to {_human(due + timedelta(days=extension_days))}.",
         "cost_paise": 0, "cost_label": "none",
-        "params": {"event_id": payment.id, "days": EXTENSION_DAYS},
+        "params": {"event_id": payment.id, "days": extension_days},
         "message": {"intent": "extension", "party_id": supplier_id},
     })
     if receipt is not None:
         customer = meta[receipt.id]["party_name"]
         advance_date = start + timedelta(days=2)
         expected = run_expected(run, receipt.id) or receipt.earliest_date
-        advance = (receipt.amount_paise or 0) * FINANCE_ADVANCE_BP // 10_000
+        advance = (receipt.amount_paise or 0) * offer["fix_advance_bp"] // 10_000
         days = max(30, (expected - advance_date).days)
-        fee = -(-advance * FINANCE_FEE_BP_PER_30D * days // (10_000 * 30 * 100)) * 100  # rounded up to whole rupees
+        fee = -(-advance * offer["fix_fee_bp_per_30d"] * days // (10_000 * 30 * 100)) * 100  # rounded up to whole rupees
         out.append({
             "id": "invoice-finance", "kind": "INVOICE_FINANCE", "party_id": receipt.counterparty_id, "party_name": customer,
             "title": f"Finance the {customer} invoice",
-            "summary": f"A financier advances 90% on {_human(advance_date)}; the rest, less a fee of 1.5% per 30 days, arrives when {customer} pays.",
+            "summary": f"A financier advances {percent(offer['fix_advance_bp'])} on {_human(advance_date)}; the rest, less a fee of {percent(offer['fix_fee_bp_per_30d'])} per 30 days, arrives when {customer} pays.",
             "cost_paise": fee, "cost_label": "fee",
             "params": {"event_id": receipt.id, "advance_paise": advance, "advance_date": advance_date.isoformat(), "fee_paise": fee},
             "message": None,
@@ -153,12 +162,12 @@ def candidates(run: Run) -> list[dict[str, Any]]:
     target = situation["deposit_target"]
     if target is not None:
         customer = meta[target.id]["party_name"]
-        deposit = round_up((target.amount_paise or 0) * 3 // 10, 100_000)
+        deposit = round_up((target.amount_paise or 0) * offer["fix_deposit_bp"] // 10_000, 100_000)
         deposit_date = start + timedelta(days=5)
         if deposit < (target.amount_paise or 0):
             out.append({
                 "id": "deposit", "kind": "SPLIT_CUSTOMER_COLLECTION", "party_id": target.counterparty_id, "party_name": customer,
-                "title": f"Ask {customer} for a 30% deposit on {meta[target.id].get('order_id')}",
+                "title": f"Ask {customer} for a {percent(offer['fix_deposit_bp'])} deposit on {meta[target.id].get('order_id')}",
                 "summary": f"{customer} pays {_rupees(deposit)} by {_human(deposit_date)}; the balance stays on delivery terms.",
                 "cost_paise": 0, "cost_label": "none",
                 "params": {"event_id": target.id, "deposit_paise": deposit, "deposit_date": deposit_date.isoformat()},
@@ -255,7 +264,7 @@ def build_variant(run: Run, fix: dict[str, Any]) -> tuple[BusinessSnapshot, Scen
         assumptions.append(f"Snapshot edit: financier's fee deducted from {target.id}.")
         changes.append({"type": "SPLIT_CUSTOMER_COLLECTION", "event_id": target.id, "deposit_event_id": f"{target.id}-advance",
                         "deposit_amount_paise": params["advance_paise"], "deposit_date": params["advance_date"],
-                        "customer_agreement_assumption": "Invoice financier advances 90% against the invoice."})
+                        "customer_agreement_assumption": "Invoice financier advances part of the invoice now, on the terms in Settings."})
     elif kind == "SPLIT_CUSTOMER_COLLECTION":
         target = event(params["event_id"])
         changes.append({"type": "SPLIT_CUSTOMER_COLLECTION", "event_id": target.id, "deposit_event_id": f"{target.id}-deposit",

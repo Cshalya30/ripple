@@ -28,7 +28,7 @@ build and was not re-checked here. Fix each in its own pull request with a test.
 
 1. ~~Cash-credit / overdraft limit and drawing-power modelling.~~ Done in `finish/v5`: see "Bank limit" in `docs/ENGINE.md`.
 2. Tally import (today: CSV only).
-3. Configurable fix terms per business, replacing the hardcoded defaults in `services/fixes.py` (2% discount, 90% advance at 1.5% per 30 days, 10-day extension, 30% deposit).
+3. ~~Configurable fix terms per business.~~ Done in `finish/v5`: Settings, "Terms you can offer or get".
 4. Have a chartered accountant verify every tax reference: Section 37(2)(g) (earlier 43B(h)), s.269ST, s.40A(3), and the limits quoted with them. All carry `TODO(CA): verify`.
 5. Add foreign keys and a real migration mechanism to the SQLite schema (or move to Postgres before running more than one replica).
 6. Move rate limits, the run cache, risk jobs and drafts out of process memory so more than one worker can run.

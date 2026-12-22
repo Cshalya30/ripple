@@ -100,6 +100,33 @@ export interface BankData {
   run: RunMeta
 }
 
+interface Trial {
+  enough: boolean
+  lowest?: { date: string; room_paise: number }
+  still_over?: { date: string; over_paise: number } | null
+  later_break?: { date: string; over_paise: number } | null
+  series?: { day: number; date: string; room_paise: number; used_paise: number | null }[]
+}
+export interface CashAnswer extends Trial { kind: 'CASH'; amount_paise: number; by: string; give_back: string | null }
+export interface ChaseAnswer extends Trial {
+  kind: 'CHASE'; by: string; amount_paise: number
+  bills: { event_id: string; invoice_id: string; invoice_number: string; party_id: string; party_name: string; amount_paise: number; due_date: string; expected_date: string | null; days_late: number | null; not_due_yet: boolean }[]
+}
+export interface HoldAnswer extends Trial {
+  kind: 'HOLD'
+  purchase: null | {
+    record_id: string; event_id: string; number: string; party_id: string; party_name: string; what: string | null; amount_paise: number
+    from: string; to: string; moves: 'PAYMENT' | 'DELIVERY'; days: number; orders: { order_id: string; days: number | null }[]
+  }
+}
+export type Answer = CashAnswer | ChaseAnswer | HoldAnswer
+export type AnswersData = { has_bank: boolean; usable_limit_paise: number | null; check_days: number; checked_until: string; run: RunMeta } & (
+  | { state: 'CLEAR'; lowest: { date: string; room_paise: number } }
+  | {
+    state: 'OVER'; over: { day: number; date: string; over_paise: number }; worst: { date: string; over_paise: number }; none_enough: boolean
+    nothing: Required<Trial>; answers: { cash: CashAnswer; chase: ChaseAnswer; hold: HoldAnswer }
+  })
+
 export interface Blocker {
   event_id: string
   required_paise: number

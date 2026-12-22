@@ -133,6 +133,7 @@ export function errorText(error: unknown): string {
     NOT_A_SUPPLIER_PAYMENT: 'Pick a supplier payment for this what-if.',
     UNKNOWN_EVENT: 'That event is no longer in the forecast. Pick another.',
     UNKNOWN_FIX: 'That fix is no longer available.',
+    MOVE_DATE_IN_PAST: 'Choose today or a later date.',
     PROMISED_DATE_IN_PAST: 'The promised date has to be after today.',
     CANNOT_REMOVE_SELF: 'You cannot remove yourself.',
     ZERO_QUANTITY: 'The change cannot be zero.',

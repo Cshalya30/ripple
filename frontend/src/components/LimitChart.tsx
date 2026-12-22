@@ -4,7 +4,7 @@ import { compact, dayDate, rupees, shortDate } from '../lib/format'
 import type { SeriesPoint } from '../lib/types'
 
 /** Amount used each day against the limit. One series, so no legend: the limit line is named where it ends. Red is only what is over. */
-export function LimitChart({ days, label, height = 260 }: { days: SeriesPoint[]; label: string; height?: number }) {
+export function LimitChart({ days, ghost, label, height = 260 }: { days: SeriesPoint[]; /** the same days without the change, drawn thin and dashed */ ghost?: SeriesPoint[]; label: string; height?: number }) {
   const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
   const clip = useId()
@@ -22,19 +22,21 @@ export function LimitChart({ days, label, height = 260 }: { days: SeriesPoint[];
   const h = height - pad.t - pad.b
   const limit = days[0].limit_paise!
   const used = days.map((d) => d.limit_paise! - d.room_paise!) // keeps falling below zero when the account is in credit
-  const top = Math.max(limit, ...used)
-  const low = Math.min(...used, limit)
+  const before = ghost?.map((d) => d.limit_paise! - d.room_paise!) ?? []
+  const top = Math.max(limit, ...used, ...before)
+  const low = Math.min(...used, ...before, limit)
   const span = Math.max(top - low, limit * 0.05)
   const min = Math.max(Math.min(0, low), low - span * 0.35)
   const max = top + span * 0.12
   const x = (i: number) => pad.l + ((i + 0.5) / days.length) * w
   const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * h
   // A balance holds until the next change, so the line steps instead of sloping.
-  const step = days.map((_, i) => {
+  const line = (values: number[]) => values.map((v, i) => {
     const left = pad.l + (i / days.length) * w
     const right = pad.l + ((i + 1) / days.length) * w
-    return `${i ? 'L' : 'M'}${left.toFixed(1)},${y(used[i]).toFixed(1)}L${right.toFixed(1)},${y(used[i]).toFixed(1)}`
+    return `${i ? 'L' : 'M'}${left.toFixed(1)},${y(v).toFixed(1)}L${right.toFixed(1)},${y(v).toFixed(1)}`
   }).join('')
+  const step = line(used)
   const area = `${step}L${pad.l + w},${y(min)}L${pad.l},${y(min)}Z`
   const every = Math.max(1, Math.ceil(days.length / Math.max(2, Math.floor(w / 76))))
   const ticks = [min, (min + limit) / 2, limit]
@@ -60,6 +62,7 @@ export function LimitChart({ days, label, height = 260 }: { days: SeriesPoint[];
         {ticks.map((v, i) => <text key={i} x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="axis">{compact(v)}</text>)}
         {days.map((d, i) => i % every === 0 && <text key={d.day} x={x(i)} y={height - 8} textAnchor="middle" className="axis">{shortDate(d.date)}</text>)}
         <path d={area} className="over-fill" clipPath={`url(#${clip}-over)`} />
+        {ghost && <path d={line(before)} className="ghost-line" />}
         <path d={step} className="used-line" clipPath={`url(#${clip}-in)`} />
         <path d={step} className="over-line" clipPath={`url(#${clip}-over)`} />
         <line x1={pad.l} x2={pad.l + w} y1={y(limit)} y2={y(limit)} className="limit-line" />

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { Answers } from '../components/Answers'
 import { Glyph } from '../components/Glyph'
 import { Amount, ErrorNote, Section, Skeleton, SkeletonRows, StripCell } from '../components/ui'
 import type { GuardBrief } from '../guard/types'
@@ -46,7 +47,7 @@ export function Today() {
         <span className="mono small faint">{t('todayPage.dayOf', { day: 0, total: d.horizon_days })}</span>
       </div>
 
-      <Headline data={d} />
+      <Answers />
 
       <div className="strip" style={{ marginTop: 20 }}>
         <StripCell label={t('common.cashNow')}>{rupees(d.position.cash_now_paise)}</StripCell>
@@ -83,29 +84,6 @@ export function Today() {
         <button className="btn-quiet micro" style={{ border: 0, background: 'none', cursor: 'pointer' }} onClick={() => navigate('/app/engine')}>{t('todayPage.openEngine')}</button>
       </p>
     </div>
-  )
-}
-
-function Headline({ data }: { data: TodayData }) {
-  const { t } = useTranslation()
-  const h = data.headline
-  const parts: string[] = [h.week_covered ? t('today.covered') : t('today.notCovered')]
-  if (h.first_shortfall) {
-    parts.push(t('today.shortfall', { date: dayDate(h.first_shortfall.date), amount: rupees(h.first_shortfall.shortfall_paise) }))
-  } else if (h.buffer_breach) {
-    parts.push(t('today.breach', { date: dayDate(h.buffer_breach.date), buffer: rupees(h.buffer_paise) }))
-  } else {
-    parts.push(t('today.safe', { days: h.horizon_days }))
-  }
-  let sentence = parts.join(' ')
-  if ((h.first_shortfall || h.buffer_breach) && h.rescue) {
-    sentence = sentence.replace(/[.।]$/, '') + ' ' + t('today.unless', { party: h.rescue.party_name, amount: rupees(h.rescue.amount_paise) })
-  }
-  return (
-    <p className="h2" style={{ marginTop: 12, maxWidth: '62ch', fontStretch: '100%', fontWeight: 520 }}>
-      {sentence}{' '}
-      {(h.first_shortfall || h.buffer_breach) && <Link to="/app/book" className="btn-quiet lead" style={{ whiteSpace: 'nowrap', color: 'var(--haldi)' }}>{t('common.seeWhy')} ›</Link>}
-    </p>
   )
 }
 

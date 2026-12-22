@@ -70,6 +70,7 @@ The tables below are generated from the code by `python -m scripts.gen_docs`.
 | GET | `/api/purchase-orders` | List purchase orders | any role |
 | POST | `/api/purchase-orders` | Create a purchase order | owner, accountant |
 | PATCH | `/api/purchase-orders/{po_id}` | Move a purchase order through its stages | any role |
+| POST | `/api/purchase-orders/{po_id}/move` | Hold a purchase: a prepaid one moves its payment date, one on credit moves its delivery date | owner, accountant |
 | GET | `/api/recipes/{product_id}` | A product's recipe (bill of materials) | any role |
 | PUT | `/api/recipes/{product_id}` | Replace a product's recipe | owner, accountant |
 | GET | `/api/risk/forecast` | Monte Carlo risk result for the baseline (status READY, PENDING or INSUFFICIENT_HISTORY) | owner, accountant |

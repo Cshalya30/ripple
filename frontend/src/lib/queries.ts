@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import type { Guard, GuardBrief } from '../guard/types'
 import type {
-  BankData, DayLog, DipItem, Evaluation, Me, Network, OpenItem, PartyRow, Position, Risk, RunMeta, RunPayload, SeriesPoint, Summary,
+  AnswersData, BankData, DayLog, DipItem, Evaluation, Me, Network, OpenItem, PartyRow, Position, Risk, RunMeta, RunPayload, SeriesPoint, Summary,
 } from './types'
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api.get<Me>('/me'), retry: false, staleTime: 60_000 })
@@ -35,6 +35,8 @@ export interface TodayData {
 export const useToday = () => useQuery({ queryKey: ['today'], queryFn: () => api.get<TodayData>('/today') })
 
 export const useBank = (enabled = true) => useQuery({ queryKey: ['bank'], queryFn: () => api.get<BankData>('/bank'), enabled })
+
+export const useAnswers = () => useQuery({ queryKey: ['answers'], queryFn: () => api.get<AnswersData>('/answers') })
 
 export const useAlerts = (enabled = true) =>
   useQuery({ queryKey: ['alerts'], queryFn: () => api.get<{ alerts: any[]; count: number }>('/alerts'), enabled, refetchInterval: 60_000 })

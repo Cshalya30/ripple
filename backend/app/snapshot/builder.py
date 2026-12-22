@@ -262,6 +262,7 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
                 label=f"{party['name']} pays {inv['number']}", detail=inv["description"] or "", amount_paise=outstanding,
                 direction="IN", record_type="invoice", record_id=inv["id"], lane=old_lane["id"], party_id=inv["party_id"],
                 party_name=party["name"], receipt_kind="FIXED_DATE", due_date=inv["due_date"], invoice_number=inv["number"],
+                disputed=bool(inv.get("disputed")),
                 anchor_date=(promised or due).isoformat())
         else:
             earliest = max(as_of, due)

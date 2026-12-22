@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field, field_validator
 
 from ..core.auth import FINANCE, Principal, not_shared_demo
-from ..services import bank
+from ..services import answers, bank
 from ..simulation.schemas import MAX_SAFE_INTEGER
 from .app_routes import Paise, Strict, after_write, current_run, run_meta
 
@@ -46,6 +46,13 @@ def bank_payload(principal: Principal) -> dict[str, Any]:
 @router.get("/bank")
 def get_bank(principal: Principal = Depends(FINANCE)):
     return bank_payload(principal)
+
+
+@router.get("/answers")
+def get_answers(principal: Principal = Depends(FINANCE)):
+    """The day the money runs out, by how much, and the three ways out. Each one is marked enough only from its own engine run."""
+    run = current_run(principal)
+    return answers.answers(run) | {"run": run_meta(run)}
 
 
 @router.put("/bank")

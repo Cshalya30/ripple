@@ -225,6 +225,51 @@ function payload(form: ReturnType<typeof toForm>) {
   }
 }
 
+// ---------------------------------------------------------------- terms used by the ways to fix a gap
+
+const OFFERS = [
+  { key: 'fix_discount_bp', label: 'Early payment discount, %', min: 0, max: 50 },
+  { key: 'fix_advance_bp', label: 'Invoice finance: share paid now, %', min: 1, max: 100 },
+  { key: 'fix_fee_bp_per_30d', label: 'Invoice finance: fee per 30 days, %', min: 0, max: 20 },
+  { key: 'fix_deposit_bp', label: 'Deposit on a new order, %', min: 1, max: 99 },
+] as const
+
+function OfferTerms({ money }: { money: any }) {
+  const ui = useUI()
+  const write = useSettingsWrite((body: unknown) => api.put('/settings/money', body))
+  const server = () => Object.fromEntries([...OFFERS.map((o) => [o.key, String(money[o.key] / 100)]), ['fix_extension_days', String(money.fix_extension_days)]]) as Record<string, string>
+  const [v, setV] = useState(server)
+  const parsed = OFFERS.map((o) => {
+    const p = parsePercentToBps(v[o.key], o.label.replace(', %', ''))
+    return { ...o, ...(p.ok && (p.value < o.min * 100 || p.value > o.max * 100) ? { ok: false as const, error: `Choose from ${o.min}% to ${o.max}%.` } : p) }
+  })
+  const days = parseWhole(v.fix_extension_days, 1, 180, 'Extension days')
+  const ok = parsed.every((p) => p.ok) && days.ok
+  const dirty = JSON.stringify(v) !== JSON.stringify(server())
+  return (
+    <Row label="Terms you can offer or get" hint="Used when Ripple works out ways to close a gap. Put in what your buyers, suppliers and financier really agree to.">
+      <form className="stack" style={{ gap: 12 }} noValidate onSubmit={(e) => {
+        e.preventDefault()
+        if (!ok || !dirty) return
+        write.mutate({ ...Object.fromEntries(parsed.map((p) => [p.key, (p as { value: number }).value])), fix_extension_days: (days as { value: number }).value }, { onSuccess: () => ui.toast('Terms saved.') })
+      }}>
+        {parsed.map((p) => (
+          <label className="field" key={p.key}><span className="field-label">{p.label}</span>
+            <input className="input" style={{ width: 110 }} inputMode="decimal" value={v[p.key]} aria-invalid={!p.ok} onChange={(e) => setV({ ...v, [p.key]: e.target.value })} />
+            {!p.ok && <Hint id={`${p.key}-hint`} error={p.error} />}
+          </label>
+        ))}
+        <label className="field"><span className="field-label">Extra days from a supplier</span>
+          <input className="input" style={{ width: 110 }} inputMode="numeric" value={v.fix_extension_days} aria-invalid={!days.ok} onChange={(e) => setV({ ...v, fix_extension_days: e.target.value })} />
+          {!days.ok && <Hint id="ext-hint" error={days.error} />}
+        </label>
+        <div><button className="btn btn-secondary" disabled={write.isPending || !ok || !dirty}>Save terms</button></div>
+        {write.isError && <ErrorNote text={errorText(write.error)} />}
+      </form>
+    </Row>
+  )
+}
+
 // ---------------------------------------------------------------- money rules
 
 const HORIZONS = ['30', '60', '90', '120', '180'] as const
@@ -318,6 +363,13 @@ function MoneyRules({ data }: { data: any }) {
           {!customerDays.ok && <Hint id="cust-days" error={customerDays.error} />}
           {customerDays.ok && !supplierDays.ok && <Hint id="sup-days" error={supplierDays.error} />}
         </form>
+      </Row>
+
+      <OfferTerms money={data.money} />
+
+      <Row label="When buyers pay" hint="On the due date, or as late as each buyer usually is. Usual lateness is the middle delay over their paid bills, once there are three.">
+        <Seg label="When buyers pay" value={data.money.receipt_timing as 'DUE' | 'HABIT'} onChange={(v) => { if (!money.isPending && v !== data.money.receipt_timing) money.mutate({ receipt_timing: v }, { onSuccess: () => ui.toast('Saved. Forecast recalculated.') }) }}
+          options={[{ value: 'DUE', label: 'On the due date' }, { value: 'HABIT', label: 'As they usually do' }]} />
       </Row>
 
       <Row label="MSME payment alerts" hint="Warn when a customer invoice nears the 45-day payment limit.">

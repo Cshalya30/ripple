@@ -1946,6 +1946,71 @@
       ],
       "title": "Default Supplier Terms Days"
      },
+     "fix_advance_bp": {
+      "anyOf": [
+       {
+        "maximum": 10000.0,
+        "minimum": 100.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Advance Bp"
+     },
+     "fix_deposit_bp": {
+      "anyOf": [
+       {
+        "maximum": 9900.0,
+        "minimum": 100.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Deposit Bp"
+     },
+     "fix_discount_bp": {
+      "anyOf": [
+       {
+        "maximum": 5000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Discount Bp"
+     },
+     "fix_extension_days": {
+      "anyOf": [
+       {
+        "maximum": 180.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Extension Days"
+     },
+     "fix_fee_bp_per_30d": {
+      "anyOf": [
+       {
+        "maximum": 2000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fix Fee Bp Per 30D"
+     },
      "horizon_days": {
       "anyOf": [
        {
@@ -1975,6 +2040,21 @@
       ],
       "title": "Msme Alerts"
      },
+     "receipt_timing": {
+      "anyOf": [
+       {
+        "enum": [
+         "DUE",
+         "HABIT"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Receipt Timing"
+     },
      "safety_buffer_paise": {
       "anyOf": [
        {
@@ -1990,6 +2070,21 @@
      }
     },
     "title": "MoneyBody",
+    "type": "object"
+   },
+   "MovePurchaseBody": {
+    "additionalProperties": false,
+    "properties": {
+     "to": {
+      "format": "date",
+      "title": "To",
+      "type": "string"
+     }
+    },
+    "required": [
+     "to"
+    ],
+    "title": "MovePurchaseBody",
     "type": "object"
    },
    "MoveReceiptDate": {
@@ -3836,6 +3931,23 @@
     "summary": "Get Alerts"
    }
   },
+  "/api/answers": {
+   "get": {
+    "description": "The day the money runs out, by how much, and the three ways out. Each one is marked enough only from its own engine run.",
+    "operationId": "get_answers_api_answers_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Answers"
+   }
+  },
   "/api/assistant/chat": {
    "post": {
     "operationId": "assistant_chat_api_assistant_chat_post",
@@ -5370,6 +5482,54 @@
      }
     },
     "summary": "Patch Purchase Order"
+   }
+  },
+  "/api/purchase-orders/{po_id}/move": {
+   "post": {
+    "description": "Hold a purchase: a prepaid one moves its payment date, one on credit moves its delivery date.",
+    "operationId": "move_purchase_order_api_purchase_orders__po_id__move_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "po_id",
+      "required": true,
+      "schema": {
+       "title": "Po Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MovePurchaseBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Move Purchase Order"
    }
   },
   "/api/recipes/{product_id}": {
