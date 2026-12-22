@@ -111,7 +111,7 @@ To do: a native reader must check the Kannada and Hindi (`SAY` in `site/index.ht
 
 | Asked | Done |
 |---|---|
-| Signs 3 and 4 are a choice | Backs, floor tags and the answer now say wait or buy. New sign artwork and forked layout are ready in `3d/next_signs`, not rendered |
+| Signs 3 and 4 are a choice | Backs, floor tags and the answer now say wait or buy. The forked signs were rendered on 22 December with the words as they stood, not yet checked by a fluent reader |
 | Bank limit on the edge | Label is painted on the green edge in the hero, How it works and the clipboard chart |
 | Daily run and WhatsApp not proven in the repo | "Ripple is being built to..." everywhere; button is "Join the pilot" |
 | Dead links | Pricing, Kannada, Hindi and "Get it on WhatsApp" links removed. Every link left lands on a section |

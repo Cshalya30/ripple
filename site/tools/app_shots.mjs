@@ -17,7 +17,7 @@ await Promise.all(widths.split(',').map(async (w) => {
   page.on('console', (m) => m.type() === 'error' && console.log(width, 'console', m.text()))
   for (const route of routes.split(',')) {
     await page.goto(`${base}/app/${route}`)
-    await page.waitForSelector('.page, .page-wide', { timeout: 15000 })
+    await page.waitForSelector('.page, .page-wide, .ask-page', { timeout: 15000 })
     await page.waitForFunction(() => !document.querySelector('.skel'), null, { timeout: 15000 }).catch(() => console.log(width, route, 'still loading'))
     await page.waitForTimeout(400)
     const wide = await page.evaluate(() => { const m = document.querySelector('.main'); return Math.max(document.documentElement.scrollWidth - innerWidth, m ? m.scrollWidth - m.clientWidth : 0) })

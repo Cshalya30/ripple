@@ -2,7 +2,8 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ripple: see the cash gap before it stops your factory</title><meta name="theme-color" content="#D8CCB6">
+<title>Ripple: see the cash gap before it stops your factory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='4' fill='%2314503B'/%3E%3Cpath d='M4 18h6c3 0 4-9 7.500-9S21 14 26 14M4 23h22' fill='none' stroke='%23F6EFDF' stroke-width='3'/%3E%3C/svg%3E"><meta name="theme-color" content="#D8CCB6">
 <link rel="preload" as="font" type="font/ttf" href="public/fonts/AnekLatin.ttf" crossorigin>
 <style>
 @font-face{font-family:Anek;src:url(public/fonts/AnekLatin.ttf);font-weight:100 800;font-stretch:75% 125%;unicode-range:U+0-24F,U+2000-22FF}
@@ -24,7 +25,7 @@ nav{position:absolute;z-index:5;left:calc(56*var(--u));top:calc(24*var(--u));dis
 .copy{position:absolute;z-index:4;left:calc(56*var(--u));top:calc(124*var(--u));width:calc(700*var(--u))}
 h1{font-size:calc(100*var(--u));line-height:.9;font-weight:750;font-stretch:78%;letter-spacing:-.022em;color:var(--green);padding-bottom:.08em}
 .painted h1{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:url(public/img/paint_green.jpg);background-size:var(--ww) var(--wh);background-position:var(--px) var(--py)}
-.copy p{margin-top:calc(16*var(--u));max-width:31em;font-size:max(16px,calc(20*var(--u)));line-height:1.42;color:#1d3a2f}
+.copy p{text-wrap:balance;margin-top:calc(16*var(--u));max-width:31em;font-size:max(16px,calc(20*var(--u)));line-height:1.42;color:#1d3a2f}
 .act{display:flex;align-items:center;gap:26px;margin-top:calc(24*var(--u))}
 .btn{display:inline-flex;align-items:center;height:max(46px,calc(54*var(--u)));padding:3px 1.35em 0;background:var(--deep);color:var(--cream);font-size:max(17px,calc(19*var(--u)));font-weight:650;text-decoration:none;border-radius:5px;transition:transform .14s var(--ease),background .14s}
 .btn:active{transform:scale(.97)}@media(hover:hover){.btn:hover{background:#14503B}}
@@ -74,7 +75,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tongue button{height:max(44px,calc(46*var(--u)));padding:2px .95em 0;border-radius:5px;font-size:max(16px,calc(18*var(--u)));font-weight:600;box-shadow:inset 0 0 0 2px rgba(246,239,223,.55);transition:background .15s,color .15s}
 .tongue [aria-pressed=true]{background:var(--cream);color:var(--deep);box-shadow:none}
 .msg :focus-visible{outline-color:var(--gold);outline-offset:2px}
-.screen{position:absolute;z-index:2;left:calc(576*var(--u));top:calc(105*var(--u));width:calc(318*var(--u));height:calc(694*var(--u));padding:calc(16*var(--u)) calc(12*var(--u));color:var(--deep);font-size:calc(18.500*var(--u));line-height:1.32}
+.screen{position:absolute;z-index:2;left:calc(576*var(--u));top:calc(105*var(--u));width:calc(318*var(--u));height:calc(694*var(--u));padding:calc(16*var(--u)) calc(12*var(--u));color:var(--deep);font-size:calc(17*var(--u));line-height:1.28}
 .screen header{display:flex;justify-content:space-between;align-items:center;padding:0 calc(14*var(--u)) calc(14*var(--u));font-weight:650}
 .screen header b{font-size:1.25em;font-weight:750;font-stretch:88%}.screen header span{font-size:.9em;font-weight:560}
 .bub{background:rgba(255,252,244,.9);border-radius:calc(4*var(--u)) calc(16*var(--u)) calc(16*var(--u));padding:calc(14*var(--u)) calc(8*var(--u)) calc(10*var(--u));box-shadow:0 1px 2px rgba(11,46,34,.18)}
@@ -110,17 +111,29 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ca.bad .gauge>i{background:var(--red)}.gauge span{position:absolute;top:calc(-4*var(--u));bottom:calc(-9*var(--u));border-left:2.5px solid var(--deep)}
 .gauge b{position:absolute;top:100%;white-space:nowrap;font-size:.84em;font-weight:560;line-height:1;padding-top:2px}.gauge .us b{right:4px}.gauge .li b{left:0}
 .say2{font-size:1.75em;line-height:1.05;font-weight:740;font-stretch:82%;color:var(--green)}.ca.bad .say2{color:var(--red)}.form .why{margin-top:.35em;text-wrap:pretty}
-/* Footer */
-footer{position:relative;background:#103a2a;color:var(--cream);border-top:calc(9*var(--u)) solid var(--deep)}
-footer .calm{grid-column:1/-1;display:block;width:100%;height:calc(40*var(--u))}
-.foot2{position:relative;padding:calc(84*var(--u)) calc(56*var(--u)) calc(40*var(--u));display:grid;grid-template-columns:1.25fr 1fr;gap:calc(36*var(--u)) calc(90*var(--u))}
-footer h2{font-size:calc(76*var(--u));line-height:.92;font-weight:750;font-stretch:78%;letter-spacing:-.02em;text-wrap:balance}
-footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;text-wrap:pretty}footer p+p{margin-top:.8em}footer .soon{font-weight:700;font-size:max(18px,calc(24*var(--u)));line-height:1.25}
-.base{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px calc(32*var(--u));align-items:center;font-size:max(15px,calc(17*var(--u)))}
+/* What happens after a tap: the next step, on the phone under the message. */
+.next{position:absolute;z-index:2;left:calc(588*var(--u));top:calc(622*var(--u));width:calc(294*var(--u));padding:calc(10*var(--u)) calc(15*var(--u)) calc(9*var(--u));border-radius:calc(16*var(--u)) calc(4*var(--u)) calc(16*var(--u)) calc(16*var(--u));background:#1b5a42;color:#FFF8E8;font-size:calc(16.500*var(--u));line-height:1.3;box-shadow:0 1px 2px rgba(11,46,34,.25)}
+.next b{display:block;font-size:1.1em;font-weight:720;font-stretch:86%}.next small{display:block;margin-top:.3em;font-size:.88em;color:#F2D9A4}.next small:empty,.next p:empty{display:none}
+/* Facts: three verified figures with their sources. */
+.facts{background:var(--wall);border-top:calc(9*var(--u)) solid var(--deep);padding:calc(84*var(--u)) calc(56*var(--u)) calc(92*var(--u));display:grid;grid-template-columns:calc(420*var(--u)) 1fr;gap:calc(60*var(--u))}
+.facts h2{font-size:calc(76*var(--u));line-height:.92;font-weight:750;font-stretch:78%;letter-spacing:-.02em;color:var(--green);text-wrap:balance}
+.facts dl>div{display:grid;grid-template-columns:calc(330*var(--u)) 1fr;gap:calc(28*var(--u));align-items:start;padding:calc(20*var(--u)) 0 calc(22*var(--u));border-top:2px solid var(--deep)}.facts dl>div:last-child{border-bottom:2px solid var(--deep)}
+.facts dt{font-size:calc(46*var(--u));line-height:1;font-weight:740;font-stretch:80%;letter-spacing:-.01em;white-space:nowrap}.facts dd{font-size:max(17px,calc(21*var(--u)));line-height:1.38;text-wrap:pretty}
+.facts dd a{display:block;margin-top:.45em;font-size:max(15px,.8em);text-underline-offset:4px;padding:6px 0}
+/* Footer: the same shop, with the lamp on. */
+footer{position:relative;background:var(--deep);color:var(--cream)}
+.shop{position:relative;height:calc(566*var(--u));overflow:hidden;border-top:calc(9*var(--u)) solid var(--deep)}.shop picture img{position:absolute;left:0;bottom:0;width:100%;height:calc(860*var(--u));display:block;object-fit:cover}
+.shop .say{position:absolute;left:calc(56*var(--u));top:calc(80*var(--u));width:calc(820*var(--u))}
+footer h2{font-size:calc(72*var(--u));line-height:.92;font-weight:750;font-stretch:78%;letter-spacing:-.02em;text-wrap:balance;max-width:9.6em}
+.state{display:grid;grid-template-columns:1fr 1fr;gap:calc(36*var(--u));margin-top:calc(26*var(--u))}.state h3{font-size:max(17px,calc(21*var(--u)));font-weight:700;line-height:1.2;color:#FFD08A}
+.state ul{list-style:none;padding:0;margin-top:.4em;font-size:max(16px,calc(19*var(--u)));line-height:1.5}
+.join{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.join .gold{text-decoration:none}.join p{flex-basis:100%;margin-top:.6em;font-size:max(15px,calc(17*var(--u)))}
+[hidden]{display:none!important}
+.base{padding:calc(20*var(--u)) calc(56*var(--u));display:flex;flex-wrap:wrap;gap:8px calc(32*var(--u));align-items:center;font-size:max(15px,calc(17*var(--u)))}
 .base a{text-decoration:none;padding:12px 0}.base a:not(.logo):hover{text-decoration:underline;text-underline-offset:6px}.base .logo{margin-right:auto}footer :focus-visible{outline-color:var(--cream)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ph{display:none}
-@media(max-width:980px) and (min-width:761px){.copy{top:calc(112*var(--u))}h1{font-size:calc(92*var(--u))}}
+@media(max-width:980px) and (min-width:761px){.copy{top:calc(112*var(--u))}h1{font-size:calc(92*var(--u))}.sign.on{left:min(calc(var(--x)*1%),72%);width:27%;height:26%}}
 @media(max-width:760px){
  :root{--u:calc(100vw/390)}.hero{height:calc(844*var(--u))}.dt{display:none!important}nav{gap:calc(18*var(--u))}.ph{display:block}
  nav{left:calc(20*var(--u));right:calc(20*var(--u));top:calc(12*var(--u));font-size:calc(17*var(--u))}.logo{font-size:calc(26*var(--u));margin-right:auto}
@@ -128,6 +141,7 @@ footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;t
  .copy p{font-size:calc(17.500*var(--u));line-height:1.36;margin-top:calc(8*var(--u))}.act{margin-top:calc(14*var(--u));gap:calc(20*var(--u))}
  .btn{height:calc(50*var(--u));font-size:calc(18*var(--u))}.act a:not(.btn){font-size:calc(17.500*var(--u))}
  .sign{left:calc(var(--mx)*1%);top:calc(var(--my)*1%);width:calc(var(--mw)*1%);height:calc(var(--mh)*1%)}
+ .sign.on{left:min(max(3%,calc(var(--mx)*1%)),37%);width:60%;height:14.500%}
  .sign>span{font-size:calc(14.500*var(--u));line-height:1.22;padding:5% 7%;border-radius:calc(8*var(--u))}.sign b{font-size:1.24em;margin-bottom:.2em}
 }
 @media(max-width:1080px) and (min-width:761px){.how{background:#0B2E22}.panel{position:static;width:auto;padding:24px calc(56*var(--u)) 32px;min-height:210px}.panel p{font-size:18px}.panel .big{font-size:28px}.sliders{gap:40px}.tag{font-size:13px}}
@@ -144,15 +158,20 @@ footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;t
  .panel p{font-size:calc(17.500*var(--u));line-height:1.36}.panel .big{font-size:calc(31*var(--u))}.gold{height:calc(50*var(--u));font-size:calc(18*var(--u))}
  .sliders{grid-template-columns:1fr;gap:calc(6*var(--u))}.sliders label{font-size:calc(16.500*var(--u))}.dot b{font-size:calc(16*var(--u))}
 }
-@media(max-width:1080px) and (min-width:761px){.ca .say{position:static;width:auto;padding:36px calc(100vw*56/1440) 8px;max-width:720px}.ca h2,footer h2{font-size:52px}.ca .say p{font-size:18px}.ca .pic{--u:calc(100vw/800);margin-left:calc(-640*var(--u))}}
+@media(max-width:1080px) and (min-width:761px){.facts{grid-template-columns:1fr;gap:24px}.facts dl>div{grid-template-columns:240px 1fr}.facts dt{font-size:34px}.shop{height:max(430px,calc(566*var(--u)));background:#1d4a34}.shop picture img{-webkit-mask-image:linear-gradient(transparent 40%,#000 54%);mask-image:linear-gradient(transparent 40%,#000 54%)}.shop .say{top:48px}.state{gap:24px}.ca .say{position:static;width:auto;padding:36px calc(100vw*56/1440) 8px;max-width:720px}.ca h2,.facts h2,footer h2{font-size:52px}.ca .say p{font-size:18px}.ca .pic{--u:calc(100vw/800);margin-left:calc(-640*var(--u))}}
 @media(max-width:760px){
- .ca .pic{width:100vw;height:calc(1060*var(--u))}.ca .say{left:calc(20*var(--u));top:calc(28*var(--u));width:calc(350*var(--u))}.ca h2,footer h2{font-size:calc(42*var(--u))}
+ .ca .pic{width:100vw;height:calc(1060*var(--u))}.ca .say{left:calc(20*var(--u));top:calc(28*var(--u));width:calc(350*var(--u))}.ca h2,.facts h2,footer h2{font-size:calc(42*var(--u))}
  .ca .say p{margin-top:calc(10*var(--u));font-size:calc(17*var(--u));line-height:1.36}.ca .btn{margin-top:calc(14*var(--u))}
  .form{left:calc(14*var(--u));top:calc(366*var(--u));width:calc(362*var(--u));height:calc(660*var(--u));padding:calc(18*var(--u)) calc(14*var(--u));font-size:calc(16.500*var(--u))}
  .gauge{margin-bottom:calc(36*var(--u))}.form h3{font-size:calc(27*var(--u))}.form thead{display:none}.form tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:calc(5*var(--u)) 0}.form tbody th,.form tbody td{padding:0}
  .form tbody td:last-child{grid-column:1/-1;text-align:left;font-size:.92em;font-weight:560}.form tbody td:last-child:empty{display:none}.form tbody td:last-child::before{content:"Counts for "}
  .num output{min-width:5.3em}.say2{font-size:calc(27*var(--u))}
- .foot2{grid-template-columns:1fr;padding:calc(48*var(--u)) calc(20*var(--u)) calc(28*var(--u));gap:calc(20*var(--u))}footer p{font-size:calc(17*var(--u))}.base{gap:0 calc(24*var(--u));margin-top:calc(16*var(--u))}.base .logo{width:100%}
+ .msg .pic{height:calc(1140*var(--u))}.msg .pic picture img{height:calc(960*var(--u))}
+ .next{left:calc(20*var(--u));top:calc(978*var(--u));width:calc(350*var(--u));font-size:calc(17*var(--u));padding:calc(13*var(--u)) calc(17*var(--u))}
+ .facts{grid-template-columns:1fr;gap:calc(22*var(--u));padding:calc(44*var(--u)) calc(20*var(--u)) calc(48*var(--u))}.facts dl>div{grid-template-columns:1fr;gap:calc(6*var(--u));padding:calc(16*var(--u)) 0}.facts dt{font-size:calc(38*var(--u))}.facts dd{font-size:calc(17*var(--u))}
+ .shop{height:auto;padding:calc(40*var(--u)) calc(20*var(--u)) calc(262*var(--u));background:#1d4a34}.shop picture img{height:calc(720*var(--u));-webkit-mask-image:linear-gradient(transparent 42%,#000 62%);mask-image:linear-gradient(transparent 42%,#000 62%)}.shop .say{position:relative;left:0;top:0;width:auto}
+ .state{grid-template-columns:1fr;gap:calc(18*var(--u));margin-top:calc(18*var(--u))}.state h3{font-size:calc(18*var(--u))}.state ul{font-size:calc(17*var(--u))}
+ .base{padding:calc(18*var(--u)) calc(20*var(--u)) calc(26*var(--u));gap:0 calc(24*var(--u))}.base .logo{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.gauge>i{transition:none}.how .on,.gold,.dot::before{transition:none}.sign>span{transform:none;transition:opacity .15s}.btn{transition:none}}
 </style>
@@ -167,8 +186,8 @@ footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;t
   </nav>
   <div class="copy">
     <h1 id="h1">One late payment can stop your factory.</h1>
-    <p>Ripple is being built to see it days early and tell you on WhatsApp each morning: what cash to arrange, whom to chase, which order to hold.</p>
-    <div class="act"><a class="btn" href="#pilot">Join the pilot</a><a href="#ca">I’m a CA</a></div>
+    <p>Ripple is being built to see it days early from your Tally export, and to give you three ways out<span class="dt">: cash to arrange, a buyer to chase, a purchase to hold</span>.</p>
+    <div class="act"><a class="btn" data-join="owner" hidden>Join the pilot</a><a class="btn" data-nojoin href="#how">See how it works</a><a href="#ca">I’m a CA</a></div>
   </div>
   <div id="signs"></div>
 </header>
@@ -192,13 +211,14 @@ footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;t
 <section class="msg" id="message" aria-labelledby="h3">
   <div class="say">
     <h2 id="h3">One message at 6:58 AM.</h2>
-    <p><span class="wide">This is the message Ripple is being built to send. Here it spots the gap four days early and names three ways out. Any one of them is enough. Tap one and watch the sheet.</span><span class="slim">The message Ripple is being built to send.</span></p>
+    <p><span class="wide">Ripple writes this each morning. You press send. Here it spots the gap four days early and names three ways out. Tap one: the sheet moves, and the next step is ready below.</span><span class="slim">Ripple writes it. You press send.</span></p>
     <div class="tongue" role="group" aria-label="Message language"><button data-l="en" aria-pressed="true">English</button><button data-l="kn" lang="kn" aria-pressed="false">ಕನ್ನಡ</button><button data-l="hi" lang="hi" aria-pressed="false">हिन्दी</button></div>
   </div>
   <div class="pic">
     <picture aria-hidden="true"><source media="(max-width:760px)" srcset="public/img/dp.jpg"><img src="public/img/d.jpg" alt="" loading="lazy"></picture>
     <div class="screen"><header><b>Ripple</b><span>Sample message</span></header>
       <div class="bub" id="bub"><p id="lead"></p><button class="ans" data-a="cash" aria-pressed="false"></button><button class="ans" data-a="chase" aria-pressed="false"></button><button class="ans" data-a="hold" aria-pressed="false"></button><p><span id="end"></span><time>6:58 AM</time></p></div></div>
+    <div class="next" id="next" aria-live="polite"><b></b><p></p><small></small></div>
     <div class="sheet" aria-hidden="true"><svg id="pad"></svg></div>
     <div class="sr" aria-live="polite" id="said"></div>
   </div>
@@ -208,7 +228,7 @@ footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;t
     <h2 id="h4">For CAs: the stock statement, drafted.</h2>
     <p>Ripple is being built to draft it each month from your client’s Tally export, with the drawing power worked out. You check it, correct it and send it.</p>
     <p>Owners will use Ripple free. CA firms will pay per client. The price is not set yet.</p>
-    <a class="btn" href="#pilot">Join the pilot</a>
+    <a class="btn" data-join="ca" hidden>Join the pilot</a>
   </div>
   <div class="pic">
     <picture aria-hidden="true"><source media="(max-width:760px)" srcset="public/img/cp.jpg"><img src="public/img/c.jpg" alt="" loading="lazy"></picture>
@@ -226,18 +246,27 @@ footer p{font-size:max(16px,calc(20*var(--u)));line-height:1.42;max-width:32em;t
     </div>
   </div>
 </section>
+<section class="facts" id="facts" aria-labelledby="h6">
+  <h2 id="h6">Why the day matters.</h2>
+  <dl>
+    <div><dt>90 days</dt><dd>Stay over the limit or the drawing power for 90 days in a row and the account is “out of order”. The bank must then class it as a bad loan.<a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13146">RBI Directions for commercial banks, 2025, updated 1 October 2026, paragraphs 5(7) and 42(2)</a></dd></div>
+    <div><dt>3 months</dt><dd>The oldest a stock statement may be. Money drawn against an older one counts as irregular.<a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13146">The same RBI Directions, paragraphs 15(3) and 15(4)</a></dd></div>
+    <div><dt>₹8.1 lakh crore</dt><dd>The estimate of money stuck in late payments to India’s micro, small and medium businesses.<a href="https://www.indiabudget.gov.in/economicsurvey/doc/eschapter/echap08.pdf">Economic Survey 2025-26, chapter 8, page 328</a></dd></div>
+  </dl>
+</section>
 <footer id="pilot" aria-labelledby="h5">
-  <div class="foot2">
-    <h2 id="h5">The pilot starts with one Tally export.</h2>
-    <div>
-      <!-- When there is a number or form to send people to, replace the next line with: <a class="gold" href="...">Send your export</a> -->
-      <p class="soon">Pilot sign-up is not open yet.</p>
-      <p>We are looking for manufacturers who run on a bank limit, and for the CAs who file their stock statements.</p>
-      <p>Ripple is still being built. The signs, the message and the sheet on this page show what it is meant to do, with sample figures.</p>
+  <div class="shop">
+    <picture aria-hidden="true"><source media="(max-width:760px)" srcset="public/img/hp_on.jpg"><img src="public/img/h_on.jpg" alt="" loading="lazy"></picture>
+    <div class="say">
+      <h2 id="h5">The pilot starts with one Tally export.</h2>
+      <div class="join" hidden><a class="gold" data-join="owner">I run a factory</a><a class="gold" data-join="ca">I’m a CA</a><p>Opens a WhatsApp chat with us. You press send.</p></div>
+      <div class="state">
+        <div><h3>Works today, on sample files</h3><ul><li>Reads a Tally export</li><li>Finds the day the limit breaks</li><li>Tests Cash, Chase and Hold</li><li>Drafts the stock statement</li></ul></div>
+        <div><h3>Still to prove or build</h3><ul><li>A real factory’s Tally export</li><li>A CA’s check of the statement</li><li>Sending WhatsApp by itself</li><li>A live link to Tally</li></ul></div>
+      </div>
     </div>
-    <svg class="calm" viewBox="0 0 1328 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30L190 24L330 27L520 14L700 17L880 9L1060 20L1328 16" fill="none" stroke="#F2A93B" stroke-width="7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-    <div class="base"><a class="logo" href="#hero"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M1 19h9c3.6 0 4.6-11 9.200-11S24 13 29 13M1 25.500h28" fill="none" stroke="currentColor" stroke-width="3.6"/></svg>Ripple</a><a href="#how">How it works</a><a href="#message">The morning message</a><a href="#ca">For CAs</a></div>
   </div>
+  <div class="base"><a class="logo" href="#hero"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M1 19h9c3.6 0 4.6-11 9.200-11S24 13 29 13M1 25.500h28" fill="none" stroke="currentColor" stroke-width="3.6"/></svg>Ripple</a><a href="#how">How it works</a><a href="#message">The morning message</a><a href="#ca">For CAs</a><a href="#facts">Facts</a></div>
 </footer>
 <script>
 const $=q=>document.querySelector(q),hero=$('#hero'),h1=$('#h1'),phone=matchMedia('(max-width:760px)');
@@ -254,10 +283,10 @@ wall('.dt','a',1440,900,[[0,712],[150,700],[330,690],[470,664],[640,650],[800,62
 wall('.ph','p',390,844,[[0,727],[80,721],[160,714],[205,701],[260,690],[318,668]],[[318,668],[338,648],[390,641]],7,
  [[20,826,14.5,'Sample figures. Tap a sign to turn it over.','floor',560]],[16,668.5,14.5]);
 // what each sign says on its back; positions are % of the picture, desktop then phone
-const S=[['Payment late: ₹1,45,000, 12 days','Chase this buyer first','The next steel lot depends on this money.','',[56.9,8.3,19.3,20.1],[4.2,47.2,42.6,13],'-.5deg'],
-['Steel due: ₹3,20,000','Arrange the cash','Find ₹1,39,550 by Monday and neither sign below happens.','',[77.6,8.2,19.3,20.3],[52.8,47.2,42.8,13],'.6deg'],
-['If you wait: order slips 2 days','If you wait','Order SO⁠-⁠0112 leaves 2 days late, but you stay inside the limit.','',[57,30.6,19.3,20.1],[4.2,61,42.6,13],'.5deg'],
-['If you buy: limit crossed, ₹1,39,550 short','If you buy','The order leaves on time, but you go ₹1,39,550 over the limit.','red',[77.7,30.9,19.3,20.6],[53,60.7,42.8,13.4],'-3deg']];
+const S=[['Payment late: ₹1,45,000, 12 days','Chase this buyer first','The next steel lot depends on this money.','',[55.0,8.3,17.1,17.8],[1.1,47.4,37.8,11.4],'-0.5deg'],
+['Steel due: ₹3,20,000','Arrange the cash','Find ₹1,39,550 by Monday and neither sign below happens.','',[73.2,8.3,17.1,17.8],[41.1,47.4,37.8,11.4],'0.4deg'],
+['If you wait: order slips 2 days','If you wait','Order SO⁠-⁠0112 leaves 2 days late, but you stay inside the limit.','',[64.1,33.1,17.1,17.8],[21.0,62.3,37.9,11.4],'0.5deg'],
+['If you buy: limit crossed, ₹1,39,550 short','If you buy','The order leaves on time, but you go ₹1,39,550 over the limit.','red',[82.4,33.3,17.1,17.8],[61.1,62.4,37.9,11.4],'-1.6deg']];
 S.forEach(([l,h,p,c,d,m,r])=>{const e=document.createElement('button');e.className='sign '+c;e.setAttribute('aria-expanded','false');e.setAttribute('aria-label',`${l}. ${h}. ${p}`);
  e.style.cssText=['x','y','w','h'].map((k,i)=>`--${k}:${d[i]};--m${k}:${m[i]}`).join(';')+`;--r:${r}`;e.innerHTML=`<span aria-hidden="true"><b>${h}</b>${p}</span>`;$('#signs').append(e);
  e.onclick=()=>{const on=!e.classList.contains('on');shut();if(on){e.classList.add('on');e.setAttribute('aria-expanded','true')}}});
@@ -271,8 +300,8 @@ paint();phone.addEventListener('change',paint);addEventListener('resize',fit);do
 const LIMIT=4000000,LOT=320000,DUE=15,BUY=18,OTHER={12:62000,13:48000,14:36000,16:4550,18:4000,20:-210000,21:30000,22:26000,25:-260000,27:40000,29:-60000};
 const DAYS=[...Array(21)].map((_,i)=>i+11),WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=d=>WD[(d+4)%7],date=d=>`${wd(d)} ${d} January`;
 const inr=n=>'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
-// how much of the bank limit is used at the close of each day (borrowed `cash` goes back once the payment is in), if the payment comes `late` days late and steel is bought on day `buy`
-function used(amount,late,buy=BUY,cash=0){let u=3520000;return DAYS.map(d=>{u+=(OTHER[d]||0)+(d===buy?LOT:0);return u+(d>=DUE&&d<DUE+late?amount:0)-(d>=BUY&&d<DUE+late?cash:0)})}
+// how much of the bank limit is used at the close of each day (borrowed `cash` goes back on day `back`), if the payment comes `late` days late and steel is bought on day `buy`
+function used(amount,late,buy=BUY,cash=0,back=0){let u=3520000;return DAYS.map(d=>{u+=(OTHER[d]||0)+(d===buy?LOT:0);return u+(d>=DUE&&d<DUE+late?amount:0)-(d>=BUY&&d<back?cash:0)})}
 // first day the steel fits and the account stays under the limit from then on
 function steelDay(amount,late){for(let b=BUY;b<=31;b++)if(used(amount,late,b).every((v,i)=>DAYS[i]<b||v<=LIMIT))return b}
 function outcome(amount,late){const over=used(amount,late)[BUY-11]-LIMIT,b=steelDay(amount,late);return{over,buy:b,slip:b-BUY}}
@@ -321,9 +350,15 @@ const NBH='SO\u2060-\u20600112',GAP=outcome(145000,12),SAY={
 en:{lead:`Good morning. On Monday 18 January you will be ${inr(GAP.over)} over your bank limit.`,cash:['Cash',`Arrange ${inr(GAP.over)} by Monday.`],chase:['Chase','Call Buyer A today. They owe ₹1,45,000 and usually pay 12 days late.'],hold:['Hold',`Buy the steel on Wednesday 20 January. Order ${NBH} leaves 2 days later.`],end:'Any one of these is enough.'},
 kn:{lead:`ನಮಸ್ಕಾರ. ಜನವರಿ 18, ಸೋಮವಾರ ನಿಮ್ಮ ಖಾತೆ ಬ್ಯಾಂಕ್ ಮಿತಿಯನ್ನು ${inr(GAP.over)} ಮೀರುತ್ತದೆ.`,cash:['ಹಣ',`ಸೋಮವಾರದೊಳಗೆ ${inr(GAP.over)} ಹೊಂದಿಸಿ.`],chase:['ವಸೂಲಿ','ಇಂದೇ ಖರೀದಿದಾರ A ಗೆ ಕರೆ ಮಾಡಿ. ₹1,45,000 ಬಾಕಿ ಇದೆ, ಸಾಮಾನ್ಯವಾಗಿ 12 ದಿನ ತಡ.'],hold:['ತಡೆ',`ಸ್ಟೀಲ್ ಅನ್ನು ಜನವರಿ 20, ಬುಧವಾರ ಖರೀದಿಸಿ. ಆರ್ಡರ್ ${NBH} 2 ದಿನ ತಡ.`],end:'ಇವುಗಳಲ್ಲಿ ಒಂದು ಸಾಕು.'},
 hi:{lead:`नमस्ते। सोमवार 18 जनवरी को आपका खाता बैंक लिमिट से ${inr(GAP.over)} ऊपर जाएगा।`,cash:['कैश',`सोमवार तक ${inr(GAP.over)} का इंतज़ाम करें।`],chase:['वसूली','आज ही खरीदार A को फ़ोन करें। ₹1,45,000 बाकी हैं, अक्सर 12 दिन देर से देते हैं।'],hold:['रोकें',`स्टील बुधवार 20 जनवरी को खरीदें। ऑर्डर ${NBH} 2 दिन देर से जाएगा।`],end:'इनमें से कोई एक काफ़ी है।'}};
-const NONE=used(145000,12),WAY={cash:used(145000,12,BUY,GAP.over),chase:used(145000,BUY-DUE),hold:used(145000,12,GAP.buy)};
+// arranged cash is needed only while the account would be over the limit without it
+const NONE=used(145000,12),BACK=DAYS[NONE.findLastIndex(u=>u>LIMIT)+1],WAY={cash:used(145000,12,BUY,GAP.over,BACK),chase:used(145000,BUY-DUE),hold:used(145000,12,GAP.buy)};
+// what is ready after a tap, in the words of the app's own drafts
+const NEXT={en:{'':['Tap an answer','The next step will be ready here.',''],cash:['Cash plan',`${inr(GAP.over)} is needed for ${BACK-BUY} days. It can go back on ${date(BACK)}.`,''],chase:['Draft to Buyer A','Bill INV-0231 for ₹1,45,000 is due on 15 Jan. Could you please pay it by 18 Jan? It would help us a lot. Thank you.','You press send.'],hold:['Purchase moved',`Steel: ${date(GAP.buy)}. ${NBH} was promised for 23 January and now leaves on 25 January.`,'Tell the buyer today.']},
+kn:{'':['ಒಂದು ಉತ್ತರವನ್ನು ಒತ್ತಿ','ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಲ್ಲಿ ಸಿದ್ಧವಾಗುತ್ತದೆ.',''],cash:['ಹಣದ ಯೋಜನೆ',`${inr(GAP.over)} ${BACK-BUY} ದಿನ ಬೇಕು. ಜನವರಿ ${BACK} ರಂದು ಹಿಂತಿರುಗಿಸಬಹುದು.`,''],chase:['ಖರೀದಿದಾರ A ಗೆ ಕರಡು','ಬಿಲ್ INV-0231, ಮೊತ್ತ ₹1,45,000, ಪಾವತಿ ದಿನ 15 ಜನವರಿ. 18 ಜನವರಿಯೊಳಗೆ ಪಾವತಿಸಲು ಸಾಧ್ಯವೇ? ಧನ್ಯವಾದಗಳು.','ಕಳುಹಿಸುವುದು ನೀವೇ.'],hold:['ಖರೀದಿ ಮುಂದೂಡಲಾಗಿದೆ',`ಸ್ಟೀಲ್: ಜನವರಿ ${GAP.buy}. ${NBH} ಜನವರಿ 23 ರ ಬದಲು ಜನವರಿ 25 ರಂದು ಹೊರಡುತ್ತದೆ.`,'ಇಂದೇ ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಿ.']},
+hi:{'':['एक जवाब चुनें','अगला कदम यहाँ तैयार मिलेगा।',''],cash:['कैश की योजना',`${inr(GAP.over)} ${BACK-BUY} दिन के लिए चाहिए। ${BACK} जनवरी को लौटा सकते हैं।`,''],chase:['खरीदार A के लिए ड्राफ़्ट','बिल INV-0231 (₹1,45,000) की भुगतान तिथि 15 जनवरी है। क्या आप 18 जनवरी तक भुगतान कर सकते हैं? धन्यवाद।','भेजेंगे आप।'],hold:['खरीद आगे बढ़ी',`स्टील: ${GAP.buy} जनवरी। ${NBH} 23 की जगह 25 जनवरी को जाएगा।`,'खरीदार को आज ही बताएँ।']}};
+let lang='en';const next=()=>{const e=$('#next'),n=NEXT[lang][pick];e.lang=lang;[...e.children].forEach((c,i)=>c.textContent=n[i])};
 let pick='',pv=NONE,praf=0,PG;
-function speak(l){const m=SAY[l];$('#bub').lang=l;$('#lead').textContent=m.lead;$('#end').textContent=m.end;document.querySelectorAll('.ans').forEach(b=>{const[h,t]=m[b.dataset.a],e=document.createElement('b');e.textContent=h;b.replaceChildren(e,t)});document.querySelectorAll('.tongue button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l))}
+function speak(l){const m=SAY[l];lang=l;next();$('#bub').lang=l;$('#lead').textContent=m.lead;$('#end').textContent=m.end;document.querySelectorAll('.ans').forEach(b=>{const[h,t]=m[b.dataset.a],e=document.createElement('b');e.textContent=h;b.replaceChildren(e,t)});document.querySelectorAll('.tongue button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l))}
 const padPath=v=>D(v.map((u,i)=>[(PG.x+i*PG.dx).toFixed(1),(PG.lim-(u-LIMIT)*PG.s).toFixed(1)]));
 function pen(v){pv=v;$('#pl').setAttribute('d',padPath(v));$('#ph').setAttribute('d',padPath(v));$('#ph').style.display=Math.max(...v)>LIMIT?'':'none'}
 function drawPad(){const p=phone.matches;PG=p?{w:352,h:264,x:18,dx:15.8,lim:88,s:.00022,sw:6.5,b:200,f:14}:{w:396,h:552,x:26,dx:17.2,lim:196,s:.00033,sw:9,b:366,f:17};const{w,h,x,dx,lim,b,sw,f}=PG,x8=x+7*dx;
@@ -335,16 +370,20 @@ function drawPad(){const p=phone.matches;PG=p?{w:352,h:264,x:18,dx:15.8,lim:88,s
 function note(){const v=pick?WAY[pick]:NONE,top=Math.max(...v),left=LIMIT-top,day=DAYS[v.indexOf(top)],big=left<0?room(left):left?room(left):'Exactly at the limit',sub={'':'if you do nothing. Tap an answer.',cash:`with ${inr(GAP.over)} arranged by Monday`,chase:'if Buyer A pays by Monday',hold:`at the lowest, on ${date(day)}`}[pick];
  $('#pt').textContent=big;$('#pt').setAttribute('fill',left<0?'#A92B17':'#14503B');$('#ps').textContent=sub;document.querySelectorAll('.pg').forEach(e=>e.setAttribute('d',pick?padPath(NONE):''));return big+' '+sub}
 function glide(to){cancelAnimationFrame(praf);if(calm.matches)return pen(to);let t0=performance.now();const go=t=>{const k=1-Math.exp(-(t-t0)/85);t0=t;let far=0;const n=pv.map((v,i)=>{const q=v+(to[i]-v)*k;far=Math.max(far,Math.abs(to[i]-q));return q});if(far<400)return pen(to);pen(n);praf=requestAnimationFrame(go)};praf=requestAnimationFrame(go)}
-document.querySelectorAll('.ans').forEach(b=>b.onclick=()=>{pick=pick===b.dataset.a?'':b.dataset.a;document.querySelectorAll('.ans').forEach(o=>o.setAttribute('aria-pressed',o.dataset.a===pick));glide(pick?WAY[pick]:NONE);$('#said').textContent=note()});
+document.querySelectorAll('.ans').forEach(b=>b.onclick=()=>{pick=pick===b.dataset.a?'':b.dataset.a;document.querySelectorAll('.ans').forEach(o=>o.setAttribute('aria-pressed',o.dataset.a===pick));glide(pick?WAY[pick]:NONE);next();$('#said').textContent=note()});
 document.querySelectorAll('.tongue button').forEach(b=>b.onclick=()=>speak(b.dataset.l));
 phone.addEventListener('change',drawPad);speak('en');drawPad();
+// ---- Join the pilot. Put the WhatsApp number here, country code first, digits only (like 919876543210). While it is empty the buttons stay hidden.
+const WHATSAPP='';
+if(/^\d{11,15}$/.test(WHATSAPP)){const HI={owner:'Hello, I run a factory on a bank limit and want to join the Ripple pilot.',ca:'Hello, I am a CA and want to join the Ripple pilot.'};
+ document.querySelectorAll('[data-join]').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(HI[a.dataset.join])}`;a.target='_blank';a.rel='noopener';a.hidden=false});$('.join').hidden=false;document.querySelectorAll('[data-nojoin]').forEach(a=>a.hidden=true)}
 // ---- For CAs. Same sample factory: limit and today's usage come from the sum above. Margins are sample bank terms; every bank sets its own.
 const F={stock:2800000,cred:800000,debt:4500000,age:0},USED=used(0,0)[3],FULL=6000000;
 function sheet(){const a=Math.max(0,F.stock-F.cred)*.75,b=F.debt*.6,dp=a+b,old=F.age>3,open=Math.min(LIMIT,dp),left=open-USED,bad=old||left<0;$('#ca').classList.toggle('bad',bad);
  for(const k of['stock','cred','debt'])$('#n_'+k).textContent=inr(F[k]);$('#n_age').textContent=F.age?F.age+(F.age>1?' months':' month'):'New';$('#c_stock').textContent=inr(a);$('#c_debt').textContent=inr(b);$('#dp').textContent=inr(dp);
  $('#dpbar').style.transform=`scaleX(${Math.min(1,dp/FULL)})`;
- $('#verdict').textContent=old?'Too old to rely on.':left<0?`${inr(left)} over what the bank allows.`:dp>=LIMIT?'The full limit is open.':`Only ${inr(dp)} of the limit is open.`;
- $('#why').textContent=old?'Under RBI rules, borrowing against a stock statement older than three months makes the account irregular.':left<0?`The client has used ${inr(USED)}. Drawing power is only ${inr(dp)}.`:`The client has used ${inr(USED)}, so ${inr(left)} is free. The bank lends the lower of drawing power and limit.`;
+ $('#verdict').textContent=old?'Too old to rely on.':left<0?`${inr(left)} over what the bank allows.`:`${inr(left)} is still free.`;
+ $('#why').textContent=old?'Under RBI rules, borrowing against a stock statement older than three months makes the account irregular.':left<0?`The client has used ${inr(USED)}. Drawing power is only ${inr(dp)}.`:`The client has used ${inr(USED)} of ${inr(open)}. The bank lends the lower of drawing power and limit.`;
  document.querySelectorAll('.num button').forEach(e=>e.setAttribute('aria-disabled',e.dataset.d<0?F[e.dataset.k]<=0:F[e.dataset.k]>=(e.dataset.k==='age'?6:8000000)))}
 document.querySelectorAll('.num button').forEach(e=>e.onclick=()=>{if(e.getAttribute('aria-disabled')==='true')return;const k=e.dataset.k;F[k]+=e.dataset.d*(k==='age'?1:100000);sheet()});
 $('.us').style.left=USED/FULL*100+'%';$('.us b').textContent='Used '+inr(USED);$('.li').style.left=LIMIT/FULL*100+'%';sheet();
