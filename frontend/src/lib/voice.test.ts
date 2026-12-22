@@ -43,7 +43,7 @@ describe('spokenForm', () => {
 
 describe('chunkText', () => {
   it('splits on sentences in several scripts and keeps every word', () => {
-    const text = 'Cash is low on day 34. Chase Kaveri Boutique first! Then pay Sharma Yarn Mills.'
+    const text = 'Cash is low on day 34. Chase Nisarga Distributors first! Then pay Hemavathi Kraft Mill.'
     expect(chunkText(text, 40).join(' ')).toBe(text)
     const hindi = 'पहला वाक्य बहुत लंबा है और बहुत सारी बातें कहता है। दूसरा वाक्य भी उतना ही लंबा है और कुछ और बताता है।'
     expect(chunkText(hindi, 170).length).toBe(2)

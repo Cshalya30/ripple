@@ -115,7 +115,7 @@ The tables below are generated from the code by `python -m scripts.gen_docs`.
 
 ## The shared demo business
 
-`mahalakshmi` is the credentialed demo shared by everyone who can sign in to `owner@`, `accountant@` and `supervisor@ripple.demo`
+The business whose id is `SHARED_DEMO_BUSINESS` (in `core/auth.py`) is the credentialed demo shared by everyone who can sign in to `owner@`, `accountant@` and `supervisor@ripple.demo`
 (only possible when `DEMO_PASSWORD` is set). A **sandbox** ("Open demo business") is a private copy and is fully editable. Routes that
 are destructive or bulk refuse the shared demo with HTTP 403 `SHARED_DEMO_PROTECTED` (`not_shared_demo` in `core/auth.py`):
 

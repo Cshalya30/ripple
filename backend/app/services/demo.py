@@ -15,6 +15,7 @@ import threading
 
 from ..core.auth import SHARED_DEMO_BUSINESS
 from ..core.db import delete_business_data, query_one, today, tx
+from ..records import seed as demo_seed
 from ..records.seed import seed_business
 from . import runs
 
@@ -47,8 +48,9 @@ def seed_shared_demo() -> None:
 
 def reseed_if_modified() -> bool:
     """Seed the shared demo if it is missing or its records changed since the last seed. Returns whether it did."""
-    row = query_one("SELECT data_version, seeded_data_version FROM business WHERE id = ?", (SHARED_DEMO_BUSINESS,))
-    if row is not None and row["seeded_data_version"] is not None and row["data_version"] == row["seeded_data_version"]:
+    row = query_one("SELECT name, data_version, seeded_data_version FROM business WHERE id = ?", (SHARED_DEMO_BUSINESS,))
+    if (row is not None and row["seeded_data_version"] is not None and row["data_version"] == row["seeded_data_version"]
+            and row["name"] == demo_seed.business_name()):
         return False
     seed_shared_demo()
     return True
@@ -59,7 +61,14 @@ def ensure_seeded() -> bool:
     if query_one("SELECT id FROM business WHERE id = ?", (SHARED_DEMO_BUSINESS,)) is None:
         seed_shared_demo()
         return True
-    return reseed_if_modified() if reseed_hours() > 0 else False
+    if reseed_hours() > 0:
+        return reseed_if_modified()
+    # Self-heal off: still switch datasets when DEMO_SEED changed since the last seed.
+    row = query_one("SELECT name FROM business WHERE id = ?", (SHARED_DEMO_BUSINESS,))
+    if row is not None and row["name"] != demo_seed.business_name():
+        seed_shared_demo()
+        return True
+    return False
 
 
 def _loop(interval_s: float) -> None:

@@ -1,1 +1,1 @@
-"""Garment-specific snapshot intake."""
+"""Snapshot intake for a small manufacturer."""

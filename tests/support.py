@@ -12,6 +12,7 @@ os.environ["RIPPLE_ENV_FILE"] = ""  # never read a developer's own .env in tests
 # Every signed_in() re-enters app startup. Many tests edit the shared demo and expect it to stay edited for the next test, so the
 # self-heal is off here; tests/test_security.py turns it on explicitly.
 os.environ["SHARED_DEMO_RESEED_HOURS"] = "0"
+os.environ["DEMO_SEED"] = "legacy_textile"  # the suite pins the legacy demo; test_carton_seed.py covers carton
 os.environ.pop("TRUST_PROXY", None)
 os.environ.pop("TRUSTED_PROXY_HOPS", None)
 os.environ.setdefault("RISK_SAMPLES", "40")

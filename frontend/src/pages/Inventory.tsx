@@ -10,6 +10,7 @@ import { useInventory, useMovements, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me } from '../lib/types'
 import { parseQuantity } from '../lib/validate'
+import { LEGACY_DEMO } from '../legacy/demoCopy'
 
 type Tab = 'raw' | 'finished' | 'recipes' | 'movements'
 const STATUS_LABEL: Record<string, string> = { SHORT: 'Short', REORDER: 'Reorder', OK: 'OK', SLOW: 'Slow', UNUSED: 'Not used yet' }
@@ -93,7 +94,7 @@ function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance:
     return (
       <div className="notice" style={{ textAlign: 'center', padding: '32px 16px' }}>
         <p style={{ margin: 0 }}><strong>No raw materials yet.</strong></p>
-        <p className="small muted">Add the yarn, dye, thread or packing you buy. Ripple then tracks stock, tells you when to reorder, and counts it in the forecast.</p>
+        <p className="small muted">{__BRAND__ === 'legacy' ? LEGACY_DEMO.inventoryEmpty : 'Add the kraft reels, starch, stitching wire or ink you buy.'} Ripple then tracks stock, tells you when to reorder, and counts it in the forecast.</p>
         {finance && <button className="btn btn-primary" onClick={onNew}><PlusIcon size={16} /> Add your first raw material</button>}
       </div>
     )

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '../components/Glyph'
+import { LEGACY_DEMO } from '../legacy/demoCopy'
 
 function LegalFrame({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
@@ -54,7 +55,7 @@ export function Terms() {
     <LegalFrame title="Terms of use" updated="15 October 2026">
       <p>By using Ripple you agree to these terms. They are short on purpose.</p>
       <H>Demo and synthetic data</H>
-      <p>The demo business, Mahalakshmi Fabrics, is made-up data. Nothing in it is a real company, customer or payment. A private demo copy is deleted after 24 hours. The three shared demo accounts are for looking around and some actions on them, such as changing the team, are switched off.</p>
+      <p>{__BRAND__ === 'legacy' ? LEGACY_DEMO.legalDemo : 'The demo business is made-up data.'} Nothing in it is a real company, customer or payment. A private demo copy is deleted after 24 hours. The three shared demo accounts are for looking around and some actions on them, such as changing the team, are switched off.</p>
       <H>Forecasts are estimates</H>
       <p>Ripple projects cash, orders and payments from the records you give it and from assumptions about how customers usually pay. A forecast, a chance, a safe-to-spend figure or a suggested fix is an estimate, not a promise. Check anything important against your own books before you act on it.</p>
       <H>Not financial, legal or tax advice</H>
