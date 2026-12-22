@@ -10,6 +10,33 @@ API references; `CONTRIBUTING.md` has the rules for changes.
 The hackathon-era repository is preserved on the `archive/hackathon-2026` branch and the `hackathon-final` tag. Never delete
 either, and never rewrite published history.
 
+## Brand rules + rollback rules (rebrand, Dec 2026 – 5 Feb 2027)
+
+Spec lives in `/rebrand-kit` (start with `README.md`, `DECISIONS.md`, `ROLLBACK.md`, `DONE.md`). PRs go to `rebrand/main`
+only, one branch per prompt (`rebrand/NN-name`). Never force-push, never `reset --hard`, never delete tags, old CSS, old
+components or the `legacy_textile` seed before 5 Feb. Migrations additive only. Every visual change must keep
+`VITE_BRAND=legacy` rendering the old UI. Never write simulation, Monte Carlo, seed, run id, AI-powered, or "k" amounts
+on owner screens.
+
+Locked decisions (DECISIONS.md 1-18, summarised):
+- Segment everywhere: small corrugated box / carton makers on bank CC limits, Peenya first. No textile words in rebrand.
+- The core idea is the ripple chain: late invoice → kraft not bought → order slips → CC limit crossed on a date → two moves.
+- Light "Ledger" content theme is the default; the old dark look becomes "Night". Content stays flat.
+- Brand layer A/B/C (`[data-brand]`, `VITE_BRAND` / `PUBLIC_BRAND`); default rebrand direction A Kraft Board.
+- Grain is a bookend, not wallpaper: site hero, one divider band, closing CTA, app login hero, deck cover/divider/close.
+  Never behind numbers, tables, charts or long text.
+- SIGNATURE colour is never text on LIGHT. Buttons are SIGNATURE fill + DARK text. Red only means "money short on a date".
+- Anek type family (Latin, Kannada, Devanagari, Tamil); no monospace on owner/CA/banker screens.
+- Money: `en-IN` grouping in every UI language, exact rupees, never "k", true minus U+2212 plus a word.
+- Five destinations: Today · Collect & Pay · Orders & Stock · Bank & CA · Ask Munim. Engine only via "See why".
+- Honest labels: schedule and shortfall = calculation; probability = simulation over past delays; Munim = wording only.
+- No dark patterns, no AI images, no stock, no fake logos or quotes; Kannada strings signed by a native speaker.
+- Simulated personas in `rebrand-kit/reference/` are never quoted anywhere public.
+
+Where the brand lives in code: `frontend/src/brand/` (tokens, brands A/B/C, effects, `bridge.css` mapping the legacy
+variable names to Ledger, devices, `/_brand` preview). Rebrand code is reached only through `__BRAND__ !== 'legacy'`
+checks that fold away at build time; keep it that way (the legacy bundle must contain no brand code or assets).
+
 ## Commands
 
 ```
@@ -100,7 +127,8 @@ forecasts in the browser or in an LLM.
 
 React 18 + Vite + TanStack Query + Zustand. All HTTP goes through `lib/api.ts`, which adds `X-Ripple: 1` and throws
 `ApiError(status, code, details)`; query and mutation hooks live in `lib/queries.ts`, and shared types in
-`lib/types.ts`. `lib/format.ts` is the only place paise become rupees. Pages live in `pages/` (routes `/app/*`
+`lib/types.ts`. `lib/format.ts` is the only place paise become rupees (rebrand builds route through `lib/money.ts`,
+which shares `fixtures/inr_cases.json` with its Python twin `backend/app/format_inr.py`). Pages live in `pages/` (routes `/app/*`
 plus `/setup`), the Engine screen's views (Network, Flow, Decisions, with the Timeline scrubber and Inspector) live in
 `engine/`, and the Risk & Finance tab lives in `guard/`. Flow layout is computed on the server. Charts are hand-drawn SVG.
 UI strings are in `lib/i18n.ts` (en/ta/hi); voice input accepts 10 language codes (`lib/voice.ts`).

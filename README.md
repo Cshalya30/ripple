@@ -411,6 +411,7 @@ Live variables only; see [.env.example](.env.example).
 | `MAX_SANDBOXES` | `400` | Cap on live demo copies |
 | `RIPPLE_TODAY` | real date | Pin "today" (the screenshots use `2026-10-14`) |
 | `FRONTEND_DIST` | `frontend/dist` | Built frontend to serve |
+| `VITE_BRAND` | `legacy` | Frontend brand layer, fixed at build time: `legacy` (the current UI), `A`, `B` or `C` (rebrand directions). Docker: `--build-arg VITE_BRAND=A`. See [rebrand-kit/ROLLBACK.md](rebrand-kit/ROLLBACK.md) |
 | `BOLNA_API_KEY`, `BOLNA_AGENT_ID`, `BOLNA_WEBHOOK_SECRET`, `BOLNA_AUTH_SCHEME`, `BOLNA_IP_ALLOWLIST`, `DEMO_PHONE_OVERRIDE`, `CALL_WINDOW_START`, `CALL_WINDOW_END` | | Ripple Voice (experimental); demo businesses can only dial `DEMO_PHONE_OVERRIDE` |
 
 ### Deployment
@@ -421,13 +422,14 @@ persistent volume at `/data`, set `TRUST_PROXY=1` and `TRUSTED_PROXY_HOPS=1` (Ra
 memory). Optionally set `GROQ_API_KEY`. The health check is `GET /api/health`. Render, Fly.io or any VM
 with Docker works the same way. Set `PUBLIC_BASE_URL` to the public URL, or link previews on WhatsApp and LinkedIn show no image
 (the app logs a warning at startup when it looks deployed and the variable is missing). No public instance is running right now.
+Run through [docs/DEPLOY.md](docs/DEPLOY.md) before every public redeploy.
 
 ## Testing
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python -m pytest tests -q                 # backend: 238 passed, 1 skipped (about 9 minutes)
-cd frontend && npm ci && npm run build && npm test   # tsc -b type check, then 92 vitest tests
+python -m pytest tests -q                 # backend: 273 passed, 1 skipped (several minutes)
+cd frontend && npm ci && npm run build && npm test   # tsc -b type check, then the vitest suite
 ```
 
 The backend suite covers the engine (fixtures and independent arithmetic checks), the API and role redaction, input fuzzing of
@@ -440,6 +442,20 @@ RIPPLE_URL=http://127.0.0.1:8000 BROWSER_PATH=/path/to/chrome node smoke.mjs ../
 ```
 
 `BROWSER_PATH` is optional if Playwright's Chromium is installed (`npx playwright-core install chromium`).
+
+**Rebrand gates** (all run in CI, job `visual` and `contrast`; details in `rebrand-kit/ROLLBACK.md`):
+
+```bash
+node scripts/contrast.mjs                 # WCAG contrast of every token pair; fails SIGNATURE text on a light ground
+node scripts/budget.mjs frontend/dist     # gzipped JS needed before Today renders (budget 170 KB, report only for now)
+# Legacy lock: VITE_BRAND=legacy must render exactly like the pre-rebrand build (backend running on :8000)
+cd e2e && node legacy-lock.mjs --ref <pre-rebrand frontend/dist> --head ../frontend/dist
+node brand-smoke.mjs --dist <dist built with VITE_BRAND=A> --brand A   # brand attribute, console errors, axe, no "k" amounts
+```
+
+**Brand preview:** build with `VITE_BRAND=A` (or B, C), sign in or not, and open `/_brand`: the three directions side by
+side (colours, hero with grain, money table, Kannada sample, buttons) for picking one. Brand assets are regenerated with
+`node scripts/make_grain.mjs` (grain and fibre tiles) and `python scripts/build_rupee_font.py` (the 1 KB ₹ font subset).
 
 **Performance** (`python -m scripts.bench_engine`, Windows 11, Intel i5-1135G7, 32 GB, Python 3.14.5, otherwise idle machine):
 one engine run on the 52-event, 90-day demo takes about **10 ms** (10.6 and 9.9 ms in two runs); a full risk refresh with

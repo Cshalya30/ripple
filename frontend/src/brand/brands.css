@@ -1,0 +1,94 @@
+/* Ripple brand directions (rebrand builds only). Source: rebrand-kit/reference/research/08_committee_verdict.md §4, §6.
+   The direction is html[data-brand]: "A" (default rebrand), "B", "C". The same variables also work on any element,
+   so /_brand can show all three side by side.
+
+   Contrast (WCAG 2.x; checked by scripts/contrast.mjs):
+            dark/light  dark-on-signature  signature-on-light  accent on paper/surface/sunk
+   A        16.37       6.26               2.62  decorative    5.49 / 5.87 / 5.03  (kraft ink)
+   B        10.92       5.89               1.85  decorative    5.79 / 6.19 / 5.31  (teal)
+   C        12.19       5.23               2.33  decorative    6.09 / 6.51 / 5.58  (cobalt)
+   Rules: SIGNATURE is never text, a focus ring or a control border on LIGHT; on light it is decorative only.
+   Buttons = SIGNATURE fill + DARK text. Links, selection and focus on light grounds use --accent.
+
+   Gradients: blooms sit at the edges, never behind the headline column; warm glows fade through a dark ember before
+   they meet the cool base, so complementary pairs (tangerine/teal, saffron/navy) never mix into olive or mauve. */
+
+[data-brand="A"] {                 /* Kraft Board — committee lead, 133.8/155 */
+  --brand-dark: #151412;
+  --brand-signature: #C8894B;      /* kraft */
+  --brand-light: #F6F1E9;
+  --brand-tint: #6B4226;           /* umber */
+  --brand-on-tint: var(--brand-light);
+  --accent: #8A5A2B;               /* kraft ink: links, selection, focus on light */
+  --accent-press: #6E4520;
+  --accent-tint: #F4EBDF;
+  --grain-opacity: .38;           /* near-black shows grain hardest; kept below B/C */
+  --fibre-opacity: .5;            /* A only: kraft fibre streaks under the grain */
+  --grad:
+    radial-gradient(58% 72% at 96% 104%, rgb(200 137 75 / .95) 0%, rgb(168 104 52 / .62) 26%, rgb(60 36 22 / .35) 50%, transparent 70%),
+    radial-gradient(80% 100% at 4% 58%, rgb(107 66 38 / .78) 0%, rgb(82 51 30 / .42) 42%, transparent 74%),
+    radial-gradient(40% 50% at 70% 0%, rgb(107 66 38 / .35) 0%, transparent 70%);
+  --grad-mirror:
+    radial-gradient(42% 70% at 0% 0%, rgb(200 137 75 / .80) 0%, rgb(140 86 44 / .45) 32%, transparent 64%),
+    radial-gradient(50% 90% at 100% 100%, rgb(107 66 38 / .80) 0%, transparent 70%);
+  --theme-color: #151412;
+}
+
+[data-brand="B"] {                 /* Tide & Tangerine — 124.1/155 */
+  --brand-dark: #0B3A47;
+  --brand-signature: #F7A04A;      /* tangerine */
+  --brand-light: #F7F1E6;
+  --brand-tint: #4FC3B5;           /* aqua */
+  --brand-on-tint: var(--brand-dark);
+  --accent: #0F6B78;
+  --accent-press: #0B3A47;
+  --accent-tint: #E2EFF0;
+  --grain-opacity: .45;
+  --fibre-opacity: 0;
+  --grad:
+    radial-gradient(46% 60% at 100% 104%, rgb(247 160 74 / .95) 0%, rgb(226 112 50 / .68) 24%, rgb(52 26 20 / .48) 48%, transparent 70%),
+    radial-gradient(52% 66% at 84% -6%, rgb(79 195 181 / .82) 0%, rgb(36 130 132 / .42) 36%, transparent 70%),
+    radial-gradient(60% 80% at 0% 100%, rgb(6 36 46 / .7) 0%, transparent 70%);
+  --grad-mirror:
+    radial-gradient(42% 70% at 0% 0%, rgb(247 160 74 / .85) 0%, rgb(210 100 46 / .55) 26%, rgb(52 26 20 / .4) 50%, transparent 68%),
+    radial-gradient(50% 80% at 100% 100%, rgb(79 195 181 / .7) 0%, transparent 68%);
+  --theme-color: #0B3A47;
+}
+
+[data-brand="C"] {                 /* Saffron Ledger — 121.0/155 */
+  --brand-dark: #1F2A6B;
+  --brand-signature: #EF8A3C;      /* saffron */
+  --brand-light: #FBF6EE;
+  --brand-tint: #3E56B8;           /* cobalt */
+  --brand-on-tint: var(--brand-light);
+  --accent: #3E56B8;
+  --accent-press: #2C3F94;
+  --accent-tint: #E8ECF8;
+  --grain-opacity: .42;
+  --fibre-opacity: 0;
+  --grad:
+    radial-gradient(46% 60% at 100% 104%, rgb(239 138 60 / .95) 0%, rgb(206 92 40 / .66) 24%, rgb(44 22 34 / .46) 48%, transparent 70%),
+    radial-gradient(72% 82% at 2% -4%, rgb(62 86 184 / .88) 0%, rgb(48 68 156 / .45) 40%, transparent 72%),
+    radial-gradient(50% 60% at 60% 100%, rgb(18 24 66 / .55) 0%, transparent 70%);
+  --grad-mirror:
+    radial-gradient(42% 70% at 0% 0%, rgb(239 138 60 / .85) 0%, rgb(200 88 40 / .55) 26%, rgb(44 22 34 / .4) 50%, transparent 68%),
+    radial-gradient(56% 90% at 100% 100%, rgb(62 86 184 / .8) 0%, transparent 70%);
+  --theme-color: #1F2A6B;
+}
+
+/* Shared brand components: identical across A/B/C, only the variables change. */
+.r-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; border-radius: 8px; border: 0;
+  background: var(--brand-signature); color: var(--brand-dark);
+  font: inherit; font-weight: 600; font-size: 1.0625rem; line-height: 1.2; text-decoration: none; cursor: pointer;
+  transition: filter var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out);
+}
+.r-btn:hover { filter: brightness(1.06); }
+.r-btn:active { transform: translateY(1px); }
+.r-btn:focus-visible { outline: 3px solid var(--brand-light); outline-offset: 3px; }
+.r-on-light .r-btn:focus-visible, .r-btn.on-light:focus-visible { outline-color: var(--brand-dark); }
+.r-on-dark { background: var(--brand-dark); color: var(--brand-light); }
+.r-link-on-dark { color: var(--brand-light); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.r-link-on-dark:hover { text-decoration-thickness: 2px; }
+.r-eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }

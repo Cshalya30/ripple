@@ -1,0 +1,11 @@
+/* ₹ for English pages: a 1.1 KB subset of Anek Latin's latin-ext file (scripts/build_rupee_font.py), so a page that
+   shows rupees doesn't download 36 KB of latin-ext for one glyph. Declared after the fontsource faces with the same
+   family name and a narrower unicode-range, so the browser takes ₹ from here. The weight axis is kept. */
+@font-face {
+  font-family: "Anek Latin Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/anek-rupee-wght.woff2") format("woff2-variations");
+  unicode-range: U+20B9;
+}

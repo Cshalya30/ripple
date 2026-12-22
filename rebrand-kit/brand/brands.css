@@ -1,0 +1,67 @@
+/* Ripple brand directions v2 — 17 Dec 2026. Source: reference/research/08_committee_verdict.md §6.
+   App CONTENT uses ledger tokens (tokens.css). This file only sets the brand layer used by the
+   site hero/dividers/closing CTA, the app login hero, buttons and the deck exports.
+   Switch with data-brand on <html>: "A" (default rebrand), "B", "C". "legacy" = old UI, no rebrand CSS.
+
+   Contrast (WCAG 2.x, computed 17 Dec):
+            dark/light  dark-on-signature  signature-on-light  light-on-tint  dark-on-tint
+   A        16.37       6.26               2.62  FORBIDDEN     7.68          2.13 FORBIDDEN
+   B        10.92       5.89               1.85  FORBIDDEN     1.90 FORBID.  5.73
+   C        12.19       5.23               2.33  FORBIDDEN     6.05          2.02 FORBIDDEN
+   Rules: SIGNATURE is never text on LIGHT. Buttons = SIGNATURE fill + DARK text.
+   Tint text: A and C use LIGHT on tint; B uses DARK on tint. */
+
+[data-brand="A"] {                 /* Kraft Board — committee lead, 133.8/155 */
+  --brand-name: "kraft-board";
+  --brand-dark: #151412;
+  --brand-signature: #C8894B;      /* kraft */
+  --brand-light: #F6F1E9;
+  --brand-tint: #6B4226;           /* umber */
+  --brand-on-tint: var(--brand-light);
+  --grad-1: #6B4226;               /* glow top-left */
+  --grad-2: #C8894B;               /* glow bottom-right */
+  --grain-opacity: .15;
+  --fibre-opacity: .07;            /* A only: kraft fibre tile on top of grain */
+  --grad-space: oklch;
+  --device: url("assets/device-A-board.svg");
+}
+
+[data-brand="B"] {                 /* Tide & Tangerine — 124.1/155 */
+  --brand-name: "tide-tangerine";
+  --brand-dark: #0B3A47;
+  --brand-signature: #F7A04A;
+  --brand-light: #F7F1E6;
+  --brand-tint: #4FC3B5;           /* aqua */
+  --brand-on-tint: var(--brand-dark);
+  --grad-1: #4FC3B5;
+  --grad-2: #F7A04A;
+  --grain-opacity: .16;
+  --fibre-opacity: 0;
+  --grad-space: oklch;             /* keep aqua and tangerine apart: no shared mid-stop */
+  --device: url("assets/device-B-rings.svg");
+}
+
+[data-brand="C"] {                 /* Saffron Ledger — 121.0/155 */
+  --brand-name: "saffron-ledger";
+  --brand-dark: #1F2A6B;
+  --brand-signature: #EF8A3C;
+  --brand-light: #FBF6EE;
+  --brand-tint: #3E56B8;
+  --brand-on-tint: var(--brand-light);
+  --grad-1: #3E56B8;
+  --grad-2: #EF8A3C;
+  --grain-opacity: .13;
+  --fibre-opacity: 0;
+  --grad-space: oklab;             /* oklab + navy mid-stop avoids a muddy brown middle */
+  --device: url("assets/device-C-rosette.svg");
+}
+
+/* Shared brand components (identical across A/B/C; only tokens change) */
+[data-brand="A"] .r-btn, [data-brand="B"] .r-btn, [data-brand="C"] .r-btn {
+  background: var(--brand-signature); color: var(--brand-dark);
+  min-height: 48px; padding: 0 24px; border-radius: 8px; border: 0;
+  font: inherit; font-weight: 600; font-size: 1.0625rem; cursor: pointer;
+}
+[data-brand] .r-btn:focus-visible { outline: 3px solid var(--brand-light); outline-offset: 3px; }
+[data-brand] .r-on-dark { background: var(--brand-dark); color: var(--brand-light); }
+[data-brand] .r-link-on-dark { color: var(--brand-light); text-decoration: underline; text-underline-offset: 3px; }

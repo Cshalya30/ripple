@@ -1,0 +1,53 @@
+/* Brand surfaces inside the app (rebrand builds only): the login split screen, the wordmark and /_brand.
+   Effects appear on the login hero only (splash/onboarding, 08 §4); every form, number and table sits on paper. */
+
+.rb-wordmark { font-weight: 600; font-size: 19px; letter-spacing: -.005em; }
+.rb-logo svg { color: var(--accent); }
+
+/* Login: hero left (DARK + grain), form right on paper. Phones: a short hero band above the form. */
+.rb-login { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--ground); }
+.rb-login .login-content { margin: 0 auto; padding: 32px 20px 48px; animation: none; }
+.rb-login .login-logo { display: none; }   /* the hero carries the mark */
+.rb-login-hero { display: grid; align-content: space-between; gap: 20px; padding: 24px 20px 0; min-height: 240px; }
+.rb-login-hero-mark { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 22px; }
+.r-grain .rb-login-hero-mark svg { color: var(--brand-signature); }   /* on the dark grain field only */
+.rb-login-hero-line { margin: 0; max-width: 22ch; font-size: 1.375rem; line-height: 1.3; font-weight: 600; }
+.rb-login-hero-art { max-height: 120px; margin-top: auto; }
+.rb-login-hero-art.r-device--seal { max-height: 140px; width: auto; margin-left: auto; margin-bottom: 16px; }
+
+@media (min-width: 900px) {
+  .rb-login { grid-template-columns: minmax(0, 5fr) minmax(420px, 4fr); }
+  .rb-login-hero { min-height: 100vh; position: sticky; top: 0; padding: 48px 56px; }
+  .rb-login-hero-line { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+  .rb-login-hero-art { max-height: none; margin-top: 0; }
+  .rb-login-hero-art.r-device--seal { max-height: 46vh; margin-right: -24px; }
+  .rb-login .login-content { align-self: center; padding: 48px 32px; }
+}
+
+/* /_brand: the three directions side by side for the founders' pick. */
+.rb-preview { min-height: 100%; background: #E9E5DE; color: #1C1B19; padding: 24px; }
+.rb-preview-head { max-width: 1400px; margin: 0 auto 20px; }
+.rb-preview-head h1 { margin: 0 0 4px; font-size: 1.75rem; font-weight: 600; }
+.rb-preview-head p { margin: 0; color: #5E5A54; }
+.rb-preview-grid { display: grid; gap: 20px; max-width: 1400px; margin: 0 auto; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.rb-col { background: var(--bg-paper); color: var(--ink-1); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--elev-1); }
+.rb-col > * + * { border-top: 1px solid var(--rule-1); }
+.rb-col-hero { padding: 24px; height: 380px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.rb-col-hero h2 { margin: 6px 0 0; font-size: 1.5rem; line-height: 1.25; font-weight: 600; max-width: 18ch; }
+.rb-col-hero .r-device { max-height: 130px; }
+.rb-col-hero .r-device--seal { max-height: 140px; width: auto; margin-left: auto; }
+.rb-block { padding: 18px 24px; }
+.rb-block h3 { margin: 0 0 10px; font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.rb-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.rb-swatch { border-radius: var(--radius-md); min-height: 64px; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; font-size: .75rem; line-height: 1.3; border: 1px solid rgb(0 0 0 / .06); }
+.rb-swatch b { font-weight: 600; }
+.rb-money { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.rb-money td { padding: 8px 0; border-bottom: 1px solid var(--rule-1); }
+.rb-money td.num { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+.rb-money tr:last-child td { border-bottom: 0; }
+.rb-money .short { color: var(--status-short); font-weight: 600; }
+.rb-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.rb-kn { font-family: var(--font-kn); line-height: 1.75; margin: 0; }
+.rb-note { font-size: .8125rem; color: var(--ink-3); margin: 8px 0 0; }
+.rb-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.rb-btn-secondary { min-height: 48px; padding: 0 20px; border-radius: 8px; border: 1.5px solid var(--rule-2); background: var(--bg-surface); color: var(--ink-1); font: inherit; font-weight: 600; }

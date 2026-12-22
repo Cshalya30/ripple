@@ -1,0 +1,63 @@
+/* Ripple effects v2 — recipes from reference/research/05_visual_effects.md §5, wired to brands.css tokens.
+   Budget: ≤30 KB of effect bytes per page. No WebGL, no backdrop-filter, no live SVG filter on large areas.
+   WHERE: site sections 1 (hero), 7 (divider band), 10 (closing CTA); app login hero; deck cover/divider/closing via exports.
+   NEVER behind numbers, tables, charts or body text longer than two lines. */
+
+/* Recipe A — grainy 2-3 colour gradient */
+.r-grain {
+  position: relative; isolation: isolate;
+  color: var(--brand-light);
+  background-color: var(--brand-dark);                        /* fallback 1: flat dark */
+  background-image:
+    radial-gradient(90% 70% at 12% 18%, var(--grad-1) 0%, transparent 65%),
+    radial-gradient(80% 80% at 92% 88%, var(--grad-2) 0%, transparent 60%);
+}
+@supports (background: linear-gradient(in oklch, red, blue)) {
+  .r-grain {
+    background-image:
+      radial-gradient(90% 70% at 12% 18% in oklch, var(--grad-1), transparent 65%),
+      radial-gradient(80% 80% at 92% 88% in oklch, var(--grad-2), transparent 60%);
+  }
+  [data-brand="C"] .r-grain {                                  /* oklab + navy mid-stop */
+    background-image:
+      radial-gradient(90% 70% at 12% 18% in oklab, var(--grad-1), var(--brand-dark) 55%, transparent 70%),
+      radial-gradient(80% 80% at 92% 88% in oklab, var(--grad-2), transparent 60%);
+  }
+}
+.r-grain--mirror { background-position: 100% 0, 0 100%; }       /* closing CTA: glow top-left flipped */
+.r-grain::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  /* Replace with url("/brand/grain-128.png") once scripts/make_grain.mjs has generated it (≤9 KB). */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat;
+  opacity: var(--grain-opacity, .15); mix-blend-mode: soft-light;
+}
+.r-grain::before {                                              /* A only: kraft fibre streaks */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  opacity: var(--fibre-opacity, 0);
+}
+.r-grain > * { position: relative; }
+@media (prefers-reduced-transparency: reduce) { .r-grain::after, .r-grain::before { display: none; } }
+
+/* Recipe B — kraft paper band + flute divider (A uses the band; all may use the flute) */
+.r-kraft { background-color: #EFE4D3; color: #151412; }        /* flat by default: never text on fibre */
+.r-flute {
+  height: 14px; color: var(--brand-signature, #C8894B);
+  background: radial-gradient(circle at 50% 100%, transparent 6px, currentColor 6.5px 7.5px, transparent 8px) 0 0/16px 14px repeat-x;
+}
+@media print { .r-kraft { background-image: none; } .r-grain { background: none; color: #000; } .r-grain::after, .r-grain::before { display: none; } }
+
+/* Recipe C — ripple rings, purposeful motion only */
+.r-ripple { width: min(60vw, 320px); color: var(--brand-signature); }
+.r-ripple circle { transform-box: view-box; transform-origin: 50% 50%; opacity: .45; }
+@media (prefers-reduced-motion: no-preference) {
+  .r-ripple.is-once circle { animation: r-out 1.1s ease-out 1 both; }
+  .r-ripple.is-once circle:nth-child(2) { animation-delay: .12s; }
+  .r-ripple.is-once circle:nth-child(3) { animation-delay: .24s; }
+  .r-ripple.is-once circle:nth-child(4) { animation-delay: .36s; }
+}
+@keyframes r-out { from { transform: scale(.25); opacity: .9; } to { transform: scale(1); opacity: .45; } }
+/* Add .is-once from JS only when: !matchMedia('(prefers-reduced-motion: reduce)').matches
+   && !(navigator.connection && navigator.connection.saveData)
+   && (navigator.deviceMemory ?? 4) >= 4.  The static state IS the brand device. */

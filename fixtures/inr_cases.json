@@ -1,0 +1,34 @@
+{
+  "_about": "Shared money-text table. frontend/src/lib/money.test.ts and tests/test_format_inr.py both check every row, so the browser and the backend (WhatsApp text, exports) print rupees identically. U+2212 is the minus sign.",
+  "format_paise": [
+    {"paise": 0, "text": "₹0"},
+    {"paise": 99900, "text": "₹999"},
+    {"paise": 14500000, "text": "₹1,45,000"},
+    {"paise": -13955000, "text": "−₹1,39,550"},
+    {"paise": 431357, "text": "₹4,314"},
+    {"paise": 431350, "text": "₹4,314"},
+    {"paise": 431349, "text": "₹4,313"},
+    {"paise": -50, "text": "−₹1"},
+    {"paise": -49, "text": "₹0"},
+    {"paise": 1000000000, "text": "₹1,00,00,000"},
+    {"paise": 12345678900, "text": "₹12,34,56,789"},
+    {"paise": 5000000, "sign": true, "text": "+₹50,000"},
+    {"paise": 0, "sign": true, "text": "₹0"},
+    {"paise": -3800000, "sign": true, "text": "−₹38,000"}
+  ],
+  "lakh_words": [
+    {"paise": 13955000, "lang": "en", "text": "₹1.39 lakh"},
+    {"paise": 13955000, "lang": "kn", "text": "₹1.39 ಲಕ್ಷ"},
+    {"paise": 13955000, "lang": "hi", "text": "₹1.39 लाख"},
+    {"paise": 13955000, "lang": "ta", "text": "₹1.39 லட்சம்"},
+    {"paise": -13955000, "lang": "en", "text": "−₹1.39 lakh"},
+    {"paise": 10000000, "lang": "en", "text": "₹1 lakh"},
+    {"paise": 24000000, "lang": "en", "text": "₹2.4 lakh"},
+    {"paise": 9999999, "lang": "en", "text": "₹1,00,000"},
+    {"paise": 3800000, "lang": "en", "text": "₹38,000"},
+    {"paise": 1000000000, "lang": "en", "text": "₹1 crore"},
+    {"paise": 2400000000, "lang": "hi", "text": "₹2.4 करोड़"},
+    {"paise": 2400000000, "lang": "kn", "text": "₹2.4 ಕೋಟಿ"},
+    {"paise": 1200000000000, "lang": "en", "text": "₹1,200 crore"}
+  ]
+}

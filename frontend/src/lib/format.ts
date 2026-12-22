@@ -1,8 +1,15 @@
 /**
  * The only place money is turned into text. The API always sends integer paise
  * (fields ending in _paise); this file divides by 100 exactly once (PRD E-3).
+ * Rebrand builds also use money.ts (en-IN via Intl, lakh/crore words), which has a Python twin in the backend.
  */
+import { formatLakhWords, type MoneyLang } from './money'
+
 export const MINUS = '−'
+
+function wordLang(): MoneyLang {
+  return lang === 'ta' || lang === 'hi' || lang === 'kn' ? lang : 'en'
+}
 
 let grouping: 'indian' | 'international' = 'indian'
 export function setNumberFormat(value: 'indian' | 'international') {
@@ -30,8 +37,22 @@ export function rupees(paise: number | null | undefined, opts: { sign?: boolean;
   return body
 }
 
-/** Axis labels only: ₹1.3L, ₹50k, ₹2.4Cr. Full figures go in tables and tooltips. */
+/**
+ * Axis labels only: ₹1.3L, ₹50k, ₹2.4Cr. Full figures go in tables and tooltips.
+ * Rebrand builds never print "k" amounts (rebrand-kit PROMPT 02 §6): ₹50,000, ₹1.39 lakh, ₹2.4 crore.
+ */
 export function compact(paise: number): string {
+  // __BRAND__ is a build-time literal, so a legacy build folds this branch (and money.ts) away entirely.
+  if (__BRAND__ !== 'legacy') return formatLakhWords(Math.round(paise), wordLang())
+  return legacyCompact(paise)
+}
+
+/** compact() for an explicit brand (tests). */
+export function compactFor(paise: number, brand: 'legacy' | 'A' | 'B' | 'C'): string {
+  return brand === 'legacy' ? legacyCompact(paise) : formatLakhWords(Math.round(paise), wordLang())
+}
+
+function legacyCompact(paise: number): string {
   const value = Math.abs(paise) / 100
   let body: string
   if (value >= 1e7) body = `₹${trim(value / 1e7)}Cr`
