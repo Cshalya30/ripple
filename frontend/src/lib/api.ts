@@ -144,6 +144,7 @@ export function errorText(error: unknown): string {
     TALLY_WRONG_REPORT: `This file is ${{ RECEIVABLE: 'Bills Receivable', PAYABLE: 'Bills Payable', STOCK: 'Stock Summary', BILLS: 'a list of bills' }[d.found as string] ?? 'another report'}. Choose it in the right place.`,
     TALLY_SAYS_ERROR: 'Tally saved an error message in this file instead of the report. Export it again.',
     TALLY_SAME_REPORT_TWICE: 'The same report was chosen twice. Keep one of each.',
+    BAD_TIME: 'Choose a time between 00:00 and 23:59.',
     MOVE_DATE_IN_PAST: 'Choose today or a later date.',
     PROMISED_DATE_IN_PAST: 'The promised date has to be after today.',
     CANNOT_REMOVE_SELF: 'You cannot remove yourself.',

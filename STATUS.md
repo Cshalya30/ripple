@@ -7,7 +7,7 @@ Branch `finish/v5`. Nothing is pushed or deployed.
 | 1 Bank limit in the engine | Done |
 | 2 The three answers | Done |
 | 3 Tally import | Done. **Not yet tested on a real factory's file** |
-| 4 Morning message | Not started |
+| 4 Morning message | Done. Kannada and Hindi wording not yet checked by a fluent reader |
 | 5 CA screen | Not started |
 | 6 App look | Not started |
 | 7 Finish the site | Not started |

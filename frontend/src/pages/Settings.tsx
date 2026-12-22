@@ -6,7 +6,8 @@ import { SkeletonRows, ConfirmButton, ErrorNote, Section, Seg } from '../compone
 import { VoiceSettings } from '../components/VoiceSettings'
 import { api, errorText, fieldIssues } from '../lib/api'
 import { rupees, shortDate } from '../lib/format'
-import { useSettings, useWrite } from '../lib/queries'
+import { useTranslation } from 'react-i18next'
+import { useMorning, useSettings, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me, Prefs } from '../lib/types'
 import {
@@ -234,6 +235,27 @@ const OFFERS = [
   { key: 'fix_deposit_bp', label: 'Deposit on a new order, %', min: 1, max: 99 },
 ] as const
 
+function MorningTime() {
+  const { t } = useTranslation()
+  const ui = useUI()
+  const morning = useMorning()
+  const write = useWrite((body: { time: string; enabled: boolean }) => api.put('/morning', body))
+  const [edit, setEdit] = useState<{ time: string; enabled: boolean } | null>(null)
+  if (!morning.data) return null
+  const v = edit ?? { time: morning.data.time, enabled: morning.data.enabled }
+  return (
+    <Row label={t('morning.setting')} hint={t('morning.settingWhy')}>
+      <form className="stack" style={{ gap: 12 }} onSubmit={(e) => { e.preventDefault(); write.mutate(v, { onSuccess: () => { setEdit(null); ui.toast(t('morning.savedTime')) } }) }}>
+        <label className="field"><span className="field-label">{t('morning.time')}</span>
+          <input className="input" type="time" required style={{ width: 140 }} value={v.time} onChange={(e) => setEdit({ ...v, time: e.target.value })} /></label>
+        <label className="check"><input type="checkbox" checked={v.enabled} onChange={(e) => setEdit({ ...v, enabled: e.target.checked })} /> {t('morning.daily')}</label>
+        <div><button className="btn btn-secondary" disabled={!edit || !v.time || write.isPending}>{t('common.save')}</button></div>
+        {write.isError && <ErrorNote text={errorText(write.error)} />}
+      </form>
+    </Row>
+  )
+}
+
 function OfferTerms({ money }: { money: any }) {
   const ui = useUI()
   const write = useSettingsWrite((body: unknown) => api.put('/settings/money', body))
@@ -365,6 +387,7 @@ function MoneyRules({ data }: { data: any }) {
         </form>
       </Row>
 
+      <MorningTime />
       <OfferTerms money={data.money} />
 
       <Row label="When buyers pay" hint="On the due date, or as late as each buyer usually is. Usual lateness is the middle delay over their paid bills, once there are three.">

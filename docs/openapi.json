@@ -2103,6 +2103,27 @@
     "title": "MoneyBody",
     "type": "object"
    },
+   "MorningBody": {
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "time": {
+      "maxLength": 5,
+      "minLength": 5,
+      "title": "Time",
+      "type": "string"
+     }
+    },
+    "required": [
+     "time"
+    ],
+    "title": "MorningBody",
+    "type": "object"
+   },
    "MovePurchaseBody": {
     "additionalProperties": false,
     "properties": {
@@ -5170,6 +5191,73 @@
      }
     },
     "summary": "Draft Message"
+   }
+  },
+  "/api/morning": {
+   "get": {
+    "operationId": "get_morning_api_morning_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Morning"
+   },
+   "put": {
+    "operationId": "put_morning_api_morning_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MorningBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Morning"
+   }
+  },
+  "/api/morning/run": {
+   "post": {
+    "description": "Write today's message now, from the records as they stand.",
+    "operationId": "run_morning_api_morning_run_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Run Morning"
    }
   },
   "/api/orders/what-if": {

@@ -7,7 +7,7 @@ const messy = `<ENVELOPE>${[['A-1', 'Sharma Tools', '-12500.00', '1-Dec-26', '31
   .map(([r, p, a, d, u]) => `<BILLFIXED><BILLDATE>${d}</BILLDATE><BILLREF>${r}</BILLREF><BILLPARTY>${p}</BILLPARTY></BILLFIXED><BILLCL>${a}</BILLCL><BILLDUE>${u}</BILLDUE>`).join('')}</ENVELOPE>`
 await Promise.all([390, 1365].map(async (width) => {
   const ctx = await b.newContext({ viewport: { width, height: 900 } })
-  const p = await ctx.newPage(); p.on('pageerror', (e) => console.log(width, 'ERROR', e.message)); p.on('console', (m) => m.type() === 'error' && !/401/.test(m.text()) && console.log(width, 'console', m.text()))
+  const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => console.log(width, 'ERROR', e.message)); p.on('console', (m) => m.type() === 'error' && !/401/.test(m.text()) && console.log(width, 'console', m.text()))
   await p.goto(`${base}/login`)
   await p.screenshot({ path: `${out}/login-${width}.png` })
   await p.getByRole('button', { name: /sample Tally export/ }).click()
@@ -25,6 +25,16 @@ await Promise.all([390, 1365].map(async (width) => {
   console.log(width, 'sideways', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))
   await p.getByRole('button', { name: 'Save to Ripple' }).click()
   await p.waitForSelector('.way-pick')
+  const write = p.getByRole('button', { name: "Write today's message now" }); if (await write.count()) await write.click()
+  await p.waitForSelector('.bubble')
+  for (const [l, n] of [['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['hi', 'हिन्दी']]) {
+    await p.getByRole('button', { name: n, exact: true }).click(); await p.locator('.bubble').scrollIntoViewIfNeeded()
+    await p.screenshot({ path: `${out}/morning-${l}-${width}.png` })
+    console.log(width, l, (await p.locator('.bubble').innerText()).replace(/\n+/g, ' / '))
+  }
+  console.log(width, 'link', (await p.getByRole('link', { name: 'Open in WhatsApp' }).getAttribute('href')).slice(0, 60))
+  await p.goto(`${base}/app/settings`); await p.getByText('Morning message').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/morning-settings-${width}.png` })
+  await p.goto(`${base}/app/today`); await p.waitForSelector('.way-pick')
   console.log(width, await p.textContent('.answer'), '|', (await p.locator('.way-line').allTextContents()).join(' | '))
 }))
 await b.close()

@@ -39,3 +39,12 @@ Newest phase last. Each line says what was chosen and why. Change any of them; m
 - **Upload limits:** 8 MB for Tally, 2 MB for CSV, 256 KB for everything else.
 - The upload screen shows each file as it is read and saves nothing until "Save to Ripple". Bills and stock that Tally no longer shows are closed only if the box is ticked. It is ticked by default, because a Tally outstanding report is the full list.
 - The sign-in page now opens with "Try it with a sample Tally export". It makes a private copy of the sample factory with no bills and no stock, so the upload is what brings the breach day up.
+
+## Phase 4: morning message
+
+- A small clock inside the server writes the message. It needs no Windows task and stops with the app. If the laptop was off at 6:58, the message is written when Ripple starts.
+- One message a day per business. It is not rewritten by itself when records change: the screen says so and offers "Write it again".
+- The message offers only the answers that were proved enough. If none is, it says to speak to the bank and the CA.
+- "Open in WhatsApp" opens a chat picker with the text typed in. No number is stored for it, and nothing is sent by Ripple.
+- Demo copies are skipped by the clock and get their message when somebody presses the button.
+- WhatsApp rupee prices came only from third parties, so `docs/WHATSAPP_API.md` marks them as not checked against Meta.

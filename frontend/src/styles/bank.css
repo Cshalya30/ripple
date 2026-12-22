@@ -79,3 +79,9 @@
 .tally-save { border-top: 1px solid var(--rule-strong); padding: 18px 0; display: grid; gap: 14px; justify-items: start; }
 .tally-save p { margin: 0; }
 .tally label.btn:focus-within { outline: 3px solid var(--haldi); outline-offset: 2px; }
+
+/* The morning message */
+.bubble { max-width: 520px; border: 1px solid var(--rule-strong); border-radius: 3px 14px 14px 14px; padding: 14px 18px; background: var(--raised); font-size: var(--t-lead); line-height: 1.5; }
+.bubble p { margin: 0 0 10px; }
+.bubble p:last-child { margin: 0; }
+.bubble + .row-wrap { margin-top: 14px; }

@@ -36,6 +36,13 @@ export const useToday = () => useQuery({ queryKey: ['today'], queryFn: () => api
 
 export const useBank = (enabled = true) => useQuery({ queryKey: ['bank'], queryFn: () => api.get<BankData>('/bank'), enabled })
 
+export interface MorningText { lead: string; ways: { kind: string; name: string; line: string }[]; end: string; text: string; whatsapp: string }
+export interface MorningData {
+  time: string; enabled: boolean
+  message: { date: string; state: 'OVER' | 'CLEAR' | 'NONE_ENOUGH'; ran_at: string; out_of_date: boolean; texts: Record<'en' | 'kn' | 'hi', MorningText> } | null
+}
+export const useMorning = () => useQuery({ queryKey: ['morning'], queryFn: () => api.get<MorningData>('/morning'), refetchInterval: 60_000 })
+
 export const useAnswers = () => useQuery({ queryKey: ['answers'], queryFn: () => api.get<AnswersData>('/answers') })
 
 export const useAlerts = (enabled = true) =>

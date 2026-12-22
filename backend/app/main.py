@@ -22,7 +22,7 @@ from .core.env import load_env_file
 
 load_env_file()  # before the imports below, several of which read settings when they load
 
-from .api import app_routes, auth_routes, bank_routes, tally_routes, voice_routes  # noqa: E402
+from .api import app_routes, auth_routes, bank_routes, morning_routes, tally_routes, voice_routes  # noqa: E402
 from .core.auth import client_ip, request_is_https, trust_proxy, trusted_hops
 from .intake.builder import SnapshotBuildError
 from .intake.extractor import ExtractionError
@@ -30,6 +30,7 @@ from .simulation.validation import SimulationValidationError
 from .snapshot.builder import SnapshotBuilderError
 from .records import csv_importer, tally
 from .services import demo as demo_service
+from .services import morning as morning_service
 from .voice import service as voice_service
 
 log = logging.getLogger("ripple")
@@ -93,7 +94,9 @@ async def lifespan(_: FastAPI):
     warn_if_previews_will_have_no_image()
     voice_service.start_background_poller()  # no-op without BOLNA_API_KEY (e.g. in tests)
     demo_service.start_reseeder()  # self-heal for the shared demo; SHARED_DEMO_RESEED_HOURS=0 turns it off
+    morning_service.start()  # writes each business's morning message at the time it chose
     yield
+    morning_service.stop()
     demo_service.stop_reseeder()
     voice_service.stop_background_poller()
 
@@ -285,6 +288,7 @@ app.add_middleware(SelectiveGzip)
 app.include_router(auth_routes.router, prefix="/api")
 app.include_router(app_routes.router, prefix="/api")
 app.include_router(bank_routes.router, prefix="/api")
+app.include_router(morning_routes.router, prefix="/api")
 app.include_router(tally_routes.router, prefix="/api")
 app.include_router(voice_routes.router, prefix="/api")
 app.include_router(voice_routes.webhook_router)  # no /api prefix: Bolna cannot send the CSRF header that guards /api/*

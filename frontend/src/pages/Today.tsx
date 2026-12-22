@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Answers } from '../components/Answers'
 import { Glyph } from '../components/Glyph'
+import { Morning } from '../components/Morning'
 import { Amount, ErrorNote, Section, Skeleton, SkeletonRows, StripCell } from '../components/ui'
 import type { GuardBrief } from '../guard/types'
 import { api, errorText } from '../lib/api'
@@ -48,6 +49,7 @@ export function Today() {
       </div>
 
       <Answers />
+      <Morning />
 
       <div className="strip" style={{ marginTop: 20 }}>
         <StripCell label={t('common.cashNow')}>{rupees(d.position.cash_now_paise)}</StripCell>

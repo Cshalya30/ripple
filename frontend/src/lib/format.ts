@@ -151,3 +151,10 @@ export function whatsappNumber(phone: string | null | undefined): string | null 
   if (d.length === 12 && d.startsWith('91')) return d
   return null
 }
+
+/** "06:58" or a saved UTC stamp as India time: 6:58 AM. */
+export function amPm(value: string): string {
+  const [h, m] = /^\d\d:\d\d$/.test(value) ? value.split(':').map(Number)
+    : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value)).split(':').map(Number)
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
