@@ -27,7 +27,7 @@ Branch `finish/v5`. Nothing is pushed or deployed.
 | 5 Motion and craft | Done. Stills and a 20 second video in `site/stills/r3-step5`. Not tried on a real phone |
 | 6 Final audit | Done. `site/HANDOFF.md`. **Waiting for the founder's review** |
 
-Round 3 is not committed. The last commit is the end of phase 8.
+Round 3 is committed on `finish/v5`, on this laptop only.
 
 ## Blocked or missing
 

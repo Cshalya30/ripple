@@ -1,6 +1,6 @@
 # Hand-off, round 3
 
-22 December 2026. Branch `finish/v5` in `ripple-app-v5`. **Nothing from round 3 is committed, pushed or deployed.** The last commit is the end of phase 8.
+22 December 2026. Branch `finish/v5` in `ripple-app-v5`. Round 3 is committed on this laptop. **Nothing is pushed or deployed.**
 
 See it: run `python start.py` in `ripple-app-v5`. Watch it: `stills/r3-step5/scroll-20s.mp4`.
 
@@ -46,7 +46,6 @@ All nine are done, and two test files fail if the first four come back. Causes a
 2. **A WhatsApp number for "Join the pilot".** The button stays hidden until there is one. It goes in `WHATSAPP` in `web/src/config.ts`.
 3. **The order of the signs on the chains.** Sign 2, "Steel due", carries both sign 3, "Wait", and sign 4, "Buy". That is because the steel is what forces the choice. Tell me if you want another order; it needs a new render.
 4. **A real Tally export**, when you can get one. It is the one thing that would let the page say more.
-5. **A yes or no on committing this work.**
 
 ## New wording to read
 
