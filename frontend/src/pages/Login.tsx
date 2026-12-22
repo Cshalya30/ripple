@@ -8,6 +8,7 @@ import { LoginRipple } from '../components/LoginRipple'
 import { ErrorNote } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import type { Me } from '../lib/types'
+import { LEGACY_DEMO } from '../legacy/demoCopy'
 
 export function Login() {
   const qc = useQueryClient()
@@ -146,7 +147,7 @@ export function Login() {
         </form>
         {!signup && <><hr className="rule" style={{ margin: '24px 0' }} />
         <button className="btn btn-secondary" style={{ width: '100%' }} onClick={demo} disabled={busy !== null}>
-          {busy === 'demo' ? 'Opening' : 'Open demo business: Mahalakshmi Fabrics'}
+          {busy === 'demo' ? 'Opening' : __BRAND__ === 'legacy' ? LEGACY_DEMO.loginDemo : 'Open the demo business'}
         </button>
         <p className="micro faint" style={{ marginTop: 8 }}>Opens your own private copy of the demo. It is deleted after 24 hours.</p>
         </>}

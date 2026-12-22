@@ -71,7 +71,7 @@ If the script fails because the real Bolna API shape differs from what it assume
 1. Open the live app, sign in as owner, go to Today or Book.
 2. Confirm the "Demo mode" badge is visible on the Call customer dialog (proves `DEMO_PHONE_OVERRIDE` is
    read from the live environment).
-3. Approve a call on the seeded overdue invoice (Kaveri Boutique). The team phone should ring within a few
+3. Approve a call on the seeded overdue invoice (the most overdue buyer in the demo). The team phone should ring within a few
    seconds.
 4. Answer in Hindi, give a payment date, hang up.
 5. Within about 3 minutes, refresh the call status in the dialog (it polls automatically): outcome,

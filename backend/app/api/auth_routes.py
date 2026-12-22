@@ -13,16 +13,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from ..core import auth
 from ..core.auth import ANYONE, SHARED_DEMO_BUSINESS, Principal, client_ip, limiter
 from ..core.db import delete_business_data, execute, insert, now_iso, query, query_one, today, tx, update
+from ..records import seed as demo_seed
 from ..records.seed import seed_business
 from ..services import demo as demo_service
 
 router = APIRouter()
 
 DEMO_BUSINESS = SHARED_DEMO_BUSINESS  # one constant, defined in core/auth.py
-DEMO_ACCOUNTS = [
-    ("owner@ripple.demo", "Meera Sundaram", "OWNER"),
-    ("accountant@ripple.demo", "Ravi Kumar", "ACCOUNTANT"),
-    ("supervisor@ripple.demo", "Selvi Murugan", "SUPERVISOR"),
+DEMO_ACCOUNTS = [  # (email, role); names follow the demo dataset (records/seed.py PEOPLE)
+    ("owner@ripple.demo", "OWNER"),
+    ("accountant@ripple.demo", "ACCOUNTANT"),
+    ("supervisor@ripple.demo", "SUPERVISOR"),
 ]
 SANDBOX_TTL_HOURS = 24
 MAX_SANDBOXES = int(os.getenv("MAX_SANDBOXES", "400"))
@@ -87,14 +88,18 @@ def ensure_demo() -> None:
     global _synced_password
     demo_service.ensure_seeded()
     password = demo_password()
-    for email, name, role in DEMO_ACCOUNTS:
-        row = query_one("SELECT id, password_hash FROM user WHERE email = ?", (email,))
+    people = demo_seed.people()
+    for email, role in DEMO_ACCOUNTS:
+        name = people[role]
+        row = query_one("SELECT id, name, password_hash FROM user WHERE email = ?", (email,))
         if row is None:
             with tx() as conn:
                 insert(conn, "user", {"id": f"u-{role.lower()}", "business_id": DEMO_BUSINESS, "email": email,
                                       "password_hash": auth.hash_password(password or secrets.token_urlsafe(32)), "name": name,
                                       "role": role, "prefs_json": "{}"})
-        elif password and password != _synced_password and not auth.verify_password(password, row["password_hash"]):
+        if row is not None and row["name"] != name:
+            execute("UPDATE user SET name = ?, updated_at = ? WHERE id = ?", (name, now_iso(), row["id"]))
+        if row is not None and password and password != _synced_password and not auth.verify_password(password, row["password_hash"]):
             execute("UPDATE user SET password_hash = ?, updated_at = ? WHERE id = ?", (auth.hash_password(password), now_iso(), row["id"]))
     _synced_password = password  # once per process and password: checking costs a slow hash per account
 
@@ -123,7 +128,7 @@ def me_payload(principal: Principal) -> dict[str, Any]:
             "horizon_days": business["horizon_days"], "is_sandbox": bool(business["is_sandbox"]), "gstin": business["gstin"],
         },
         "today": today().isoformat(),
-        "demo_accounts": [{"email": e, "role": r} for e, _, r in DEMO_ACCOUNTS],
+        "demo_accounts": [{"email": e, "role": r} for e, r in DEMO_ACCOUNTS],
     }
 
 
@@ -207,7 +212,7 @@ def demo(request: Request, response: Response):
     with tx() as conn:
         seed_business(conn, business_id, today(), is_sandbox=True)
         insert(conn, "user", {"id": user_id, "business_id": business_id, "email": f"{business_id}@sandbox.ripple",
-                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": "Meera Sundaram",
+                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": demo_seed.people()["OWNER"],
                               "role": "OWNER", "prefs_json": "{}"})
     user = query_one("SELECT * FROM user WHERE id = ?", (user_id,))
     auth.create_session(response, request, user)

@@ -4,6 +4,7 @@ import { useCatalogue, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import { checkName, parseMoney, parseQuantity, parseWhole } from '../lib/validate'
 import { ConfirmButton, Dialog, ErrorNote } from './ui'
+import { LEGACY_DEMO } from '../legacy/demoCopy'
 
 export const UNITS = [
   { key: 'kg', label: 'Kilograms (kg)', base: 'g', factor: 1000, decimals: 3 },
@@ -89,7 +90,7 @@ export function MaterialDialog({ open, material, onClose, onSaved }: {
       <form onSubmit={submit} noValidate>
         <div className="form-grid">
           <label className="field" style={{ gridColumn: '1 / -1' }}><span className="field-label">Name</span>
-            <input className="input" autoFocus maxLength={120} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Indigo dye" aria-invalid={touched && !!nameError} />
+            <input className="input" autoFocus maxLength={120} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={__BRAND__ === 'legacy' ? LEGACY_DEMO.materialPlaceholder : 'Kraft reel 150 GSM BF 18'} aria-invalid={touched && !!nameError} />
             {err(nameError ?? server.name)}
           </label>
           <label className="field"><span className="field-label">Counted in</span>

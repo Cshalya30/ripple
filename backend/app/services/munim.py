@@ -553,6 +553,10 @@ T = {
 }
 
 
+# Generic words in material names that say nothing about stock on their own.
+MATERIAL_STOPWORDS = {"half", "fine", "full", "grade", "based", "water", "medium", "combed", "reactive", "plain", "type", "cover"}
+
+
 def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
     text = message.lower()
     lang = ctx.lang if ctx.lang in TEMPLATE_LANGS else "en"
@@ -568,6 +572,9 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
     party = next((p for p in query("SELECT name FROM party WHERE business_id = ?", (ctx.business_id,))
                   if p["name"].lower().split()[0] in text), None)
     date_match = re.search(r"(20\d\d-\d\d-\d\d)", text)
+    # Words from this business's own material names ("reel", "starch"), so a stock question in the owner's terms is understood.
+    material_words = {w for m in query("SELECT name FROM material WHERE business_id = ?", (ctx.business_id,))
+                      for w in re.findall(r"[a-z]{4,}", m["name"].lower()) if w not in MATERIAL_STOPWORDS}
     if any(w in text for w in ("what does", "meaning", "mean?", "define", "என்ன அர்த்தம்", "मतलब")):
         term = next((t for t in GLOSSARY if t in text), text.split("mean")[0].split()[-1] if "mean" in text else "")
         g = use("glossary", term=term)
@@ -625,7 +632,8 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
             reply += f" {item['invoice']} {item['amount']} due {item['due']}" + (f", {item['days_overdue']} days overdue." if item["days_overdue"] else ".")
         if intent:
             reply += " The reminder draft is open for you to check."
-    elif any(w in text for w in ("stock", "yarn", "material", "inventory", "சரக்கு", "माल")):
+    elif (any(w in text for w in ("stock", "material", "inventory", "சரக்கு", "माल"))
+          or any(re.search(rf"\b{w}", text) for w in material_words)):
         r = use("inventory_status")
         reply = "\n".join(f"- {m['material']}: on hand {m['on_hand']}, free {m['free']}, {m['status']}" for m in r["materials"])
     elif ctx.role != "SUPERVISOR" and any(w in text for w in ("cash", "money", "balance", "position", "பணம்", "पैसा", "नकद")) and not any(w in text for w in ("short", "run out", "dip")):

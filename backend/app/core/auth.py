@@ -23,6 +23,7 @@ SESSION_DAYS = 7
 ROLES = ("OWNER", "ACCOUNTANT", "SUPERVISOR")
 
 # The one credentialed demo business, seeded at startup. Everyone who can sign in to its three accounts shares it.
+# The id predates the carton demo and is kept: renaming it would orphan the demo accounts on an existing database.
 SHARED_DEMO_BUSINESS = "mahalakshmi"
 
 DEFAULT_PREFS = {

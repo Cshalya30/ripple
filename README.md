@@ -38,26 +38,32 @@ in Tally and on WhatsApp.
 
 ### A worked example from the demo data
 
-The demo business, *Mahalakshmi Fabrics* (a synthetic textile maker, date pinned to 14 October 2026), has ₹2,30,000 in cash,
-₹7,86,000 to receive from 8 customers and ₹7,09,000 to pay 6 suppliers. The engine plays the next 90 days:
+The carton demo, *Tunga Box & Board*, is a made-up corrugated box unit in Peenya with the date pinned to 14 October 2026.
+Start the server with `DEMO_SEED=carton` to load it. The default stays `legacy_textile` until launch.
 
-- ₹40,000 of rent and wages go out on day 32.
-- On day 34 (Tue 17 Nov) a **₹3,52,000** payment to Sharma Yarn Mills falls due. Cash cannot cover it: the engine records it **blocked, short by ₹1,39,550**, and pays it on day 41, seven days late.
-- Meanwhile **Kaveri Boutique owes ₹1,45,000, 12 days overdue**, and by its history is expected to pay on day 41.
+It has ₹25,50,000 of room left on a ₹1,50,00,000 cash credit, ₹63,48,000 to receive from 8 buyers and ₹46,64,800 to pay
+8 suppliers. The engine plays the next 90 days:
+
+- On day 33 a ₹10,08,000 bill from Malaprabha Paper Mills is paid.
+- On day 34 (Tue 17 Nov) a **₹18,00,000** bill from Hemavathi Kraft Mill falls due. The cash credit cannot cover it: the engine records it **blocked, short by ₹3,46,800**, and pays it on day 41, seven days late.
+- The mill ships its next lot of 150 GSM reels only after that bill is paid. SO-0109, 4,800 five-ply shippers for Malnad Spice Foods, waits for those reels and is delivered seven days late.
+- Meanwhile **Nisarga Consumer Distributors owes ₹14,50,000, 12 days overdue**, and has promised to pay on day 41.
 
 Ripple then tests the ways out, each with a real engine run (the terms are [illustrative defaults](#fix-terms-are-illustrative-defaults)):
 
 | Option | Lowest net position after | Cost |
 | --- | --- | --- |
-| Ask Sharma Yarn Mills for a 10-day extension | +₹83,950 | none |
-| Draw ₹1,90,000 on the Canara Bank facility, repay 2 Jan | +₹48,950 | ₹4,313.57 interest and fee |
-| Pay Sharma Yarn Mills in two parts | +₹46,250 | none |
-| Ask Kaveri Boutique to pay early for a 2% discount | +₹2,550 | ₹2,900 discount |
-| Finance the Kaveri invoice (90% advance) | −₹9,050 (still short on day 34) | ₹2,545 fee |
-| Ask Anand Silk Emporium for a 30% deposit on SO-0111 | −₹1,07,550 (still short) | none |
+| Draw ₹8,50,000 on the ad hoc limit, repay 2 Jan | +₹4,54,600 | ₹28,681.51 interest and fee |
+| Ask Hemavathi Kraft Mill for a 10-day extension | +₹63,600 | none |
+| Pay Hemavathi Kraft Mill in two parts | +₹63,600 | none |
+| Finance the Nisarga invoice (90% advance) | +₹38,152 | ₹25,448 fee |
+| Ask Nisarga Consumer Distributors to pay early for a 2% discount | +₹34,600 | ₹29,000 discount |
+| Ask Annapoorna Snacks for a 30% deposit on SO-0112 | −₹3,46,800 (still short) | none |
 
-The Risk & Finance tab adds that, if customers keep paying as they have, about **11%** of 200 simulated futures run short
-within 30 days.
+A kraft mill rarely agrees to an extension. The fix list does not yet know which suppliers cannot be stretched.
+
+The Risk & Finance tab adds that about **0.5%** of 200 simulated futures run short within 30 days, and all of them
+within 60, because the day-34 bill is short even if every buyer pays on time.
 
 ---
 
@@ -67,7 +73,7 @@ All of this is built and covered by tests, except where marked experimental.
 
 | Screen | What it does |
 | --- | --- |
-| **Today** | One headline ("Cash runs short on Tue 17 Nov: ₹1,39,550 cannot be paid unless Kaveri Boutique pays ₹1,45,000"), cash now, to receive, to pay, runway, and a "Do today" list: chase, pay, order material. |
+| **Today** | One headline ("Cash runs short on Tue 17 Nov: ₹3,46,800 cannot be paid unless Nisarga Consumer Distributors pays ₹14,50,000"), cash now, to receive, to pay, runway, and a "Do today" list: chase, pay, order material. |
 | **Engine** | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline with a day scrubber and an Inspector; *Decisions* replays why the engine ran or blocked each event on each day. A what-if bar runs a scenario and shows the difference. |
 | **Book** | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. |
 | **Khata** | Customers and suppliers with exposure, payment history, 45-day MSME clock and a party drawer. **Remind** opens a reminder in English, Tamil or Hindi with an Open in WhatsApp link; **Record payment**; CSV import. |
@@ -396,6 +402,7 @@ Live variables only; see [.env.example](.env.example).
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | `data/ripple.db` | SQLite file (`/data/ripple.db` in the Docker image) |
+| `DEMO_SEED` | `legacy_textile` | Demo dataset: `legacy_textile` (the pre-rebrand demo, kept for rollback) or `carton` (Tunga Box & Board). Changing it reseeds the shared demo on the next start |
 | `DEMO_PASSWORD` | none | Password of the three shared demo accounts. Unset or empty: they cannot sign in with a password ("Open demo business" still works) |
 | `SHARED_DEMO_RESEED_HOURS` | `24` | How often the shared demo is restored if its records changed; `0` = off |
 | `GROQ_API_KEY` | none | Enables intake reading and AI Munim. Optional |

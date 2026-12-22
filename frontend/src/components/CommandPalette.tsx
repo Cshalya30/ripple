@@ -6,6 +6,7 @@ import { useParties } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me } from '../lib/types'
 import { Glyph } from './Glyph'
+import { LEGACY_DEMO } from '../legacy/demoCopy'
 
 const SCREENS = [
   { mnemonic: 'TODAY', label: 'Today', to: '/app/today', finance: true },
@@ -37,7 +38,7 @@ export function CommandPalette({ me }: { me: Me }) {
       <div className="overlay" onClick={close} />
       <Command label="Command line" loop shouldFilter={!dayMatch} onKeyDown={(e) => e.key === 'Escape' && close()}>
         <span className="cmdk-prompt">›</span>
-        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Party, screen, DAY 34, PAY KAVERI, FIX" />
+        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder={__BRAND__ === 'legacy' ? LEGACY_DEMO.paletteHint : 'Party, screen, DAY 34, PAY, FIX'} />
         <Command.List>
           <Command.Empty>No match. Try a party name, a screen, or DAY 34.</Command.Empty>
           {finance && dayMatch && (

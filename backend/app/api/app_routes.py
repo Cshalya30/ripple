@@ -1689,8 +1689,8 @@ def setup_csv_template(principal: Principal = Depends(OWNER)):
     return PlainTextResponse(
         "record_type,business_name,opening_cash,party_name,party_type,item,quantity,unit,amount,paid_amount,date,due_date,reference,description\n"
         "business,Acme Works,50000,,,,,,,,,,,\n"
-        "inventory,,,,,Cotton,10,kg,,,,,,\n"
-        "receivable,,,Kaveri Textiles,Customer,,,60000,10000,2026-10-14,2026-11-13,INV-101,\n"
+        "inventory,,,,,Kraft reel 150 GSM BF 18,1000,kg,,,,,,\n"
+        "receivable,,,Nisarga Distributors,Customer,,,60000,10000,2026-10-14,2026-11-13,INV-101,\n"
         "purchase,,,Ravi Metals,Supplier,,,25000,0,2026-10-14,2026-11-13,PO-22,\n"
         "expense,,,,,,,,5000,,2026-10-20,2026-10-20,EXP-1,Electricity\n",
         headers={"Content-Disposition": 'attachment; filename="ripple-import-template.csv"'},

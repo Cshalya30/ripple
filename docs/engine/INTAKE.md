@@ -1,6 +1,6 @@
 # Intake: free text to business facts to records
 
-The intake layer extracts documented facts for a small manufacturer (the demo is a garment/knitwear maker) and checks that
+The intake layer extracts documented facts for a small manufacturer (the demo is a corrugated box unit) and checks that
 they build into a valid `simulation.contract.v1` `BusinessSnapshot`. It does not generate engine events or simulation
 results. On approval the facts are written into the business records (`records/importer.py`), and the normal
 records-to-snapshot pipeline takes over. All routes need a signed-in **owner**.

@@ -23,6 +23,7 @@ import { PaymentDialog } from './PaymentDialog'
 import { VoiceCallDialog } from './VoiceCallDialog'
 import { Status, Toasts } from './ui'
 import { readTheme, setTheme, type RebrandTheme } from '../brand/theme'
+import { LEGACY_DEMO } from '../legacy/demoCopy'
 
 const NAV = [
   { to: '/app/today', key: 'today', icon: CalendarCheck, roles: ['OWNER', 'ACCOUNTANT'] },
@@ -89,7 +90,7 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
           <span>{dayDate(me.today)} · {t('shell.day', { day: ui.scenario || engineRoute ? ui.day : 0 })}</span>
         </div>
         <button className="cmdline" onClick={() => ui.setCommandOpen(true)} aria-label={t('shell.commandAria')}>
-          <span className="prompt">›</span><span className="truncate">ENG, BOOK, PAY KAVERI, DAY 34</span><kbd>/</kbd>
+          <span className="prompt">›</span><span className="truncate">{__BRAND__ === 'legacy' ? LEGACY_DEMO.shellHint : 'ENG, BOOK, PAY, DAY 34'}</span><kbd>/</kbd>
         </button>
         <span className="spacer" />
         {ui.scenario && (
