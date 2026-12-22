@@ -121,12 +121,16 @@ def books_figures(business_id: str, as_of: date, debtor_age_days: int) -> dict[s
         qty = stock.get(material["id"], 0)
         if qty <= 0:
             continue
-        if material["avg_cost_paise"] <= 0:
+        booked = material["book_qty"] == qty and material["book_value_paise"] is not None
+        if material["avg_cost_paise"] <= 0 and not booked:
             unvalued.append(material["name"])
         stock_lines.append({"name": material["name"], "qty": qty, "unit": material["unit"], "unit_factor": material["unit_factor"],
-                            "value_paise": qty * material["avg_cost_paise"] // (material["unit_factor"] or 1)})
+                            "value_paise": material["book_value_paise"] if booked else qty * material["avg_cost_paise"] // (material["unit_factor"] or 1)})
     for product in query("SELECT * FROM product WHERE business_id = ? ORDER BY name", (business_id,)):
-        if stock.get(product["id"], 0) > 0:
+        qty = stock.get(product["id"], 0)
+        if qty > 0 and product["book_qty"] == qty and product["book_value_paise"] is not None:
+            stock_lines.append({"name": product["name"], "qty": qty, "unit": "pc", "unit_factor": 1, "value_paise": product["book_value_paise"]})
+        elif qty > 0:
             unvalued.append(product["name"])
     paid = cleared_paid_by_invoice(query("SELECT invoice_id, amount_paise, status FROM txn WHERE business_id = ? AND invoice_id IS NOT NULL AND date <= ?", (business_id, iso)))
     names = {p["id"]: p["name"] for p in query("SELECT id, name FROM party WHERE business_id = ?", (business_id,))}

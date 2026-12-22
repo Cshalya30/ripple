@@ -7,6 +7,7 @@ import json
 import re
 import threading
 import uuid
+from urllib.parse import unquote
 from datetime import date, timedelta
 from datetime import date as _date
 from decimal import Decimal
@@ -31,6 +32,7 @@ from ..simulation.engine import simulate
 from ..simulation.schemas import MAX_SAFE_INTEGER, ComparisonRequest, SimulationRequest
 from ..snapshot.builder import build_from_records, load_records, OPEN_ORDER_STAGES
 from ..services import fixes as fixes_service
+from ..services.drafts import DraftBox
 from ..services import datasheet, guard, munim, risk as risk_service, runs
 from ..services.inventory import inventory_rows, movement_rows
 from ..services.messages import CUSTOMER_INTENTS, INTENTS, human_date, render, rupees, wa_link
@@ -1675,7 +1677,7 @@ def export_all(principal: Principal = Depends(FINANCE)):
 drafts = DraftStore()
 extractor = GroqExtractor()
 _draft_owner: dict[str, str] = {}
-_csv_drafts: dict[str, dict[str, Any]] = {}
+_csv_drafts = DraftBox()
 
 
 class SetupDraftBody(Strict):
@@ -1723,13 +1725,12 @@ def setup_csv_template(principal: Principal = Depends(OWNER)):
 @router.post("/setup/csv/preview")
 async def setup_csv_preview(request: Request, principal: Principal = Depends(OWNER)):
     data = await request.body()
-    filename = request.headers.get("x-filename", "import.csv")
+    filename = unquote(request.headers.get("x-filename", "import.csv"))
     try:
         preview = parse_csv(filename, data, today())
-    except (CsvImportError, UnicodeDecodeError) as exc:
+    except (CsvImportError, UnicodeDecodeError, csv.Error) as exc:
         raise HTTPException(status_code=422, detail={"code": "CSV_INVALID", "message": str(exc)}) from exc
-    draft_id = uuid.uuid4().hex
-    _csv_drafts[draft_id] = {"business_id": principal.business_id, "version": 1, "facts": preview.facts}
+    draft_id = _csv_drafts.put(principal.business_id, {"version": 1, "facts": preview.facts})
     return {
         "draft_id": draft_id, "draft_version": 1, "format": preview.format, "rows": preview.rows,
         "warnings": preview.warnings, "errors": preview.errors,
@@ -1744,13 +1745,13 @@ async def setup_csv_preview(request: Request, principal: Principal = Depends(OWN
 @router.post("/setup/csv/approve")
 def setup_csv_approve(body: SetupCsvApproveBody, principal: Principal = Depends(OWNER)):
     not_shared_demo(principal)
-    draft = _csv_drafts.get(body.draft_id)
-    if not draft or draft["business_id"] != principal.business_id:
+    draft = _csv_drafts.get(principal.business_id, body.draft_id)
+    if not draft:
         raise HTTPException(status_code=404, detail={"code": "UNKNOWN_DRAFT"})
     if body.draft_version != draft["version"]:
         raise HTTPException(status_code=409, detail={"code": "STALE_DRAFT_VERSION"})
     counts = import_facts(principal.business_id, draft["facts"], replace=body.mode == "replace")
-    del _csv_drafts[body.draft_id]
+    _csv_drafts.drop(body.draft_id)
     run = after_write(principal.business_id)
     return {"imported": counts, "mode": body.mode, "run": run_meta(run)}
 

@@ -16,17 +16,19 @@ from starlette.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.requests import ClientDisconnect
 
 from .core.env import load_env_file
 
 load_env_file()  # before the imports below, several of which read settings when they load
 
-from .api import app_routes, auth_routes, bank_routes, voice_routes  # noqa: E402
+from .api import app_routes, auth_routes, bank_routes, tally_routes, voice_routes  # noqa: E402
 from .core.auth import client_ip, request_is_https, trust_proxy, trusted_hops
 from .intake.builder import SnapshotBuildError
 from .intake.extractor import ExtractionError
 from .simulation.validation import SimulationValidationError
 from .snapshot.builder import SnapshotBuilderError
+from .records import csv_importer, tally
 from .services import demo as demo_service
 from .voice import service as voice_service
 
@@ -69,6 +71,14 @@ class RedactWebhookToken(logging.Filter):
 logging.getLogger("uvicorn.access").addFilter(RedactWebhookToken())
 
 MAX_BODY_BYTES = 256 * 1024
+# Uploads need more room than JSON does. Only these two paths get it, and the reader behind each has the same limit.
+UPLOAD_BYTES = {"/api/tally/preview": tally.MAX_BYTES, "/api/setup/csv/preview": csv_importer.MAX_BYTES}
+
+
+def body_limit(path: str) -> int:
+    return UPLOAD_BYTES.get(path, MAX_BODY_BYTES)
+
+
 APP_TITLE = "Ripple API"
 DIST = Path(os.getenv("FRONTEND_DIST", str(Path(__file__).resolve().parents[2] / "frontend" / "dist")))
 
@@ -93,13 +103,13 @@ class BodyLimit:
 
     The Content-Length header is only a claim; a body sent in chunks has none, so the claim check alone let an 8 MB body through."""
 
-    def __init__(self, inner, limit: int) -> None:
+    def __init__(self, inner) -> None:
         self.inner = inner
-        self.limit = limit
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH", "DELETE") or not scope["path"].startswith("/api/"):
             return await self.inner(scope, receive, send)
+        limit = body_limit(scope["path"])
         seen = 0
         refused = False
 
@@ -108,10 +118,10 @@ class BodyLimit:
             message = await receive()
             if message["type"] == "http.request" and not refused:
                 seen += len(message.get("body", b""))
-                if seen > self.limit:
+                if seen > limit:
                     # Answer now and tell the app the client is gone, so the handler never runs on a half-read body.
                     refused = True
-                    body = json.dumps({"error": {"code": "BODY_TOO_LARGE", "details": {"max_bytes": self.limit}}}).encode()
+                    body = json.dumps({"error": {"code": "BODY_TOO_LARGE", "details": {"max_bytes": limit}}}).encode()
                     await send({"type": "http.response.start", "status": 413,
                                 "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), (b"cache-control", b"no-store")]})
                     await send({"type": "http.response.body", "body": body})
@@ -122,7 +132,11 @@ class BodyLimit:
             if not refused:
                 await send(message)
 
-        await self.inner(scope, counted, guarded_send)
+        try:
+            await self.inner(scope, counted, guarded_send)
+        except ClientDisconnect:
+            if not refused:  # when refused, the "gone" client is the one invented above
+                raise
 
 
 class SelectiveGzip:
@@ -162,8 +176,8 @@ async def guard(request: Request, call_next):
         if request.headers.get("x-ripple") != "1":
             return _envelope(403, "MISSING_CSRF_HEADER", None)
         length = request.headers.get("content-length")
-        if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
-            return _envelope(413, "BODY_TOO_LARGE", {"max_bytes": MAX_BODY_BYTES})
+        if length and length.isdigit() and int(length) > body_limit(path):
+            return _envelope(413, "BODY_TOO_LARGE", {"max_bytes": body_limit(path)})
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -266,11 +280,12 @@ async def debug_ip(request: Request) -> dict[str, object]:
     }
 
 
-app.add_middleware(BodyLimit, limit=MAX_BODY_BYTES)
+app.add_middleware(BodyLimit)
 app.add_middleware(SelectiveGzip)
 app.include_router(auth_routes.router, prefix="/api")
 app.include_router(app_routes.router, prefix="/api")
 app.include_router(bank_routes.router, prefix="/api")
+app.include_router(tally_routes.router, prefix="/api")
 app.include_router(voice_routes.router, prefix="/api")
 app.include_router(voice_routes.webhook_router)  # no /api prefix: Bolna cannot send the CSRF header that guards /api/*
 

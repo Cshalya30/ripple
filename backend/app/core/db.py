@@ -88,6 +88,8 @@ CREATE TABLE IF NOT EXISTS material (
   reorder_safety_days INTEGER NOT NULL DEFAULT 7,
   primary_supplier_id TEXT,
   avg_cost_paise INTEGER NOT NULL DEFAULT 0,
+  book_qty INTEGER,
+  book_value_paise INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -100,6 +102,8 @@ CREATE TABLE IF NOT EXISTS product (
   production_cost_paise INTEGER NOT NULL DEFAULT 0,
   production_days INTEGER NOT NULL DEFAULT 1,
   unit_price_paise INTEGER NOT NULL DEFAULT 0,
+  book_qty INTEGER,
+  book_value_paise INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -441,6 +445,11 @@ def _migrate(conn: sqlite3.Connection) -> None:
     for name, definition in BUSINESS_SETTINGS.items():
         if name not in business_columns:
             conn.execute(f"ALTER TABLE business ADD COLUMN {name} {definition}")
+    for table in ("material", "product"):  # the value the books give for a counted quantity
+        have = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        for name in ("book_qty", "book_value_paise"):
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} INTEGER")
     party_columns = {row["name"] for row in conn.execute("PRAGMA table_info(party)").fetchall()}
     if "do_not_call" not in party_columns:
         conn.execute("ALTER TABLE party ADD COLUMN do_not_call INTEGER NOT NULL DEFAULT 0")

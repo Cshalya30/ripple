@@ -57,11 +57,11 @@ export function Login() {
     }
   }
 
-  const demo = async () => {
+  const demo = async (sample: 'factory' | 'factory-empty' | 'fabrics', to?: string) => {
     setBusy('demo')
     setError(null)
     try {
-      done(await api.post<Me>('/auth/demo'))
+      done(await api.post<Me>(`/auth/demo?sample=${sample}`), to)
     } catch (err) {
       setError(err)
     } finally {
@@ -141,10 +141,12 @@ export function Login() {
           <button className="btn btn-primary" disabled={busy !== null}>{busy === 'login' ? 'Signing in' : busy === 'signup' ? 'Creating account' : signup ? 'Create account' : 'Sign in'}</button>
         </form>
         {!signup && <><hr className="rule" style={{ margin: '24px 0' }} />
-        <button className="btn btn-secondary" style={{ width: '100%' }} onClick={demo} disabled={busy !== null}>
-          {busy === 'demo' ? 'Opening' : 'Open demo business: Mahalakshmi Fabrics'}
-        </button>
-        <p className="micro faint" style={{ marginTop: 8 }}>Opens your own private copy of the demo. It is deleted after 24 hours.</p>
+        <div className="stack" style={{ gap: 10 }}>
+          <button className="btn btn-primary" onClick={() => void demo('factory-empty', '/app/import')} disabled={busy !== null}>{busy === 'demo' ? 'Opening' : 'Try it with a sample Tally export'}</button>
+          <button className="btn btn-secondary" onClick={() => void demo('factory')} disabled={busy !== null}>Open the sample factory</button>
+          <button className="btn btn-quiet" onClick={() => void demo('fabrics')} disabled={busy !== null}>Open demo business: Mahalakshmi Fabrics</button>
+        </div>
+        <p className="small muted" style={{ marginTop: 8 }}>Everything in these is made up. You get your own copy, deleted after 24 hours.</p>
         </>}
         <button className="btn btn-quiet" style={{ width: '100%', marginTop: 20 }} onClick={() => { setSignup((current) => !current); setError(null) }} disabled={busy !== null}>
           {signup ? 'Already have an account? Sign in' : 'New to Ripple? Create an account'}

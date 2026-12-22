@@ -45,7 +45,7 @@ async function upload<T>(path: string, file: File): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'X-Ripple': '1', 'X-Filename': file.name },
+    headers: { 'X-Ripple': '1', 'X-Filename': encodeURIComponent(file.name) },
     body: file,
   })
   const text = await response.text()
@@ -133,6 +133,17 @@ export function errorText(error: unknown): string {
     NOT_A_SUPPLIER_PAYMENT: 'Pick a supplier payment for this what-if.',
     UNKNOWN_EVENT: 'That event is no longer in the forecast. Pick another.',
     UNKNOWN_FIX: 'That fix is no longer available.',
+    TALLY_EMPTY: 'That file is empty. Export the report from Tally again.',
+    TALLY_TOO_LARGE: `That file is too large. The limit is ${d.max_mb ?? 8} MB. Export a shorter period.`,
+    TALLY_TOO_MANY_ROWS: `That file has more than ${d.max_rows ?? 20000} lines. Export a shorter period.`,
+    TALLY_NOT_RECOGNISED: 'This does not look like a Tally report. Export it from Tally as Excel (.xlsx) or XML.',
+    TALLY_OLD_EXCEL: 'This is an old Excel file (.xls). Export it from Tally again as .xlsx or XML.',
+    TALLY_DAMAGED: 'This file is damaged and cannot be opened. Export it from Tally again.',
+    TALLY_NO_ROWS: 'This report has no lines in it. Check the date range in Tally and export again.',
+    TALLY_NO_HEADINGS: 'Ripple could not find the column headings of this report. Export it from Tally without changing the columns.',
+    TALLY_WRONG_REPORT: `This file is ${{ RECEIVABLE: 'Bills Receivable', PAYABLE: 'Bills Payable', STOCK: 'Stock Summary', BILLS: 'a list of bills' }[d.found as string] ?? 'another report'}. Choose it in the right place.`,
+    TALLY_SAYS_ERROR: 'Tally saved an error message in this file instead of the report. Export it again.',
+    TALLY_SAME_REPORT_TWICE: 'The same report was chosen twice. Keep one of each.',
     MOVE_DATE_IN_PAST: 'Choose today or a later date.',
     PROMISED_DATE_IN_PAST: 'The promised date has to be after today.',
     CANNOT_REMOVE_SELF: 'You cannot remove yourself.',

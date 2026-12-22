@@ -21,6 +21,7 @@ const Engine = lazy(() => import('./pages/Engine'))
 const Orders = lazy(() => import('./pages/Orders'))
 const Inventory = lazy(() => import('./pages/Inventory'))
 const Bank = lazy(() => import('./pages/Bank'))
+const Tally = lazy(() => import('./pages/Tally'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Setup = lazy(() => import('./pages/Setup'))
 
@@ -41,7 +42,7 @@ function applyPrefs(me: Me) {
 const TITLES: Record<string, string> = {
   '/login': 'Sign in', '/setup': 'Set up your business', '/privacy': 'Privacy', '/terms': 'Terms of use',
   '/app/today': 'Today', '/app/engine': 'Engine', '/app/book': 'Book', '/app/khata': 'Khata', '/app/orders': 'Orders',
-  '/app/inventory': 'Inventory', '/app/bank': 'Bank and CA', '/app/settings': 'Settings',
+  '/app/inventory': 'Inventory', '/app/import': 'Tally export', '/app/bank': 'Bank and CA', '/app/settings': 'Settings',
 }
 const DESCRIPTIONS: Record<string, string> = {
   '/login': 'Sign in to Ripple, or open a private demo business, to see how one late payment travels through a small business.',
@@ -86,6 +87,7 @@ function Protected() {
           {finance && <Route path="engine" element={<Engine />} />}
           {finance && <Route path="book" element={<Book me={me.data} />} />}
           {finance && <Route path="khata" element={<Khata me={me.data} />} />}
+          {finance && <Route path="import" element={<Tally />} />}
           {finance && <Route path="bank" element={<Bank />} />}
           <Route path="orders" element={<Orders me={me.data} />} />
           <Route path="inventory" element={<Inventory me={me.data} />} />

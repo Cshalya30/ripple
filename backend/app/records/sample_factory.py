@@ -55,7 +55,8 @@ WE_OWE = [
 HISTORY = {"a": [10, 12, 14, 12, 11, 13], "b": [0, 0, -1, 0, 1, 0], "c": [0, -2, 0, 0, 0, 1], "d": [0, 0, 1, 0]}
 
 
-def seed_sample_factory(conn: sqlite3.Connection, business_id: str, anchor: date, *, is_sandbox: bool = False, name: str = NAME) -> None:
+def seed_sample_factory(conn: sqlite3.Connection, business_id: str, anchor: date, *, is_sandbox: bool = False, name: str = NAME, books: bool = True) -> None:
+    """`books=False` leaves out the open bills and the stock: what a Tally export brings."""
     def day(offset: int) -> str:
         return (anchor + timedelta(days=offset)).isoformat()
 
@@ -81,7 +82,7 @@ def seed_sample_factory(conn: sqlite3.Connection, business_id: str, anchor: date
     for k, sku, label, unit, base, factor, supplier, cost, stock in MATERIALS:
         material[k] = add("material", "m", k, sku=sku, name=label, unit=unit, base_unit=base, unit_factor=factor, reorder_safety_days=7,
                           primary_supplier_id=party[supplier], avg_cost_paise=cost * R)
-        if stock:
+        if stock and books:
             add("stock_movement", "mv", k, item_type="MATERIAL", item_id=material[k], qty_delta=stock * factor, reason="OPENING", note="Sample stock count", date=day(-14))
 
     bracket = add("product", "f", "bracket", sku="FG-112", name="Machined bracket", variant_json={}, production_cost_paise=0, production_days=4, unit_price_paise=900 * R)
@@ -96,10 +97,10 @@ def seed_sample_factory(conn: sqlite3.Connection, business_id: str, anchor: date
     add("purchase_order", "po", "PO-0457", number="PO-0457", supplier_id=party["steel"], material_id=material["bar40"], qty=4_000 * 1000, amount_paise=3_20_000 * R,
         ordered_date=day(-2), payment_due=day(4), terms_type="ADVANCE", status="ORDERED")
 
-    for number, k, amount, invoiced, due, expected in OWED_TO_US:
+    for number, k, amount, invoiced, due, expected in OWED_TO_US if books else []:
         add("invoice", "inv", number, kind="RECEIVABLE", party_id=party[k], number=number, description="Sample bill", amount_paise=amount * R, invoice_date=day(invoiced),
             due_date=day(due), promised_date=None if expected is None else day(expected), status="OPEN")
-    for number, k, amount, invoiced, due in WE_OWE:
+    for number, k, amount, invoiced, due in WE_OWE if books else []:
         add("invoice", "inv", number, kind="PAYABLE", party_id=party[k], number=number, description="Sample bill", amount_paise=amount * R, invoice_date=day(invoiced),
             due_date=day(due), status="OPEN")
 

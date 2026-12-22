@@ -27,3 +27,15 @@ Newest phase last. Each line says what was chosen and why. Change any of them; m
 - **"Move it to 20 January" really moves the purchase** in the records, after a second tap.
 - **The five fixed terms are now settings** (Settings, "Terms you can offer or get"). The old values stay as the starting values. A 0% discount hides that offer.
 - Businesses with no bank account get the same three answers, against the cash they have.
+
+## Phase 3: Tally import
+
+- **You choose which report a file is.** If the file is clearly another report, it is refused with the reason.
+- **A Tally list is treated as complete.** Open bills that are not in it can be closed (on by default, shown first). A bill that could not be read is never closed.
+- **Closed bills get no paid date**, because the export does not give one and a guess would teach Ripple a false paying habit.
+- **Overdue buyer bills with no promised date** are expected 60 days from today unless you change it. Counting them as paid today would hide a breach.
+- **Stock value is kept exactly as Tally gives it**, not worked back from a rounded rate.
+- **Old `.xls` files are refused** with a request to export as `.xlsx`.
+- **Upload limits:** 8 MB for Tally, 2 MB for CSV, 256 KB for everything else.
+- The upload screen shows each file as it is read and saves nothing until "Save to Ripple". Bills and stock that Tally no longer shows are closed only if the box is ticked. It is ticked by default, because a Tally outstanding report is the full list.
+- The sign-in page now opens with "Try it with a sample Tally export". It makes a private copy of the sample factory with no bills and no stock, so the upload is what brings the breach day up.

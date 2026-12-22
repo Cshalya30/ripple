@@ -29,6 +29,7 @@ export interface Me {
     safety_buffer_paise: number | null
     horizon_days: number
     is_sandbox: boolean
+    is_sample: boolean
     gstin: string | null
   }
   today: string

@@ -136,6 +136,7 @@ export default function Setup() {
               <span className="faint">or</span>
               <button className="btn btn-secondary" disabled={!owner || busy !== null} onClick={() => setConfirm('demo')}>Load the demo business</button>
             </div>
+          <p style={{ marginTop: 18 }}><Link className="btn btn-secondary" to="/app/import">Bring in a Tally export</Link></p>
           <div className="notice" style={{ marginTop: 18 }}>
             <div className="label">Or import a CSV</div>
             <p className="small muted" style={{ margin: '4px 0 10px' }}>Upload the ledger columns you already use, or download the Ripple template for inventory, orders, bills and expenses.</p>

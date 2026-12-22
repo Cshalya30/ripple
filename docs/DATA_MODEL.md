@@ -147,6 +147,8 @@ Generated from `SCHEMA` by `python -m scripts.gen_docs`.
 | `reorder_safety_days` | INTEGER |  | `7` |  |
 | `primary_supplier_id` | TEXT | yes |  | → `party` |
 | `avg_cost_paise` | INTEGER |  | `0` | money, integer paise |
+| `book_qty` | INTEGER | yes |  |  |
+| `book_value_paise` | INTEGER | yes |  | money, integer paise |
 | `created_at` | TEXT |  |  | timestamp |
 | `updated_at` | TEXT |  |  | timestamp |
 
@@ -162,6 +164,8 @@ Generated from `SCHEMA` by `python -m scripts.gen_docs`.
 | `production_cost_paise` | INTEGER |  | `0` | money, integer paise |
 | `production_days` | INTEGER |  | `1` |  |
 | `unit_price_paise` | INTEGER |  | `0` | money, integer paise |
+| `book_qty` | INTEGER | yes |  |  |
+| `book_value_paise` | INTEGER | yes |  | money, integer paise |
 | `created_at` | TEXT |  |  | timestamp |
 | `updated_at` | TEXT |  |  | timestamp |
 
@@ -573,6 +577,8 @@ erDiagram
     integer reorder_safety_days
     text primary_supplier_id
     integer avg_cost_paise
+    integer book_qty
+    integer book_value_paise
     text created_at
     text updated_at
   }
@@ -585,6 +591,8 @@ erDiagram
     integer production_cost_paise
     integer production_days
     integer unit_price_paise
+    integer book_qty
+    integer book_value_paise
     text created_at
     text updated_at
   }

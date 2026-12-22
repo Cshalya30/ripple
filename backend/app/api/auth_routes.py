@@ -195,8 +195,9 @@ def signup(body: SignupBody, request: Request, response: Response):
 
 
 @router.post("/auth/demo")
-def demo(request: Request, response: Response, sample: Literal["fabrics", "factory"] = "fabrics"):
-    """A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of."""
+def demo(request: Request, response: Response, sample: Literal["fabrics", "factory", "factory-empty"] = "fabrics"):
+    """A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.
+    `factory-empty` is the same factory before its Tally export goes in: orders and a bank limit, but no open bills and no stock."""
     limiter.check(f"demo:{client_ip(request)}", 6, 60)
     limiter.check("demo:global", 120, 3600)
     cleanup_sandboxes()
@@ -206,9 +207,12 @@ def demo(request: Request, response: Response, sample: Literal["fabrics", "facto
     business_id = f"sbx-{secrets.token_hex(6)}"
     user_id = f"u-{secrets.token_hex(6)}"
     with tx() as conn:
-        (seed_sample_factory if sample == "factory" else seed_business)(conn, business_id, today(), is_sandbox=True)
+        if sample == "fabrics":
+            seed_business(conn, business_id, today(), is_sandbox=True)
+        else:
+            seed_sample_factory(conn, business_id, today(), is_sandbox=True, books=sample == "factory")
         insert(conn, "user", {"id": user_id, "business_id": business_id, "email": f"{business_id}@sandbox.ripple",
-                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": "Sample owner" if sample == "factory" else "Meera Sundaram",
+                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": "Sample owner" if sample != "fabrics" else "Meera Sundaram",
                               "role": "OWNER", "prefs_json": "{}"})
     user = query_one("SELECT * FROM user WHERE id = ?", (user_id,))
     auth.create_session(response, request, user)

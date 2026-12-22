@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { LimitChart } from '../components/LimitChart'
 import { Dialog, ErrorNote, Section, Skeleton, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
@@ -27,6 +28,7 @@ export default function Bank() {
           <button className="btn btn-primary" onClick={() => setEditing(true)}>{t('bank.add')}</button>
         </div>
       )}
+      <p><Link className="btn btn-secondary" to="/app/import">{t('tally.open')}</Link></p>
       {editing && <BankForm data={d} onClose={() => setEditing(false)} />}
     </div>
   )

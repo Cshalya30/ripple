@@ -6,12 +6,18 @@ Branch `finish/v5`. Nothing is pushed or deployed.
 | --- | --- |
 | 1 Bank limit in the engine | Done |
 | 2 The three answers | Done |
-| 3 Tally import | In progress |
+| 3 Tally import | Done. **Not yet tested on a real factory's file** |
 | 4 Morning message | Not started |
 | 5 CA screen | Not started |
 | 6 App look | Not started |
 | 7 Finish the site | Not started |
 | 8 Prove it | Not started |
+
+## Next
+
+1. Finish phases 4 to 8 in order.
+2. **Only after all eight phases:** the Round 3 site brief, `Ripple - Core Files\ROUND_3_PROMPT.md`. Another Claude session passed it on, so read the
+   file again and confirm it is wanted before starting. It works on `site/` here and leaves `ripple-site-v5` alone.
 
 ## Blocked or missing
 

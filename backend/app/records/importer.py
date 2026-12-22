@@ -20,7 +20,8 @@ def _key(*parts: str | None) -> str:
 
 def import_facts(business_id: str, facts: BusinessFacts, *, replace: bool = True) -> dict[str, int]:
     as_of = today()
-    counts = {"parties": 0, "orders": 0, "invoices": 0, "purchases": 0, "materials": 0, "expenses": 0, "facilities": 0}
+    counts = {"parties": 0, "orders": 0, "invoices": 0, "purchases": 0, "materials": 0, "expenses": 0, "facilities": 0, "already_there": 0}
+    counted = {"invoice": "invoices", "purchase_order": "purchases", "sales_order": "orders", "scheduled_expense": "expenses", "credit_facility": "facilities"}
     with tx() as conn:
         if replace:
             delete_business_data(conn, business_id)
@@ -43,8 +44,11 @@ def import_facts(business_id: str, facts: BusinessFacts, *, replace: bool = True
                 values.setdefault("updated_at", stamp)
                 cols = ", ".join(values)
                 marks = ", ".join("?" for _ in values)
-                conn.execute(f"INSERT OR IGNORE INTO {table} ({cols}) VALUES ({marks})",
+                done = conn.execute(f"INSERT OR IGNORE INTO {table} ({cols}) VALUES ({marks})",
                              [json.dumps(value) if isinstance(value, (list, dict)) else value for value in values.values()])
+                if done.rowcount == 0 and table in counted:  # the same record is already here: say so instead of counting it as added
+                    counts[counted[table]] -= 1
+                    counts["already_there"] += 1
 
         parties: dict[tuple[str, str], str] = {}
 

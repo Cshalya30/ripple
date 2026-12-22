@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import re
 from datetime import date, datetime, timedelta
 from dataclasses import dataclass
@@ -48,6 +49,8 @@ def _money(value: object) -> Money | None:
         amount = float(cleaned)
     except ValueError as exc:
         raise CsvImportError(f"invalid amount '{text[:30]}'") from exc
+    if not math.isfinite(amount):
+        raise CsvImportError(f"invalid amount '{text[:30]}'")
     if amount < 0:
         raise CsvImportError("amount cannot be negative")
     return Money(amount=cleaned)
@@ -154,6 +157,7 @@ def parse_csv(filename: str, data: bytes, as_of: date) -> CsvPreview:
                 due = _date(_field(row, "due date", "payment due date", "due"), as_of + timedelta(days=30))
                 reference = _field(row, "reference", "invoice", "invoice number", "bill number") or f"CSV-{line}"
                 if outstanding <= 0:
+                    warnings.append(f"Row {line}: {name} has nothing left to pay, so it was left out.")
                     continue
                 money = Money(amount=f"{outstanding:.2f}".rstrip("0").rstrip("."))
                 if kind == "CUSTOMER":

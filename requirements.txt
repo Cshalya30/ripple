@@ -4,3 +4,6 @@ uvicorn[standard]==0.57.0
 python-dotenv==1.2.4    # Munim reads .env for its own settings
 httpx==0.29.0           # Ripple Voice (Bolna client) and the FastAPI TestClient
 groq==1.7.0             # intake extractor and Munim
+openpyxl==3.1.5        # reads and writes Excel (Tally export, stock statement)
+defusedxml==0.7.1       # safe XML for uploaded files; openpyxl uses it too
+reportlab==5.1.3        # the stock statement as PDF

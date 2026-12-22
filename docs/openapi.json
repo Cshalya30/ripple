@@ -59,6 +59,37 @@
     "title": "AddCreditBridge",
     "type": "object"
    },
+   "ApplyBody": {
+    "additionalProperties": false,
+    "properties": {
+     "close_missing": {
+      "default": true,
+      "title": "Close Missing",
+      "type": "boolean"
+     },
+     "draft_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Draft Ids",
+      "type": "array"
+     },
+     "overdue_days": {
+      "default": 60,
+      "maximum": 365.0,
+      "minimum": 0.0,
+      "title": "Overdue Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "draft_ids"
+    ],
+    "title": "ApplyBody",
+    "type": "object"
+   },
    "ApprovedFacilityFact": {
     "additionalProperties": false,
     "properties": {
@@ -3986,7 +4017,7 @@
   },
   "/api/auth/demo": {
    "post": {
-    "description": "A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.",
+    "description": "A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.\n`factory-empty` is the same factory before its Tally export goes in: orders and a bank limit, but no open bills and no stock.",
     "operationId": "demo_api_auth_demo_post",
     "parameters": [
      {
@@ -3997,7 +4028,8 @@
        "default": "fabrics",
        "enum": [
         "fabrics",
-        "factory"
+        "factory",
+        "factory-empty"
        ],
        "title": "Sample",
        "type": "string"
@@ -6358,6 +6390,122 @@
      }
     },
     "summary": "Post Movement"
+   }
+  },
+  "/api/tally/apply": {
+   "post": {
+    "operationId": "tally_apply_api_tally_apply_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApplyBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tally Apply"
+   }
+  },
+  "/api/tally/preview": {
+   "post": {
+    "description": "Reads the file and saves nothing.",
+    "operationId": "tally_preview_api_tally_preview_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "report",
+      "required": true,
+      "schema": {
+       "enum": [
+        "RECEIVABLE",
+        "PAYABLE",
+        "STOCK"
+       ],
+       "title": "Report",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tally Preview"
+   }
+  },
+  "/api/tally/samples/{filename}": {
+   "get": {
+    "operationId": "tally_sample_api_tally_samples__filename__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "filename",
+      "required": true,
+      "schema": {
+       "title": "Filename",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tally Sample"
    }
   },
   "/api/team": {
