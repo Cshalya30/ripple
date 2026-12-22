@@ -1,0 +1,27 @@
+# Ripple on one server with a real disk (an Azure virtual machine, for example): the app, and Caddy in front of it for HTTPS.
+# Put DOMAIN=your-address in a file called .env beside this one, then: sudo docker compose up -d --build
+services:
+  ripple:
+    build: .
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: "1" # Caddy is the one proxy in front
+      TRUSTED_PROXY_HOPS: "1"
+      PUBLIC_BASE_URL: https://${DOMAIN:?Put DOMAIN=your-address in .env}
+      ASSISTANT_PROVIDER: none # Ask Ripple answers from its own templates: no key, no cost
+      RIPPLE_TODAY: "2027-01-14" # DEMO ONLY: the day of the website's story. Remove before a real factory uses Ripple
+    volumes:
+      - ripple-data:/data # accounts and records (SQLite)
+
+  caddy: # gets and renews the HTTPS certificate by itself
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to ripple:8000
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy-data:/data
+    depends_on: [ripple]
+
+volumes:
+  ripple-data:
+  caddy-data:

@@ -25,6 +25,23 @@ a shortfall is, using each customer's own payment history.
 
 ---
 
+## See it
+
+<img src="docs/assets/screens/readme-website.jpg" alt="The website: One late payment can stop your factory. Enamel signs hang on a painted factory wall">
+
+<table>
+<tr>
+<td width="50%"><b>Scroll, and the cash line crosses the limit</b><br><img src="docs/assets/screens/readme-film.jpg" alt="The website's film: on Monday 18 January the steel is bought and the account is 1,39,550 rupees over the limit"></td>
+<td width="50%"><b>The app: three ways out</b><br><img src="docs/assets/screens/readme-today.jpg" alt="Today in the app: Cash, Chase and Hold"></td>
+</tr>
+<tr>
+<td width="50%"><b>One message at 6:58 AM</b><br><img src="docs/assets/screens/readme-message.jpg" alt="The morning message on a phone, beside a chart on a clipboard"></td>
+<td width="50%"><b>Bank limit and drawing power</b><br><img src="docs/assets/screens/readme-bank.jpg" alt="Bank and CA in the app"></td>
+</tr>
+</table>
+
+All figures are samples.
+
 ## The problem
 
 Picture a small factory that buys steel, makes brackets and plates, and runs on a bank cash-credit limit and its own
@@ -81,32 +98,6 @@ All of this is built and covered by tests, except where marked experimental.
 | **Guard** | The payment check ("if I make this payment, what happens?"), and review of suspicious entries: duplicates, overpayments, unusual amounts, cash rules, bounced and stale cheques. Statute references in it are flagged for CA review. |
 | **Setup** | Describe the business in text (read by Groq, shown with the quotes it relied on, approved by the owner) or import a CSV. |
 | **Ripple Voice** *(experimental)* | A Bolna-powered reminder call to a customer, only after explicit owner approval and inside a call window. Never run against a live Bolna account. See [docs/voice](docs/voice/). |
-
-<details>
-<summary><b>Screenshots</b> (real captures of the sample factory, 14 January 2027 in its calendar)</summary>
-
-<table>
-<tr>
-<td width="50%"><b>Today: the day it breaks and three ways out</b><br><img src="docs/assets/screens/today-three-answers.png" alt="Today: the day it breaks and three ways out"></td>
-<td width="50%"><b>Tally export: look before you save</b><br><img src="docs/assets/screens/tally-preview.png" alt="Tally export: look before you save"></td>
-</tr>
-<tr>
-<td width="50%"><b>Bank and CA</b><br><img src="docs/assets/screens/bank-limit.png" alt="Bank and CA"></td>
-<td width="50%"><b>Stock statement, draft for CA review</b><br><img src="docs/assets/screens/stock-statement.png" alt="Stock statement, draft for CA review"></td>
-</tr>
-<tr>
-<td width="50%"><b>A CA's clients</b><br><img src="docs/assets/screens/ca-clients.png" alt="A CA's clients"></td>
-<td width="50%"><b>Orders and Stock</b><br><img src="docs/assets/screens/orders-and-stock.png" alt="Orders and Stock"></td>
-</tr>
-<tr>
-<td width="50%"><b>Ask Ripple</b><br><img src="docs/assets/screens/ask-ripple.png" alt="Ask Ripple"></td>
-<td width="50%"><b>On a phone, in Kannada (accepted by the founder, not checked by an outside reader)</b><br><img src="docs/assets/screens/phone-kannada.png" alt="On a phone, in Kannada (accepted by the founder, not checked by an outside reader)" width="260"></td>
-</tr>
-</table>
-
-Pictures from `e2e/smoke.mjs` go to the same folder; those still there from before show the old look.
-
-</details>
 
 ## Where it is going
 
@@ -301,7 +292,7 @@ and `voice_call`. Every table and column: [docs/DATA_MODEL.md](docs/DATA_MODEL.m
 | Charts | Hand-drawn SVG | A few chart types with exact control over the runway, fan and markers; no extra dependency | More code to maintain than a library |
 | LLM | Groq: `openai/gpt-oss-20b` for intake, `openai/gpt-oss-120b` for Ask Ripple | Low latency and cost for short, tool-using answers | A hosted dependency; both features fall back to reviewed facts and templates without a key |
 | Voice calls | Bolna | Hindi voice agent with webhooks | **Experimental**, never run against a live account |
-| Deployment | One Docker container, Railway | Website, app and API on one address, a volume for SQLite | Single replica |
+| Deployment | One Docker container, on an Azure virtual machine or Railway | Website, app and API on one address, a volume for SQLite | Single replica |
 
 ## API overview
 
@@ -410,42 +401,71 @@ Live variables only; see [.env.example](.env.example).
 
 ## Put it online
 
-One service gives you everything at one address: the website at `/`, the app at `/app` and the API at `/api`. The `Dockerfile` builds all of it, so
-there is nothing to install or build by hand. These steps are for [Railway](https://railway.com); no public copy is running yet.
+One server gives you everything at one address: the website at `/`, the app at `/app` and the API at `/api`. Docker builds all of it. These steps use an
+**Azure virtual machine**. No public copy is running yet.
 
-1. **Make the project.** Sign in to Railway with GitHub, choose **New project**, then the GitHub repo `Cshalya30/ripple`. The owner may have to add you
-   as a collaborator on GitHub first.
-2. **Leave the branch as `main`** and the root directory empty. Railway finds `railway.json` and the `Dockerfile` by itself.
-3. **Add a volume** to the service and set its mount path to `/data`. Without it, every new deploy wipes the accounts and records.
-4. **Add these variables:**
+> **Do not use Azure App Service or Static Web Apps.** Ripple keeps its records in a SQLite file, which needs a real disk. App Service storage is a network
+> share, and Microsoft [says not to put SQLite on it](https://learn.microsoft.com/en-us/azure/app-service/configure-connect-to-azure-storage).
 
-   | Variable | Value | Why |
-   | --- | --- | --- |
-   | `TRUST_PROXY` | `1` | Railway puts one proxy in front of the app |
-   | `TRUSTED_PROXY_HOPS` | `1` | The same |
-   | `RIPPLE_TODAY` | `2027-01-14` | **For a demo only.** Keeps the app on the same day as the website's story. Remove it before a real factory uses Ripple, or every date will be wrong |
-   | `ASSISTANT_PROVIDER` | `none` | Ask Ripple answers from its own templates, with no key and no cost. To use AI, remove this and set `GROQ_API_KEY` |
+You need an Azure subscription and the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) on your own computer.
 
-   Do not set `DEMO_PASSWORD`. Visitors use **Open the sample factory**, which gives each one a private copy, deleted after 24 hours.
-5. **Get the address.** Under Networking, choose **Generate domain**. Add one more variable, `PUBLIC_BASE_URL`, with that full address
-   (`https://...`, no slash at the end), and let it deploy again.
-6. **Check it:**
-   - `/api/health` says `{"status":"ok"}`
-   - `/` shows the factory wall, and it moves as you scroll
-   - `/app`, then **Open the sample factory**, says "On Monday 18 January you will be ₹1,39,550 over your bank limit."
-   - Make an account, deploy again, and sign in. If the account is gone, the volume is not at `/data`.
+**1. Create the server.** Change `ripple-demo` to a name nobody else in the region has. It becomes the web address.
 
-**Keep one replica.** Rate limits, saved runs and half-finished imports live in the memory of one process, and SQLite is one file.
+```bash
+az login
+az group create --name ripple --location centralindia
+az vm create --resource-group ripple --name ripple-vm --image Ubuntu2404 --size Standard_B2s --admin-username azureuser --generate-ssh-keys --public-ip-sku Standard --public-ip-address-dns-name ripple-demo
+az vm open-port --resource-group ripple --name ripple-vm --port 80,443
+```
 
-**What it costs:** see [Railway's plans](https://docs.railway.com/pricing/plans). Paid plans start at $5 a month when this was written (December 2026).
+If that size is not offered to you, pick another x64 size with 4 GB of memory. Less may not be enough to build the website.
 
-**Vercel and Netlify will not run the app.** They have no permanent disk for SQLite and no process that stays on. Render, Fly.io or a server with Docker
-will do, with the same volume and variables. With no proxy in front, set `TRUST_PROXY=0`.
+**2. Sign in to it** (same name as above):
 
-**Before real customers use it:** there is no automatic backup of `/data/ripple.db`, no password reset by email, and the privacy page and terms have not been
-checked by a lawyer. Read [Known issues](docs/KNOWN_ISSUES.md) first.
+```bash
+ssh azureuser@ripple-demo.centralindia.cloudapp.azure.com
+```
 
-The website has no link to the app yet, so share the `/app` address with anyone who should try it.
+**3. Install Docker and start Ripple.** Run these on the server. Put your own address in the third line.
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+git clone https://github.com/Cshalya30/ripple.git && cd ripple
+echo "DOMAIN=ripple-demo.centralindia.cloudapp.azure.com" > .env
+sudo docker compose up -d --build
+```
+
+The first build takes several minutes. HTTPS is set up by itself.
+
+**4. Check it** at `https://ripple-demo.centralindia.cloudapp.azure.com`:
+
+- `/api/health` says `{"status":"ok"}`
+- `/` shows the factory wall, and it moves as you scroll
+- `/app`, then **Open the sample factory**, says "On Monday 18 January you will be ₹1,39,550 over your bank limit."
+
+The website has no link to the app yet, so share the `/app` address too.
+
+| To | Run |
+| --- | --- |
+| Put a new version live (on the server, in `ripple`) | `git pull && sudo docker compose up -d --build` |
+| See what went wrong | `sudo docker compose logs --tail 100` |
+| Copy the records out | `sudo docker compose stop ripple && sudo docker compose cp ripple:/data/ripple.db . && sudo docker compose start ripple` |
+| Pause the server's compute cost (your computer) | `az vm deallocate --resource-group ripple --name ripple-vm` |
+| Start it again | `az vm start --resource-group ripple --name ripple-vm` |
+| Remove everything, records too | `az group delete --name ripple` |
+
+Azure charges for the server while it runs, and a little for the disk and address when paused. Check the
+[price calculator](https://azure.microsoft.com/pricing/calculator/) first.
+
+**Settings** are in [compose.yaml](compose.yaml). It starts as a demo: `RIPPLE_TODAY` keeps the app on 14 January 2027, the day of the website's story.
+**Remove that line before a real factory uses Ripple**, or every date will be wrong. Leave `DEMO_PASSWORD` unset; visitors use **Open the sample factory**,
+a private copy deleted after 24 hours. Never run `docker compose down -v`: the `-v` deletes the records. Keep one copy running, because rate limits and
+half-finished imports live in the memory of one process.
+
+**Before real customers use it:** there is no automatic backup, no password reset by email, and the privacy page and terms have not been checked by a
+lawyer. Read [Known issues](docs/KNOWN_ISSUES.md) first.
+
+**Railway instead of Azure:** make a project from this repo, add a volume at `/data`, set the same variables as in `compose.yaml`, and generate a domain.
 
 ## Testing
 

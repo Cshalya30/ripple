@@ -56,3 +56,17 @@ jobs:
           done
           docker logs ripple
           exit 1
+      - name: Start it the way the README says, with HTTPS in front
+        run: |
+          echo "DOMAIN=localhost" > .env
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsSk https://localhost/api/health; then
+              curl -fsSk https://localhost/ | grep -q "stop your factory"
+              curl -fsSk https://localhost/app > /dev/null
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
