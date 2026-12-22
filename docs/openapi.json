@@ -1163,7 +1163,8 @@
       "enum": [
        "en",
        "ta",
-       "hi"
+       "hi",
+       "kn"
       ],
       "title": "Language",
       "type": "string"
@@ -1173,6 +1174,18 @@
       "minLength": 1,
       "title": "Party Id",
       "type": "string"
+     },
+     "pay_by": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pay By"
      },
      "tone": {
       "default": "polite",
@@ -2977,7 +2990,8 @@
         "enum": [
          "en",
          "ta",
-         "hi"
+         "hi",
+         "kn"
         ],
         "type": "string"
        },
@@ -2993,7 +3007,8 @@
         "enum": [
          "en",
          "ta",
-         "hi"
+         "hi",
+         "kn"
         ],
         "type": "string"
        },

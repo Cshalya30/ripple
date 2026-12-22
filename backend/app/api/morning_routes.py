@@ -6,7 +6,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from ..core.auth import FINANCE, Principal, not_shared_demo
+from ..core.auth import FINANCE, Principal, limiter, not_shared_demo
 from ..core.db import now_iso, query_one, tx
 from ..services import morning
 from .app_routes import Strict
@@ -32,6 +32,7 @@ def get_morning(principal: Principal = Depends(FINANCE)):
 @router.post("/morning/run")
 def run_morning(principal: Principal = Depends(FINANCE)):
     """Write today's message now, from the records as they stand."""
+    limiter.check(f"morning:{principal.user_id}", 20, 60)
     morning.write(principal.business_id)
     return payload(principal.business_id)
 

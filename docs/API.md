@@ -10,7 +10,7 @@ the Bolna webhook (`/webhooks/bolna`) and the health check.
 - **Errors:** every failure is `{"error": {"code": "SOME_CODE", "details": {...}}}`. Validation failures use `VALIDATION_ERROR` (HTTP 422).
 - **Money:** integer paise in fields ending `_paise`. Dates are `YYYY-MM-DD`.
 - **Tenancy:** the business comes from the session, never from the request.
-- **Rate limits:** logins, demo sandbox creation, AI calls (setup draft, Munim) and `/api/simulation/*` are limited per client address or user. The limiter is in process memory, so production runs one worker.
+- **Rate limits:** logins, demo sandbox creation, AI calls (setup draft, Ask Ripple) and `/api/simulation/*` are limited per client address or user. The limiter is in process memory, so production runs one worker.
 
 The tables below are generated from the code by `python -m scripts.gen_docs`.
 
@@ -33,7 +33,7 @@ The tables below are generated from the code by `python -m scripts.gen_docs`.
 | Method | Path | What it does | Who |
 | --- | --- | --- | --- |
 | GET | `/api/alerts` | Notifications (MSME 45-day clocks, shortfalls) | any role |
-| POST | `/api/assistant/chat` | Ask Munim a question; answers only from read-only tools | any role |
+| POST | `/api/assistant/chat` | Ask Ripple a question; answers only from read-only tools | any role |
 | GET | `/api/book/summary` | Position, runway series, fixes and reasons for the Book page | owner, accountant |
 | GET | `/api/catalogue` | Products and materials for pickers | any role |
 | POST | `/api/data/load-demo` | Replace this business's data with the demo data | owner |
@@ -130,7 +130,7 @@ are destructive or bulk refuse the shared demo with HTTP 403 `SHARED_DEMO_PROTEC
 | `POST /api/voice/calls` | Places a real call |
 
 Allowed on the shared demo (normal use): reading everything, recording payments and invoices, editing parties, orders, stock,
-materials and recipes, running scenarios, fixes, what-ifs, payment checks and Guard reviews, drafting messages, Munim, and
+materials and recipes, running scenarios, fixes, what-ifs, payment checks and Guard reviews, drafting messages, Ask Ripple, and
 changing your own display preferences. No route changes a password or email. If a change to the shared demo's records slips
 through, it is restored by the self-heal (`SHARED_DEMO_RESEED_HOURS`).
 

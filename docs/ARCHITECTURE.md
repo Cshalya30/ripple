@@ -38,7 +38,7 @@ flowchart LR
   SVC --> SIM
   SVC --> RISKW --> SIM
   APP --> INTAKE --> GROQ
-  SVC -->|"Munim"| GROQ
+  SVC -->|"Ask Ripple"| GROQ
   VOICE --> BOLNA
   BOLNA -->|"/webhooks/bolna"| VOICE
   AUTH --> DB
@@ -57,7 +57,7 @@ The same FastAPI app also serves `frontend/dist` (the built SPA), `robots.txt` a
 | `backend/app/records/` | All writes to business records; CSV import; demo seed | `repo.py`, `importer.py`, `csv_importer.py`, `seed.py` |
 | `backend/app/snapshot/` | Turns records into a `BusinessSnapshot` (events, dependencies, stable IDs, hash) plus UI metadata | `builder.py` |
 | `backend/app/simulation/` | The deterministic engine: schemas, validation, scheduler, scenario transforms, comparison, financing | `engine.py`, `schemas.py`, `validation.py`, `transformations.py` |
-| `backend/app/services/` | Everything between a route and the engine: cached runs, derived position, UI view models, risk, fixes, Guard checks, Munim assistant, message templates | `runs.py`, `views.py`, `risk.py`, `position.py`, `fixes.py`, `guard.py`, `munim.py`, `messages.py` |
+| `backend/app/services/` | Everything between a route and the engine: cached runs, derived position, UI view models, risk, fixes, Guard checks, Ask Ripple assistant, message templates | `runs.py`, `views.py`, `risk.py`, `position.py`, `fixes.py`, `guard.py`, `munim.py`, `messages.py` |
 | `backend/app/intake/` | Free text to `BusinessFacts` with supporting quotes (Groq), in-memory drafts | `extractor.py`, `drafts.py`, `builder.py` |
 | `backend/app/voice/` | Ripple Voice: Bolna client, guardrails, call service, webhook processing (experimental) | `service.py`, `guardrails.py`, `bolna_client.py` |
 | `frontend/src/` | React app; see [frontend/README.md](../frontend/README.md) | `App.tsx`, `lib/api.ts`, `lib/queries.ts` |
@@ -76,7 +76,7 @@ flowchart TD
   D["services/runs.derive<br/>net position = cash minus dues fallen due and unpaid<br/>first shortfall, runway, buffer breach"]
   M["services/risk<br/>Monte Carlo: sample customer delays, re-run engine"]
   F["services/fixes<br/>edit a copy of the snapshot, re-run engine"]
-  U["UI view models + Munim tools"]
+  U["UI view models + Ask Ripple tools"]
 
   R --> B --> H --> V --> E --> D --> U
   E --> M --> U

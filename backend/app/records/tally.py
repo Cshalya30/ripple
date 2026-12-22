@@ -27,6 +27,8 @@ MAX_UNPACKED = 64 * 1024 * 1024  # an .xlsx is a zip: a tiny file can unpack to 
 MAX_LINES = 20_000
 MAX_COLUMNS = 40
 MAX_PAISE = 10**14
+MAX_CELL = 500  # longer text in one cell is cut; no name, number or date in Tally comes near it
+MAX_NUMBER = 60  # nothing longer is an amount or a quantity, and the patterns below would be slow on it
 
 
 class TallyError(ValueError):
@@ -102,10 +104,12 @@ def read_amount(value: Any, number_format: str = "") -> tuple[int, str] | None:
     if isinstance(value, (int, float, Decimal)):
         text = str(value)
         for name in ("DR", "CR"):
-            if re.search(rf'"\s*{name}\s*"', number_format, re.IGNORECASE):
+            if re.search(rf'"\s*{name}\s*"', number_format[:MAX_NUMBER], re.IGNORECASE):
                 side = name
     else:
         text = str(value).strip()
+        if len(text) > MAX_NUMBER:
+            return None
         if m := re.search(r"\s*\b(dr|cr)\.?$", text, re.IGNORECASE):
             side, text = m[1].upper(), text[: m.start()]
     text = re.sub(r"^(?:₹|rs\.?|inr)\s*", "", text.strip(), flags=re.IGNORECASE)
@@ -143,11 +147,13 @@ def read_quantity(value: Any, number_format: str = "") -> tuple[Decimal, str] | 
         return "NO_QUANTITY"
     if isinstance(value, (int, float)):
         text = str(value)
-        if m := re.search(r'"\s*([^"]*[A-Za-z][^"]*)\s*"', number_format):
+        if m := re.search(r'"\s*([^"]*[A-Za-z][^"]*)\s*"', number_format[:MAX_NUMBER]):
             unit = m[1].strip()
         text = f"{text} {unit}"
     else:
         text = str(value).strip()
+        if len(text) > MAX_NUMBER:
+            return "BAD_QUANTITY"
     m = re.match(r"^(\(-\)|-|−)?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*(.*)$", text)
     if not m:
         return "BAD_QUANTITY"
@@ -205,6 +211,12 @@ def _decode(data: bytes) -> str:
 
 
 Cell = tuple[Any, str]  # value, Excel number format
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _clean(value: Any) -> Any:
+    """Text without control characters and never endless; anything else as it is."""
+    return _CONTROL.sub(" ", value[:MAX_CELL]) if isinstance(value, str) else value
 
 
 def _xlsx_sheets(data: bytes) -> list[list[tuple[int, list[Cell]]]]:
@@ -214,14 +226,15 @@ def _xlsx_sheets(data: bytes) -> list[list[tuple[int, list[Cell]]]]:
             if sum(item.file_size for item in archive.infolist()) > MAX_UNPACKED:
                 raise TallyError("TALLY_TOO_LARGE", max_mb=MAX_BYTES // (1024 * 1024))
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        sheets = []
-        for sheet in book.worksheets[:10]:
+        sheets, lines = [], 0
+        for sheet in book.worksheets:
             sheet.reset_dimensions()
             grid = []
             for number, row in enumerate(sheet.iter_rows(max_col=MAX_COLUMNS), start=1):
-                if number > MAX_LINES:
+                lines += 1
+                if lines > MAX_LINES:
                     raise TallyError("TALLY_TOO_MANY_ROWS", max_rows=MAX_LINES)
-                grid.append((number, [(cell.value, getattr(cell, "number_format", "") or "") for cell in row]))
+                grid.append((number, [(_clean(cell.value), getattr(cell, "number_format", "") or "") for cell in row]))
             sheets.append(grid)
         book.close()
         return sheets
@@ -260,7 +273,7 @@ def _html_grid(text: str) -> list[tuple[int, list[Cell]]]:
     parser.feed(text)
     if len(parser.rows) > MAX_LINES:
         raise TallyError("TALLY_TOO_MANY_ROWS", max_rows=MAX_LINES)
-    return [(n, [(" ".join(cell.split()), "") for cell in row[:MAX_COLUMNS]]) for n, row in enumerate(parser.rows, start=1)]
+    return [(n, [(" ".join(_clean(cell).split()), "") for cell in row[:MAX_COLUMNS]]) for n, row in enumerate(parser.rows, start=1)]
 
 
 # ------------------------------------------------------------------ Excel
@@ -298,7 +311,7 @@ def _bill_columns(cells: list[Cell]) -> dict[str, int] | None:
 
 
 def _from_grid(report: Report, fmt: Literal["XLSX", "HTML"], sheets: list[list[tuple[int, list[Cell]]]]) -> TallyFile:
-    for grid in sheets:
+    for number, grid in enumerate(sheets, start=1):
         for index, (_, cells) in enumerate(grid[:40]):
             headings = [_norm(v) for v, _ in cells]
             columns = _bill_columns(cells)
@@ -318,6 +331,10 @@ def _from_grid(report: Report, fmt: Literal["XLSX", "HTML"], sheets: list[list[t
                 if "ref" not in columns:
                     columns["ref"] = next((i for i, h in enumerate(headings) if h in ("no", "number")), -1)
                 _read_bill_rows(out, body, columns)
+            for other, rest in enumerate(sheets, start=1):  # one report is one sheet: what is on the others is shown, not read
+                for line, row in rest if other != number else ():
+                    if text := _row_text(row):
+                        out.leave(line, f"Sheet {other}: {text}", "OTHER_SHEET")
             return out
     raise TallyError("TALLY_NO_HEADINGS", expected=report)
 
@@ -514,7 +531,7 @@ def _group_lines(items: list[dict[str, Any]]) -> set[int]:
 
 # ------------------------------------------------------------------ XML
 
-_BAD_REFERENCE = re.compile(r"&#(?:x([0-9a-fA-F]+)|(\d+));")
+_BAD_REFERENCE = re.compile(r"&#(?:x([0-9a-fA-F]{1,8})|(\d{1,8}));")  # a longer one is left for the XML reader to refuse
 
 
 def _clean_reference(match: "re.Match[str]") -> str:
@@ -526,7 +543,7 @@ def _clean_reference(match: "re.Match[str]") -> str:
 
 def _elements(text: str) -> Iterator[tuple[str, str]]:
     text = re.sub(r"^\s*<\?xml[^>]*\?>", "", text)
-    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", _BAD_REFERENCE.sub(_clean_reference, text))
+    text = _CONTROL.sub(" ", _BAD_REFERENCE.sub(_clean_reference, text))
     try:
         root = ElementTree.fromstring(text, forbid_dtd=True)
     except (DefusedXmlException, ElementTree.ParseError, ValueError) as exc:
@@ -534,7 +551,7 @@ def _elements(text: str) -> Iterator[tuple[str, str]]:
     if root.tag.upper() != "ENVELOPE":
         raise TallyError("TALLY_NOT_RECOGNISED")
     for element in root.iter():
-        yield str(element.tag).upper(), " ".join((element.text or "").split())
+        yield str(element.tag).upper(), " ".join((element.text or "").split())[:MAX_CELL]
 
 
 def _from_xml(report: Report, text: str) -> TallyFile:

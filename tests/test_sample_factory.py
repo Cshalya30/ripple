@@ -88,6 +88,26 @@ class SampleFactory(unittest.TestCase):
     def test_after_january_the_limit_holds(self):
         self.assertLessEqual(self.base.derived["summary"]["bank"]["days_over"], 2)
 
+    def test_ask_ripple_gives_the_same_answer_as_today(self):
+        from backend.app.services import munim
+        for lang, name in (("en", "Chase"), ("kn", "ವಸೂಲಿ"), ("hi", "वसूली")):
+            for question in {"en": ("When does my limit break?", "What are my ways out?"), "kn": ("ಬ್ಯಾಂಕ್ ಮಿತಿ ಯಾವಾಗ ಮೀರುತ್ತದೆ?", "ಏನು ಪರಿಹಾರ?"), "hi": ("बैंक लिमिट कब टूटेगी?", "क्या उपाय हैं?")}[lang]:
+                said = munim.fallback(munim.Context("factory-test", self.base, lang, "OWNER"), question, "TEST")
+                self.assertIn("₹1,39,550", said["reply"], question)
+                self.assertIn("₹1,45,000", said["reply"], question)
+                self.assertIn(name, said["reply"], question)
+                self.assertEqual(munim.grounding(said["reply"], json.dumps([t["result"] for t in said["tools"]], ensure_ascii=False)), [])
+        power = munim.fallback(munim.Context("factory-test", self.base, "en", "OWNER"), "What is my drawing power?", "TEST")
+        self.assertIn("Drawing power is ₹42,00,000", power["reply"])
+        hidden = munim.fallback(munim.Context("factory-test", self.base, "en", "SUPERVISOR"), "When does my limit break?", "TEST")
+        self.assertNotIn("₹", hidden["reply"])
+
+    def test_stock_is_not_called_slow_without_a_record_of_its_use(self):
+        from backend.app.services.inventory import inventory_rows
+        found = inventory_rows("factory-test", self.base)
+        self.assertEqual({m["status"] for m in found["materials"]} - {"SHORT", "OK", "UNUSED", "REORDER"}, set())
+        self.assertEqual(found["summary"]["slow_value_paise"], 0)
+
     def test_everything_is_marked_as_a_sample(self):
         row = runs.business_row("factory-test")
         self.assertEqual((row["name"], row["is_sample"]), ("Sample factory", 1))

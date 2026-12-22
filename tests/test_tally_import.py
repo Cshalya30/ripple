@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import os
+import time
 import unittest
 import zipfile
 from datetime import date
@@ -287,6 +288,60 @@ class UploadSize(unittest.TestCase):
         self.assertEqual(who.post("/api/tally/apply", content=b"x" * (MAX_BODY_BYTES + 1), headers=WRITE).status_code, 413)
         chunks = (b" " * 65536 for _ in range(200))
         self.assertEqual(upload(who, "RECEIVABLE", chunks).status_code, 413, "no length is announced for a body sent in pieces")
+
+
+class Hostile(unittest.TestCase):
+    """Files made to trip the reader. Each must come back quickly, as rows, reasons or a plain error."""
+
+    def quick(self, work):
+        started = time.perf_counter()
+        result = work()
+        self.assertLess(time.perf_counter() - started, 3)
+        return result
+
+    def test_long_cells_do_not_hold_up_the_server(self):
+        gap = "1" + " " * 60_000 + "x"
+        file = self.quick(lambda: parse_tally("RECEIVABLE", envelope(*(bill(ref=f"B-{n}", amount=gap) for n in range(3)))))
+        self.assertEqual(reasons(file), ["BAD_AMOUNT"] * 3)
+        self.assertIsNone(self.quick(lambda: read_amount(gap)))
+        self.assertIsNone(self.quick(lambda: read_date("1" + "-" * 60_000)))
+        self.quick(lambda: read_quantity("1", '"' + " " * 60_000))
+        title = "1 a" + "to" * 30_000
+        self.assertEqual(len(self.quick(lambda: parse_tally("RECEIVABLE", sheet((title,), HEAD, ("1-May-26", "B-1", "A", 10, "31-May-26", 0)))).rows), 1)
+
+    def test_a_huge_character_code_is_a_damaged_file_not_a_crash(self):
+        for code in ("9" * 6000, "x" + "f" * 6000):
+            with self.assertRaises(TallyError) as caught:
+                parse_tally("RECEIVABLE", envelope(bill(party=f"A &#{code};")))
+            self.assertEqual(caught.exception.code, "TALLY_DAMAGED")
+
+    def test_control_characters_never_reach_a_name(self):
+        html = "<table><tr><td>Date</td><td>Ref. No.</td><td>Party's Name</td><td>Pending Amount</td><td>Due on</td></tr><tr><td>1-May-26</td><td>B-1</td><td>A\x04B</td><td>10</td><td>31-May-26</td></tr></table>"
+        self.assertEqual(parse_tally("RECEIVABLE", html.encode()).rows[0]["party"], "A B")
+
+
+class SecondSheet(unittest.TestCase):
+    def book(self):
+        book = Workbook()
+        book.active.append(list(HEAD))
+        book.active.append(["1-May-26", "B-1", "Buyer A", 10, "31-May-26", 0])
+        other = book.create_sheet("More")
+        other.append(["2-May-26", "INV-0231", "Buyer A", 145000, "15-Jan-27", 0])
+        out = io.BytesIO()
+        book.save(out)
+        return out.getvalue()
+
+    def test_rows_on_another_sheet_are_listed(self):
+        file = parse_tally("RECEIVABLE", self.book())
+        self.assertEqual((len(file.rows), reasons(file)), (1, ["OTHER_SHEET"]))
+        self.assertIn("INV-0231", file.left_out[0]["text"])
+
+    def test_a_bill_on_another_sheet_is_not_treated_as_settled(self):
+        who = client()
+        self.assertEqual(who.post("/api/auth/demo?sample=factory", headers=WRITE).status_code, 200)
+        self.assertEqual(len(who.get("/api/answers").json()["answers"]["chase"]["bills"]), 1)
+        found = upload(who, "RECEIVABLE", self.book()).json()
+        self.assertNotIn("INV-0231", [m["number"] for m in found["missing"]])
 
 
 class Drafts(unittest.TestCase):

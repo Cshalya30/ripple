@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="frontend/public/og-image.png" alt="Ripple: cash-aware planning for Indian small manufacturers" width="720">
+<img src="frontend/public/og-image.png" alt="Ripple: see the day your bank limit breaks, and three ways out" width="720">
 
 # Ripple
 
-**Cash-aware order planning for Indian small manufacturers: simulate cash day by day and decide whom to chase, which order to push and what to fund.**
+**A Tally export goes in. Ripple shows the day the bank limit breaks, gives three ways out (Cash, Chase, Hold), and drafts the CA's stock statement with drawing power.**
+
+To run it on a laptop: `python start.py`. To show it to somebody: [START_HERE.md](START_HERE.md).
 
 [![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml?query=branch%3Amain)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
@@ -25,7 +27,7 @@ a shortfall is, using each customer's own payment history.
 
 ## The problem
 
-Picture a corrugated-box maker in an industrial area like Peenya, Bengaluru, running on a bank cash-credit limit and their own
+Picture a small factory that buys steel, makes brackets and plates, and runs on a bank cash-credit limit and its own
 funds. (This is an illustration, not a customer.) Customers pay late: the Recordent 2026 SME receivables report, as covered by
 the press ([Media Brief](https://mediabrief.com/recordent-report-highlights-working-capital-stress-for-indian-smes-as-average-overdue-receivables-cross-%E2%82%B93-83-crore/),
 [Telangana Today](https://telanganatoday.com/indian-msmes-face-mounting-delayed-payments-recordent-report-reveals)),
@@ -36,7 +38,22 @@ Every morning the owner has to decide how much cash to arrange this week, whom t
 raw-material supplier cannot be stretched), and which customer's order to push or hold. Today that is decided in their head,
 in Tally and on WhatsApp.
 
-### A worked example from the demo data
+### The sample factory (the one on the website)
+
+Sample figures. The bank limit is ₹40,00,000. Buyer A owes ₹1,45,000, due 15 January 2027, and usually pays 12 days late. A steel lot for ₹3,20,000 has to be
+paid on Monday 18 January.
+
+| | What Ripple shows |
+| --- | --- |
+| Buy the steel on 18 January | ₹1,39,550 over the limit |
+| **Cash** | Arrange ₹1,39,550 by Monday 18 January |
+| **Chase** | If Buyer A pays by 18 January, ₹5,450 is left |
+| **Hold** | Buy on Wednesday 20 January. Order SO-0112 leaves 2 days late |
+
+Each answer is shown as enough only after the engine has been run again with it. `tests/test_sample_factory.py` checks these figures, and that the website works
+them out the same way.
+
+### An older worked example (the textile demo)
 
 The demo business, *Mahalakshmi Fabrics* (a synthetic textile maker, date pinned to 14 October 2026), has ₹2,30,000 in cash,
 ₹7,86,000 to receive from 8 customers and ₹7,09,000 to pay 6 suppliers. The engine plays the next 90 days:
@@ -67,56 +84,45 @@ All of this is built and covered by tests, except where marked experimental.
 
 | Screen | What it does |
 | --- | --- |
+| **Today** (with a bank limit) | One line, "On Monday 18 January you will be ₹1,39,550 over your bank limit", then the three answers and the next seven days. |
+| **Bank and CA** | Limit, drawing power, room left each day, and the monthly stock statement: editable, "Draft for CA review", Excel and PDF. |
+| **Tally export** | Reads Bills Receivable, Bills Payable and Stock Summary (Excel or XML), previews first, and lists every row it did not understand. Not yet tested on a real factory's file. |
+| **Morning message** | Written at a set time (6:58 AM by default) in English, Kannada and Hindi. A person presses send. |
+| **CA desk** | A CA sees only the clients who added them, with warnings for old statements and use above drawing power. |
 | **Today** | One headline ("Cash runs short on Tue 17 Nov: ₹1,39,550 cannot be paid unless Kaveri Boutique pays ₹1,45,000"), cash now, to receive, to pay, runway, and a "Do today" list: chase, pay, order material. |
 | **Engine** | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline with a day scrubber and an Inspector; *Decisions* replays why the engine ran or blocked each event on each day. A what-if bar runs a scenario and shows the difference. |
 | **Book** | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. |
 | **Khata** | Customers and suppliers with exposure, payment history, 45-day MSME clock and a party drawer. **Remind** opens a reminder in English, Tamil or Hindi with an Open in WhatsApp link; **Record payment**; CSV import. |
 | **Orders** | Sales and purchase orders through their stages, and **"Can I take this order?"**: add a hypothetical order and re-run the engine. |
 | **Inventory** | Materials, products, recipes (bill of materials with wastage), stock movements and what is short for confirmed orders. |
-| **Munim** | A grounded assistant: it answers cash questions from read-only tools and can open views or draft reminders. See [Munim](#munim-the-grounded-assistant). |
+| **Ask Ripple** | A grounded assistant: it answers cash questions from read-only tools and can open views or draft reminders. See [Ask Ripple](#ask-ripple-the-grounded-assistant). |
 | **Guard** | The payment check ("if I make this payment, what happens?"), and review of suspicious entries: duplicates, overpayments, unusual amounts, cash rules, bounced and stale cheques. Statute references in it are flagged for CA review. |
 | **Setup** | Describe the business in text (read by Groq, shown with the quotes it relied on, approved by the owner) or import a CSV. |
 | **Ripple Voice** *(experimental)* | A Bolna-powered reminder call to a customer, only after explicit owner approval and inside a call window. Never run against a live Bolna account. See [docs/voice](docs/voice/). |
 
 <details>
-<summary><b>Screenshots</b> (real captures of the seeded demo, 14 October 2026)</summary>
+<summary><b>Screenshots</b> (real captures of the sample factory, 14 January 2027 in its calendar)</summary>
 
 <table>
 <tr>
-<td width="50%"><b>Today</b><br><img src="docs/assets/screens/today.png" alt="Today page"></td>
-<td width="50%"><b>Engine: flow</b><br><img src="docs/assets/screens/engine-flow.png" alt="Engine flow view with the day scrubber"></td>
+<td width="50%"><b>Today: the day it breaks and three ways out</b><br><img src="docs/assets/screens/today-three-answers.png" alt="Today: the day it breaks and three ways out"></td>
+<td width="50%"><b>Tally export: look before you save</b><br><img src="docs/assets/screens/tally-preview.png" alt="Tally export: look before you save"></td>
 </tr>
 <tr>
-<td><b>Engine: network</b><br><img src="docs/assets/screens/engine-network.png" alt="Engine network view"></td>
-<td><b>Engine: decisions</b><br><img src="docs/assets/screens/engine-decisions.png" alt="Decisions replay"></td>
+<td width="50%"><b>Bank and CA</b><br><img src="docs/assets/screens/bank-limit.png" alt="Bank and CA"></td>
+<td width="50%"><b>Stock statement, draft for CA review</b><br><img src="docs/assets/screens/stock-statement.png" alt="Stock statement, draft for CA review"></td>
 </tr>
 <tr>
-<td><b>Book: position</b><br><img src="docs/assets/screens/book-position.png" alt="Book position tab"></td>
-<td><b>Book: ways to fix it</b><br><img src="docs/assets/screens/book-fixes.png" alt="Fix options each evaluated by the engine"></td>
+<td width="50%"><b>A CA's clients</b><br><img src="docs/assets/screens/ca-clients.png" alt="A CA's clients"></td>
+<td width="50%"><b>Orders and Stock</b><br><img src="docs/assets/screens/orders-and-stock.png" alt="Orders and Stock"></td>
 </tr>
 <tr>
-<td><b>Risk &amp; Finance</b><br><img src="docs/assets/screens/risk-finance.png" alt="Risk and Finance tab"></td>
-<td><b>A fix compared against baseline</b><br><img src="docs/assets/screens/scenario-comparison.png" alt="Scenario comparison in the engine"></td>
-</tr>
-<tr>
-<td><b>Khata</b><br><img src="docs/assets/screens/khata.png" alt="Khata customers"></td>
-<td><b>Party drawer</b><br><img src="docs/assets/screens/party-drawer.png" alt="Party drawer"></td>
-</tr>
-<tr>
-<td><b>Reminder in Tamil</b><br><img src="docs/assets/screens/reminder-composer-tamil.png" alt="Tamil reminder composer"></td>
-<td><b>Munim</b><br><img src="docs/assets/screens/munim.png" alt="Munim answering a cash question"></td>
-</tr>
-<tr>
-<td><b>Orders</b><br><img src="docs/assets/screens/orders.png" alt="Orders"></td>
-<td><b>Can I take this order?</b><br><img src="docs/assets/screens/order-check.png" alt="Order what-if"></td>
-</tr>
-<tr>
-<td><b>Inventory</b><br><img src="docs/assets/screens/inventory.png" alt="Inventory"></td>
-<td><b>Mobile, Tamil UI</b><br><img src="docs/assets/screens/mobile-today-tamil.png" alt="Today on a phone in Tamil" width="260"></td>
+<td width="50%"><b>Ask Ripple</b><br><img src="docs/assets/screens/ask-ripple.png" alt="Ask Ripple"></td>
+<td width="50%"><b>On a phone, in Kannada (not yet checked by a fluent reader)</b><br><img src="docs/assets/screens/phone-kannada.png" alt="On a phone, in Kannada (not yet checked by a fluent reader)" width="260"></td>
 </tr>
 </table>
 
-Regenerate them with `e2e/smoke.mjs` (see [Testing](#testing)).
+Pictures from `e2e/smoke.mjs` go to the same folder; those still there from before show the old look.
 
 </details>
 
@@ -124,11 +130,10 @@ Regenerate them with `e2e/smoke.mjs` (see [Testing](#testing)).
 
 This is roadmap, **not built**:
 
-- Cash-aware order priority for small manufacturers, starting with carton makers: which order to push first given the cash it releases.
-- Cash-credit / overdraft limit and drawing-power modelling. Today the only financing object is a single-drawdown loan (see [Status](#status-and-known-limitations)).
-- Tally import (today: CSV only).
-- Fix terms configurable per business, replacing the hardcoded defaults: chase list by promise date, supplier stretch, CC drawdown, TReDS cost, own funds by date.
-- CA-facing outputs: stock statement, drawing-power working, CMA draft.
+- Cash-aware order priority: which order to push first, given the cash it releases.
+- Sending WhatsApp messages by itself. What the official API needs and costs is in [docs/WHATSAPP_API.md](docs/WHATSAPP_API.md).
+- A live connection to Tally. Today it is an exported file.
+- CMA draft for the CA.
 
 ---
 
@@ -141,7 +146,7 @@ flowchart LR
   G --> P["Position<br/>net = cash − dues fallen due"]
   G --> M["Monte Carlo risk<br/>sampled customer delays"]
   G --> F["Fixes and scenarios<br/>edit a copy, re-run"]
-  P & M & F --> U["Today · Engine · Book<br/>Munim"]
+  P & M & F --> U["Today · Engine · Book<br/>Ask Ripple"]
 ```
 
 **Rule: every amount and date on screen comes from the engine or the records.** The browser does not compute money, and the
@@ -205,19 +210,19 @@ open invoice is already 12 days late, only delays of 12 days or more can be draw
 ### Fix terms are illustrative defaults
 
 Candidate fixes are built in `services/fixes.py` and each is judged by an engine run on an edited copy of the snapshot. The
-commercial terms are **hardcoded illustrative defaults, not negotiated or market terms**: a 2% early-payment discount, a 90%
-invoice-finance advance at 1.5% per 30 days, a 10-day supplier extension and a 30% customer deposit. Making them
-configurable is on the roadmap.
+commercial terms start as **illustrative defaults, not negotiated or market terms**: a 2% early-payment discount, a 90%
+invoice-finance advance at 1.5% per 30 days, a 10-day supplier extension and a 30% customer deposit. Each business can change them
+in Settings.
 
-### Munim, the grounded assistant
+### Ask Ripple, the grounded assistant
 
-Munim answers from **15 read-only tools**: `get_position`, `get_runway`, `explain_day`, `explain_event`, `get_risk`,
+Ask Ripple answers from **15 read-only tools**: `get_position`, `get_runway`, `explain_day`, `explain_event`, `get_risk`,
 `get_guard`, `top_owed`, `get_party`, `list_due`, `run_scenario`, `list_fixes`, `draft_message`, `inventory_status`,
 `glossary`, `open_view`. It cannot change any record.
 
 **Grounding check:** every number in a reply must appear in a tool result from the same turn (single digits are exempt).
 If not, the model is asked once to rewrite, and if it still fails Ripple shows a template answer built from the same tools and
-labels it as one. Without a `GROQ_API_KEY`, Munim always answers from templates. The default model is Groq's
+labels it as one. Without a `GROQ_API_KEY`, Ask Ripple always answers from templates. The default model is Groq's
 `openai/gpt-oss-120b`.
 
 ---
@@ -232,7 +237,7 @@ flowchart LR
   SV --> SIM["simulation/"]
   SV --> RW["risk worker process"] --> SIM
   API --> IN["intake/"] --> GQ["Groq (optional)"]
-  SV -->|Munim| GQ
+  SV -->|Ask Ripple| GQ
   API --> VO["voice/"] <--> BO["Bolna (optional, experimental)"]
   SPA -.-> SP["Browser speech API"]
 ```
@@ -264,7 +269,7 @@ sequenceDiagram
 | `backend/app/records/` | Every write to business records; CSV import; demo seed |
 | `backend/app/snapshot/` | Records to `BusinessSnapshot` |
 | `backend/app/simulation/` | The deterministic engine, validation, scenarios, comparison |
-| `backend/app/services/` | Cached runs, derived position, risk, fixes, Guard, Munim, message templates |
+| `backend/app/services/` | Cached runs, derived position, risk, fixes, Guard, Ask Ripple, message templates |
 | `backend/app/intake/` | Free text to business facts, in-memory drafts |
 | `backend/app/voice/` | Ripple Voice (experimental) |
 | `frontend/src/` | React app ([frontend/README.md](frontend/README.md)) |
@@ -312,7 +317,7 @@ and `voice_call`. Every table and column: [docs/DATA_MODEL.md](docs/DATA_MODEL.m
 | i18n | i18next 26 + react-i18next | UI in English, Tamil and Hindi (partial) | Three UI languages only; some screens and server-written sentences are still English |
 | Palette and dialogs | cmdk 1.1, Radix Dialog and Popover | Accessible primitives | |
 | Charts | Hand-drawn SVG | A few chart types with exact control over the runway, fan and markers; no extra dependency | More code to maintain than a library |
-| LLM | Groq: `openai/gpt-oss-20b` for intake, `openai/gpt-oss-120b` for Munim | Low latency and cost for short, tool-using answers | A hosted dependency; both features fall back to reviewed facts and templates without a key |
+| LLM | Groq: `openai/gpt-oss-20b` for intake, `openai/gpt-oss-120b` for Ask Ripple | Low latency and cost for short, tool-using answers | A hosted dependency; both features fall back to reviewed facts and templates without a key |
 | Voice calls | Bolna | Hindi voice agent with webhooks | **Experimental**, never run against a live account |
 | Deployment | One Docker container, Railway | One origin, a volume for SQLite | Single replica |
 
@@ -329,7 +334,7 @@ Three routers; every route is under `/api` except the Bolna webhook. Full tables
 | Records | `/api/parties`, `/invoices`, `/transactions`, `/sales-orders`, `/purchase-orders`, `/materials`, `/recipes/{id}`, `/stock-movements` | owner, accountant (stock, order stages: any role) |
 | Guard | `GET /api/guard`, `POST /guard/payment-check`, `/guard/flags/review` | owner, accountant |
 | Setup | `POST /api/setup/draft`, `/setup/approve`, `/setup/csv/preview`, `/setup/csv/approve` | owner |
-| Munim | `POST /api/assistant/chat` | any role |
+| Ask Ripple | `POST /api/assistant/chat` | any role |
 | Engine as a pure function | `POST /api/simulation/run`, `/simulation/compare` | owner, accountant |
 | Voice (experimental) | `/api/voice/calls`, `POST /webhooks/bolna` | owner, accountant; webhook by secret token |
 
@@ -346,6 +351,13 @@ Three routers; every route is under `/api` except the Bolna webhook. Full tables
 ---
 
 ## Quickstart
+
+```bash
+python start.py          # app and website together, sample factory, date fixed at 14 January 2027
+python start.py --real   # your own records, today's date
+```
+
+The first run installs what is missing. By hand, step by step:
 
 Requirements: Python 3.14 (the Docker image uses 3.14.5) and Node 22.
 
@@ -375,7 +387,7 @@ docker run -p 8000:8000 -v ripple-data:/data -e TRUST_PROXY=0 ripple
 On startup the app loads `.env` from the repo root if it exists (copy `.env.example`). Real environment variables always win over
 the file, which is also how a platform like Railway sets them; `RIPPLE_ENV_FILE` points at another file, or empty to load none. The
 Docker image does not contain `.env` (see `.dockerignore`): pass variables with `docker run -e` or `--env-file`. Without
-`GROQ_API_KEY`, Munim answers from templates and Setup accepts only reviewed facts.
+`GROQ_API_KEY`, Ask Ripple answers from templates and Setup accepts only reviewed facts.
 
 **Proxy settings matter.** Rate limits and the Bolna webhook allowlist use the client address, and cookies use the request
 scheme. The app is the only place `X-Forwarded-For` and `X-Forwarded-Proto` are read (the Docker image starts uvicorn with
@@ -398,8 +410,8 @@ Live variables only; see [.env.example](.env.example).
 | `DATABASE_URL` | `data/ripple.db` | SQLite file (`/data/ripple.db` in the Docker image) |
 | `DEMO_PASSWORD` | none | Password of the three shared demo accounts. Unset or empty: they cannot sign in with a password ("Open demo business" still works) |
 | `SHARED_DEMO_RESEED_HOURS` | `24` | How often the shared demo is restored if its records changed; `0` = off |
-| `GROQ_API_KEY` | none | Enables intake reading and AI Munim. Optional |
-| `GROQ_MODEL`, `ASSISTANT_MODEL`, `ASSISTANT_PROVIDER`, `SNAPSHOT_EXTRACTOR` | `openai/gpt-oss-20b` (intake), `openai/gpt-oss-120b` (Munim), `groq`, `groq` | Models and providers (`ASSISTANT_PROVIDER=none` forces templates). Munim uses `ASSISTANT_MODEL`, then `GROQ_MODEL`, then its default |
+| `GROQ_API_KEY` | none | Enables intake reading and AI Ask Ripple. Optional |
+| `GROQ_MODEL`, `ASSISTANT_MODEL`, `ASSISTANT_PROVIDER`, `SNAPSHOT_EXTRACTOR` | `openai/gpt-oss-20b` (intake), `openai/gpt-oss-120b` (Ask Ripple), `groq`, `groq` | Models and providers (`ASSISTANT_PROVIDER=none` forces templates). Ask Ripple uses `ASSISTANT_MODEL`, then `GROQ_MODEL`, then its default |
 | `TRUST_PROXY`, `TRUSTED_PROXY_HOPS` | `1`, `1` | Whether `X-Forwarded-For` / `-Proto` are believed, and how many proxies are in front. `TRUST_PROXY=0` when there is no proxy |
 | `RIPPLE_DEBUG_IP` | unset | `1` serves `GET /api/debug/ip` (what the app sees of the client address). Temporary; leave unset |
 | `COOKIE_SECURE` | `auto` | `auto`, `true` or `false` |
@@ -431,7 +443,7 @@ cd frontend && npm ci && npm run build && npm test   # tsc -b type check, then 9
 ```
 
 The backend suite covers the engine (fixtures and independent arithmetic checks), the API and role redaction, input fuzzing of
-every route, Guard, Munim's provider handling, fix scenarios, CSV import and Ripple Voice with Bolna mocked. Known thin areas:
+every route, Guard, Ask Ripple's provider handling, fix scenarios, CSV import and Ripple Voice with Bolna mocked. Known thin areas:
 CSV import and the live Groq extractor. Browser journeys live in `e2e/`:
 
 ```bash
@@ -466,13 +478,14 @@ Dockerfile  railway.json  requirements.txt  requirements-dev.txt
 Ripple is at the **pre-pilot** stage. Honestly:
 
 - **No users yet**, and the demo business is synthetic. Nothing here has been validated with a real manufacturer's books.
-- **CSV import only.** There is no Tally import.
-- **No cash-credit / overdraft model.** There is no limit, drawing power or revolving credit. The only financing object is `credit_facility`: a single drawdown with a bullet repayment and simple interest, used only in fix scenarios. The demo's "Canara Bank overdraft" is that single-drawdown loan.
-- **Fix terms are hardcoded illustrative defaults** (see above).
+- **The Tally import has not been tested on a real factory's file.** It was built from published layouts and our own sample files (see `docs/TALLY.md`). It reads an exported file; there is no live connection.
+- **One cash-credit or overdraft account per business.** The stock statement layout has not been checked by a CA or against a bank's own form.
+- **WhatsApp is not automatic.** Ripple writes the message; a person sends it.
+- **Fix terms are illustrative defaults**, now changeable per business in Settings.
 - **Risk samples only customer receipts**, and needs at least 20 paid invoices.
 - **Ripple Voice is experimental** and has never been run against a live Bolna account.
 - **Single node.** SQLite, in-memory state, one worker; there are no real database migrations and no foreign keys.
-- **UI in three languages, partial** (English, Tamil, Hindi): the shell, Today, Book, Khata and the voice-call dialog are translated, but Engine, Orders, Inventory, Settings, Setup, the Munim panel, server-written sentences (headlines, "why the dip", Guard reasons) and some long explanations are still English. The Tamil and Hindi text has not been reviewed by a native speaker. **Voice input and the Munim assistant accept 10 language codes** (English, Hindi, Tamil, Telugu, Kannada, Malayalam, Punjabi, German, Spanish, Chinese) through the browser's speech API; reminder and assistant fallback templates exist for English, Tamil and Hindi.
+- **Four languages, not all of the app.** English, Hindi, Kannada and Tamil cover the five main places. Settings, Day by day, risk details, set-up, sign-in and the legal pages are in English. The Kannada, Hindi and Tamil are machine drafted and still need a fluent reader.
 - **Tax references need a CA's check.** The text now cites Section 37(2)(g) of the Income-tax Act, 2025 (earlier Sec 43B(h) of the 1961 Act), and Guard cites s.269ST and s.40A(3). All are marked `TODO(CA): verify`.
 
 Open issues and bugs: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).

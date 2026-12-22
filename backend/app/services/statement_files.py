@@ -12,6 +12,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.worksheet import Worksheet
 
@@ -82,7 +83,7 @@ def figures(s: dict[str, Any]) -> list[tuple[str, int, bool]]:
 def _put(ws: Worksheet, row: int, column: int, value: Any, **style: Any) -> None:
     cell = ws.cell(row, column)
     if isinstance(value, str):
-        cell.value = value
+        cell.value = ILLEGAL_CHARACTERS_RE.sub(" ", value)
         cell.data_type = "s"  # a name that starts with "=" stays a name, it never becomes a formula
     else:
         cell.value = value

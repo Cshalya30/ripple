@@ -48,7 +48,7 @@ DESCRIPTIONS = {
     "PUT /api/me/prefs": "Save language and display preferences",
     "GET /api/sessions": "List this user's active sessions",
     "GET /api/alerts": "Notifications (MSME 45-day clocks, shortfalls)",
-    "POST /api/assistant/chat": "Ask Munim a question; answers only from read-only tools",
+    "POST /api/assistant/chat": "Ask Ripple a question; answers only from read-only tools",
     "GET /api/book/summary": "Position, runway series, fixes and reasons for the Book page",
     "GET /api/catalogue": "Products and materials for pickers",
     "POST /api/data/load-demo": "Replace this business's data with the demo data",
