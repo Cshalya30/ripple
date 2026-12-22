@@ -187,3 +187,66 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .hero--export h1 { font-size: 92px; }
 .hero--export .hero-sub { font-size: 30px; }
 .export-mark { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 600; margin-bottom: 40px; }
+
+/* 1b · The kraft board (direction A hero). Default = the designed still + a legend of the four panels (works with no
+   JS, reduced motion, Save-Data, low memory, no WebGL). loader.ts adds .board-live.board-ready when the 3D scene runs:
+   the hero then pins for the scroll story, the canvas fades in over the still, and the legend becomes labels that ride
+   on their panels. Red appears only on panel 4 (money short). Labels and captions sit on solid chips, never on grain. */
+.board-art { position: relative; width: 100%; display: grid; gap: 14px; align-content: start; }
+.board-still img { display: block; width: 100%; height: auto; }
+.board-label { margin: 0; font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.board-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.board-steps summary {
+  display: inline-flex; align-items: center; gap: 10px; max-width: 100%; cursor: pointer; list-style: none;
+  padding: 7px 14px 7px 8px; border-radius: 999px; font-size: 1rem; font-weight: 600; line-height: 1.3;
+  background: rgb(21 20 18 / .78); border: 1px solid rgb(246 241 233 / .24); color: var(--brand-light);
+}
+.board-steps summary::-webkit-details-marker { display: none; }
+.board-n {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  font-size: .8125rem; background: var(--brand-signature); color: var(--brand-dark);
+}
+.board-steps .is-last .board-n { background: var(--status-short); color: #fff; }
+.board-steps details p {
+  margin: 8px 0 6px; max-width: 44ch; padding: 10px 14px; border-radius: 12px; font-size: 1rem; line-height: 1.5;
+  background: rgb(21 20 18 / .88); border: 1px solid rgb(246 241 233 / .16);   /* solid chip: never text on grain */
+}
+.board-hint, .board-tap, .board-say { display: none; }
+
+.board-live.board-scroll { height: 420vh; height: 420svh; }
+.board-live .hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
+.board-canvas {
+  position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%;
+  opacity: 0; transition: opacity .6s ease; touch-action: pan-y; cursor: grab;
+}
+.board-canvas:active { cursor: grabbing; }
+.board-ready .board-canvas { opacity: 1; }
+.board-live .hero-in { z-index: 2; pointer-events: none; }
+.board-live .hero-copy { pointer-events: auto; }
+.board-ready .board-still { opacity: 0; transition: opacity .6s ease; }
+.board-ready .board-label { display: none; }
+.board-ready .board-steps { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; }
+.board-ready .board-steps li { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; opacity: 0; visibility: hidden; }
+.board-ready .board-steps details p { display: none; }
+.board-ready .board-steps summary { transition: background-color .3s ease, color .3s ease; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
+.board-ready .board-steps li.is-lit summary { background: var(--brand-signature); border-color: transparent; color: var(--brand-dark); }
+.board-ready .board-steps li.is-lit .board-n { background: var(--brand-dark); color: var(--brand-signature); }
+.board-ready .board-steps li.is-last .board-n { background: var(--brand-signature); color: var(--brand-dark); }
+.board-ready .board-steps li.is-last.is-lit summary { background: var(--status-short); color: #fff; }
+.board-ready .board-steps li.is-last.is-lit .board-n { background: #fff; color: var(--status-short); }
+.board-ready .board-steps li.is-active summary { outline: 2px solid var(--brand-light); outline-offset: 3px; }
+.board-ready .board-hint, .board-ready .board-tap {
+  display: block; position: absolute; z-index: 3; left: 50%; bottom: 28px; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: .9375rem; text-align: center; pointer-events: none; background: rgb(21 20 18 / .72); color: var(--brand-light);
+}
+.board-ready .board-tap { opacity: 0; }
+.board-ready .board-say:not([hidden]) {
+  display: block; position: absolute; z-index: 4; left: 50%; bottom: 24px; transform: translateX(-50%);
+  width: min(640px, calc(100% - 32px)); margin: 0; padding: 14px 18px; border-radius: 14px; text-align: center;
+  font-size: 1.0625rem; line-height: 1.5; background: rgb(21 20 18 / .9); border: 1px solid rgb(246 241 233 / .2); color: var(--brand-light);
+}
+
+/* Direction B, phones: the closing CTA's mirrored bloom plus grain sat at 4.47–4.52:1 under the paragraph depending on
+   the rasteriser; a slightly quieter grain there keeps it ≥4.5:1 everywhere. */
+@media (max-width: 760px) { [data-brand="B"] .close.r-grain::after { opacity: .3; } }

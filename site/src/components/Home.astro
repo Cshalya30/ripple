@@ -6,7 +6,9 @@ import { APP_URL, BRAND, PRICE, whatsappLink } from '../lib/config'
 import { STATEMENT } from '../lib/statement'
 import Claim from './Claim.astro'
 import Device from './Device.astro'
+import BoardHero from './BoardHero.astro'
 import Header from './Header.astro'
+import HeroCopy from './HeroCopy.astro'
 import Footer from './Footer.astro'
 import Motion from './Motion.astro'
 
@@ -20,21 +22,17 @@ const nodes = t.chain.nodes as { kicker: string; title: string; amount_paise?: n
 <a class="skip" href="#main">{t.nav.skip}</a>
 <Header t={t} brand={brand} base={base} ctaHref={ctaHref} />
 
-<!-- 1 · Hero (the one effect) -->
-<section class="r-grain hero" aria-labelledby="hero-h1" data-hero>
-  <div class="hero-in wrap">
-    <div class="hero-copy">
-      <h1 id="hero-h1">{t.hero.h1}</h1>
-      <p class="hero-sub"><Claim id="morning-message">{t.hero.sub}</Claim></p>
-      <div class="hero-ctas">
-        <a class="r-btn" href={ctaHref} rel={wa ? 'noopener' : undefined}>{t.hero.cta}</a>
-        <a class="r-link-on-dark" href={`${base}/for-ca`}>{t.hero.secondary}</a>
-      </div>
-      <p class="hero-trust"><Claim id="tally-exports">{t.hero.trust}</Claim></p>
+<!-- 1 · Hero (the one effect). Direction A adds the kraft board (BoardHero); B and C keep the device. -->
+{brand === 'A' ? (
+  <BoardHero t={t} base={base} ctaHref={ctaHref} wa={!!wa} />
+) : (
+  <section class="r-grain hero" aria-labelledby="hero-h1" data-hero>
+    <div class="hero-in wrap">
+      <HeroCopy t={t} base={base} ctaHref={ctaHref} wa={!!wa} />
+      <div class="hero-art"><Device brand={brand} /></div>
     </div>
-    <div class="hero-art"><Device brand={brand} /></div>
-  </div>
-</section>
+  </section>
+)}
 
 <main id="main">
   <!-- 2 · The ripple chain -->

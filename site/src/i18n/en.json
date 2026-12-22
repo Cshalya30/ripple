@@ -18,6 +18,30 @@
     "secondary": "See a sample report for your CA",
     "trust": "Works with Tally exports · Your numbers stay yours"
   },
+  "board": {
+    "label": "How one late payment ripples through a box business",
+    "hint": "Drag to turn the box. Scroll to unfold it.",
+    "tap": "Tap a panel to see what it means.",
+    "still_alt": "A flattened kraft carton with four panels in a row: late invoice, kraft not bought, order slips, CC limit crossed. Only the last panel is red.",
+    "steps": [
+      {
+        "title": "Late invoice",
+        "say": "A buyer pays later than promised, so money you counted on is not in the bank."
+      },
+      {
+        "title": "Kraft not bought",
+        "say": "Without that money you cannot pay the paper mill, so the next lot of kraft reels is not bought."
+      },
+      {
+        "title": "Order slips",
+        "say": "With no reels on the floor, an order you promised a customer misses its date."
+      },
+      {
+        "title": "CC limit crossed",
+        "say": "To keep going you lean harder on your cash credit, until you need more than the bank allows. That is the day money runs short."
+      }
+    ]
+  },
   "chain": {
     "title": "One late payment does not stay one problem.",
     "lead": "A customer pays late. The money for kraft is not there. The order waits. And on a date you can name, the bank limit is crossed. Ripple sees the chain before it reaches your bank.",

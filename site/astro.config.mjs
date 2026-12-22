@@ -10,6 +10,7 @@ export default defineConfig({
   compressHTML: true,
   vite: {
     server: { fs: { allow: ['..'] } },
-    build: { assetsInlineLimit: 6144 },
+    // Small images and fonts inline; scripts never do, because the CSP is script-src 'self' (no inline script).
+    build: { assetsInlineLimit: (file, content) => (/\.(m?js|ts)$/.test(file) ? false : content.length < 6144) },
   },
 })

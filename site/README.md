@@ -8,8 +8,9 @@ and the deck exports.
 cd site && npm ci
 npm run dev                       # http://localhost:4321
 npm run build                     # claims check + Kannada check + astro build → dist/
-npm run audit                     # JS/effect budgets, hero text contrast at the lightest pixel, CSP, third parties
+npm run audit                     # JS/effect budgets (3D board ≤250 KB, own file), hero contrast at the lightest pixel, CSP, third parties
 npm run export:hero               # exports/hero-{A,B,C}-1920x1080.jpg + .avif, public/og-{A,B,C}.jpg (needs Chrome)
+npm run export:board              # public/board/still-A.{avif,webp}: the 3D board's designed still (needs Chrome)
 PUBLIC_BRAND=B npm run build      # direction B (or C); A is the default
 ```
 

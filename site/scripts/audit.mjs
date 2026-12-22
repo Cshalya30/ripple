@@ -16,11 +16,18 @@ const files = walk(dist)
 let failures = 0
 const check = (ok, line) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${line}`); if (!ok) failures++ }
 
-// 1. Bytes. Inline <script type="module"> in the HTML counts as JS too.
-const js = files.filter((f) => f.endsWith('.js')).reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0)
+// 1. Bytes. Inline <script type="module"> in the HTML counts as JS too. The 3D board (direction A) is the one exception
+// to the 30 KB page budget: its own file, ≤250 KB gz, never referenced by the HTML, imported only after the page loads.
+const isScene = (f) => /[\\/]scene\.[\w-]+\.js$/.test(f)
+const js = files.filter((f) => f.endsWith('.js') && !isScene(f)).reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0)
 const html = readFileSync(join(dist, 'index.html'), 'utf8')
 const inlineJs = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + gzipSync(m[1]).length, 0)
-check(js + inlineJs <= 30 * 1024, `client JS ${((js + inlineJs) / 1024).toFixed(1)} KB gz (≤30)`)
+check(js + inlineJs <= 30 * 1024, `client JS ${((js + inlineJs) / 1024).toFixed(1)} KB gz (≤30, excluding the 3D board)`)
+for (const f of files.filter(isScene)) {
+  const name = f.split(/[\\/]/).pop()
+  check(gzipSync(readFileSync(f)).length <= 250 * 1024, `3D board ${name} ${(gzipSync(readFileSync(f)).length / 1024).toFixed(1)} KB gz (≤250, own file)`)
+  check(!html.includes(name), `3D board is not referenced by the HTML (loads after the page, never preloaded)`)
+}
 const effects = files.filter((f) => /grain|fibre/.test(f)).reduce((n, f) => n + statSync(f).size, 0)
 const inlinedPng = [...html.matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g)].reduce((n, m) => n + (m[1].length * 3) / 4, 0)
 check(effects + inlinedPng <= 30 * 1024, `effect assets ${((effects + inlinedPng) / 1024).toFixed(1)} KB (≤30; grain + fibre tiles)`)
@@ -40,7 +47,7 @@ const base = `http://127.0.0.1:${server.address().port}`
 const lum = ([r, g, b]) => [r, g, b].map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0)
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 const executablePath = [process.env.BROWSER_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p))
-const browser = await chromium.launch({ executablePath })
+const browser = await chromium.launch({ executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const thirdParty = new Set()
 const cspErrors = []
 for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
@@ -50,10 +57,14 @@ for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   await page.goto(base + '/', { waitUntil: 'networkidle' })
   await page.evaluate(() => document.fonts.ready)
   const targets = await page.evaluate(() => {
-    const sel = '.r-grain h1, .r-grain h2, .r-grain p, .r-grain .r-link-on-dark'
-    return [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().width > 0).map((el, i) => {
+    for (const d of document.querySelectorAll('.r-grain details')) d.open = true   // measure the board's sentences as shown
+    const sel = '.r-grain h1, .r-grain h2, .r-grain p, .r-grain summary > :last-child, .r-grain .r-link-on-dark'
+    return [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().width > 0 && el.checkVisibility({ checkOpacity: true, visibilityProperty: true })).map((el, i) => {
       el.setAttribute('data-audit', String(i))
-      const r = el.getBoundingClientRect()
+      // the content box (inside padding and border): where text can actually sit, not a chip's rounded corners
+      const b = el.getBoundingClientRect(), cs = getComputedStyle(el), px = (k) => parseFloat(cs[k]) || 0
+      const l = px('paddingLeft') + px('borderLeftWidth'), t = px('paddingTop') + px('borderTopWidth')
+      const r = { x: b.x + l, y: b.y + t, width: b.width - l - px('paddingRight') - px('borderRightWidth'), height: b.height - t - px('paddingBottom') - px('borderBottomWidth') }
       return { i, label: `${el.closest('section, div.band')?.className.split(' ').at(-1)} ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 28)}"`, color: getComputedStyle(el).color, opacity: getComputedStyle(el).opacity, box: { x: r.x, y: r.y + scrollY, width: r.width, height: r.height } }
     })
   })
@@ -81,9 +92,23 @@ for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) cspErrors.push(m.text().slice(0, 120)) })
   await page.goto(base + '/', { waitUntil: 'networkidle' })
-  await page.mouse.wheel(0, 1400); await page.waitForTimeout(600)
+  await page.waitForSelector('.board-ready', { timeout: 30000 }).catch(() => {})   // let the 3D board settle its layout first
+  await page.evaluate(() => scrollTo(0, (document.querySelector('[data-board]')?.offsetHeight ?? 900) + 600)); await page.waitForTimeout(600)
   const stuck = await page.evaluate(() => document.querySelector('[data-header]')?.classList.contains('is-stuck'))
   check(stuck === true, `motion.js runs under the CSP (header sticks after the hero)`)
+  await page.close()
+}
+// The 3D board (direction A) must come up under the CSP with no console errors, or fall back to the still.
+if (html.includes('data-board')) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errs = []
+  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)) })
+  page.on('pageerror', (e) => errs.push(e.message.slice(0, 120)))
+  await page.goto(base + '/', { waitUntil: 'load' })
+  const live = await page.waitForSelector('.board-ready', { timeout: 30000 }).then(() => true, () => false)
+  const gl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+  check(live || !gl, `3D board ${live ? 'runs' : 'not run here (no WebGL2: the still shows)'} under the CSP`)
+  check(errs.length === 0, `3D board console errors: ${errs.length ? errs.join(' | ') : 'none'}`)
   await page.close()
 }
 check(cspErrors.length === 0, `CSP violations: ${cspErrors.length ? cspErrors.join(' | ') : 'none'}`)

@@ -8,15 +8,18 @@
     "preview": "astro preview",
     "check": "node scripts/check-claims.mjs && node scripts/check-kn.mjs && astro check",
     "export:hero": "node scripts/export-hero.mjs",
-    "audit": "node scripts/audit.mjs"
+    "audit": "node scripts/audit.mjs",
+    "export:board": "node scripts/export-board.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anek-kannada": "^5.2.0",
     "@fontsource-variable/anek-latin": "^5.2.0",
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
     "playwright-core": "^1.57.0",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3"

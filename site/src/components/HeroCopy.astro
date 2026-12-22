@@ -1,0 +1,16 @@
+---
+// The hero's words and buttons: real HTML in the first paint, on every brand. The 3D board never delays these.
+import Claim from './Claim.astro'
+
+interface Props { t: any; base: string; ctaHref: string; wa: boolean }
+const { t, base, ctaHref, wa } = Astro.props
+---
+<div class="hero-copy">
+  <h1 id="hero-h1">{t.hero.h1}</h1>
+  <p class="hero-sub"><Claim id="morning-message">{t.hero.sub}</Claim></p>
+  <div class="hero-ctas">
+    <a class="r-btn" href={ctaHref} rel={wa ? 'noopener' : undefined}>{t.hero.cta}</a>
+    <a class="r-link-on-dark" href={`${base}/for-ca`}>{t.hero.secondary}</a>
+  </div>
+  <p class="hero-trust"><Claim id="tally-exports">{t.hero.trust}</Claim></p>
+</div>
