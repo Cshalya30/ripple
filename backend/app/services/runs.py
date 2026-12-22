@@ -180,8 +180,13 @@ def derive(built: BuiltSnapshot, result: SimulationResult, buffer_paise: int, sn
     series = []
     for balance in result.daily_balances:
         net = balance.cash_paise - dues[balance.day]
-        series.append({"day": balance.day, "date": balance.date.isoformat(), "cash_paise": balance.cash_paise,
-                       "unpaid_dues_paise": dues[balance.day], "net_paise": net})
+        point = {"day": balance.day, "date": balance.date.isoformat(), "cash_paise": balance.cash_paise,
+                 "unpaid_dues_paise": dues[balance.day], "net_paise": net}
+        if balance.bank is not None:
+            # If everything due is paid on its day: what the account would show as used, and what is left. Below zero is over the limit.
+            point |= {"limit_paise": balance.bank.limit_paise, "used_paise": max(0, balance.bank.limit_paise - net), "room_paise": net,
+                      "interest_paise": balance.bank.interest_paise}
+        series.append(point)
 
     first_short = next((point for point in series if point["net_paise"] < 0), None)
     breach = next((point for point in series if point["net_paise"] < buffer_paise), None)
@@ -199,7 +204,7 @@ def derive(built: BuiltSnapshot, result: SimulationResult, buffer_paise: int, sn
                                          "available_paise": reason.details["available_paise"],
                                          "shortfall_paise": reason.details["shortfall_paise"]})
     summary = {
-        "opening_cash_paise": snap.opening_cash_paise,
+        "opening_cash_paise": snap.opening_available_paise,
         "closing_cash_paise": result.metrics.closing_cash_paise,
         "buffer_paise": buffer_paise,
         "horizon_days": horizon,
@@ -218,6 +223,20 @@ def derive(built: BuiltSnapshot, result: SimulationResult, buffer_paise: int, sn
             for order in result.order_results if order.status != "DELIVERED" or (order.delivery_lateness_days or 0) > 0
         ],
     }
+    if snap.bank_limit is not None and series:
+        limit = snap.bank_limit
+        over = [point for point in series if point["room_paise"] < 0]
+        back = next((point for point in series[over[0]["day"]:] if point["room_paise"] >= 0), None) if over else None
+        summary["bank"] = {
+            "sanctioned_limit_paise": limit.sanctioned_limit_paise, "drawing_power_paise": limit.drawing_power_paise,
+            "usable_limit_paise": limit.usable_paise, "used_now_paise": limit.opening_used_paise, "room_now_paise": snap.opening_available_paise,
+            "first_day_over": {"day": over[0]["day"], "date": over[0]["date"], "over_paise": -over[0]["room_paise"], "used_paise": over[0]["used_paise"]} if over else None,
+            "worst_day_over": None if not over else (lambda worst: {"day": worst["day"], "date": worst["date"], "over_paise": -worst["room_paise"]})(
+                min(over, key=lambda point: (point["room_paise"], point["day"]))),
+            "days_over": len(over),
+            "back_inside_date": back["date"] if back else None,
+            "interest_paise": result.transaction_totals.get("bank_interest_paise", 0),
+        }
     return {"series": series, "summary": summary}
 
 

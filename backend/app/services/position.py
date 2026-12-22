@@ -34,7 +34,10 @@ def open_invoices(business_id: str, kind: str | None = None) -> list[dict[str, A
 def position(business_id: str) -> dict[str, Any]:
     business = query_one("SELECT * FROM business WHERE id = ?", (business_id,))
     txns = query("SELECT * FROM txn WHERE business_id = ?", (business_id,))
-    cash = max(0, opening_cash(business, txns, today()))
+    balance = opening_cash(business, txns, today())
+    cash = max(0, balance)
+    # With a bank limit an overdrawn account is normal and counts as money owed; without one it is a wrong opening balance.
+    owed_to_bank = max(0, -balance) if query_one("SELECT id FROM bank_account WHERE business_id = ?", (business_id,)) else 0
     receivables = open_invoices(business_id, "RECEIVABLE")
     payables = open_invoices(business_id, "PAYABLE")
     to_receive = sum(inv["outstanding_paise"] for inv in receivables)
@@ -46,7 +49,8 @@ def position(business_id: str) -> dict[str, Any]:
         "cash_now_paise": cash,
         "to_receive_paise": to_receive,
         "to_pay_paise": to_pay,
-        "net_paise": cash + to_receive - to_pay,
+        "bank_used_paise": owed_to_bank,
+        "net_paise": cash - owed_to_bank + to_receive - to_pay,
         "customers_owing": len({inv["party_id"] for inv in receivables}),
         "suppliers_owed": len({inv["party_id"] for inv in payables}),
         "materials_on_the_way": {"count": len(pos), "value_paise": sum(po["amount_paise"] for po in pos)},

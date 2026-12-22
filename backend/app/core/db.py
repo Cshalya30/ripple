@@ -310,6 +310,63 @@ CREATE TABLE IF NOT EXISTS voice_call (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS bank_account (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL UNIQUE,
+  label TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'CC',
+  sanctioned_limit_paise INTEGER NOT NULL,
+  annual_rate_bps INTEGER NOT NULL DEFAULT 0,
+  use_drawing_power INTEGER NOT NULL DEFAULT 1,
+  stock_margin_bps INTEGER NOT NULL DEFAULT 2500,
+  debtor_margin_bps INTEGER NOT NULL DEFAULT 4000,
+  debtor_age_days INTEGER NOT NULL DEFAULT 90,
+  statement_max_age_months INTEGER NOT NULL DEFAULT 3,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS stock_statement (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL,
+  period TEXT NOT NULL,
+  as_of TEXT NOT NULL,
+  stock_paise INTEGER NOT NULL,
+  unpaid_suppliers_paise INTEGER NOT NULL,
+  debtors_paise INTEGER NOT NULL,
+  debtors_old_paise INTEGER NOT NULL DEFAULT 0,
+  stock_margin_bps INTEGER NOT NULL,
+  debtor_margin_bps INTEGER NOT NULL,
+  debtor_age_days INTEGER NOT NULL,
+  drawing_power_paise INTEGER NOT NULL,
+  books_json TEXT NOT NULL DEFAULT '{}',
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'DRAFT',
+  finalised_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (business_id, period)
+);
+CREATE TABLE IF NOT EXISTS morning_message (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL,
+  date TEXT NOT NULL,
+  texts_json TEXT NOT NULL,
+  state TEXT NOT NULL,
+  data_version INTEGER NOT NULL,
+  ran_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (business_id, date)
+);
+CREATE TABLE IF NOT EXISTS ca_access (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  business_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (user_id, business_id)
+);
+CREATE INDEX IF NOT EXISTS ix_statement_b ON stock_statement(business_id, status, as_of);
 CREATE INDEX IF NOT EXISTS ix_party_b ON party(business_id);
 CREATE INDEX IF NOT EXISTS ix_invoice_b ON invoice(business_id, party_id);
 CREATE INDEX IF NOT EXISTS ix_txn_b ON txn(business_id, date);
@@ -326,8 +383,21 @@ CREATE INDEX IF NOT EXISTS ix_voice_call_exec ON voice_call(execution_id);
 BUSINESS_TABLES = [
     "party", "material", "product", "recipe_line", "stock_movement", "sales_order", "purchase_order",
     "invoice", "txn", "recurring_expense", "scheduled_expense", "credit_facility", "sim_run", "risk_run",
-    "assistant_turn", "guard_review", "voice_call",
+    "assistant_turn", "guard_review", "voice_call", "bank_account", "stock_statement", "morning_message",
 ]
+
+# Settings added after the first release. Each is a column on `business` so that no two businesses share a term.
+BUSINESS_SETTINGS = {
+    "receipt_timing": "TEXT NOT NULL DEFAULT 'DUE'",          # DUE: customers pay on the due date. HABIT: as late as each one usually is.
+    "fix_discount_bp": "INTEGER NOT NULL DEFAULT 200",        # early-payment discount
+    "fix_advance_bp": "INTEGER NOT NULL DEFAULT 9000",        # invoice finance: share advanced
+    "fix_fee_bp_per_30d": "INTEGER NOT NULL DEFAULT 150",     # invoice finance: fee per 30 days on the advance
+    "fix_extension_days": "INTEGER NOT NULL DEFAULT 10",      # supplier extension
+    "fix_deposit_bp": "INTEGER NOT NULL DEFAULT 3000",        # customer deposit on a new order
+    "morning_time": "TEXT NOT NULL DEFAULT '06:58'",          # IST
+    "morning_enabled": "INTEGER NOT NULL DEFAULT 1",
+    "is_sample": "INTEGER NOT NULL DEFAULT 0",
+}
 
 _lock = threading.RLock()
 _conn: sqlite3.Connection | None = None
@@ -368,6 +438,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
     business_columns = {row["name"] for row in conn.execute("PRAGMA table_info(business)").fetchall()}
     if "seeded_data_version" not in business_columns:
         conn.execute("ALTER TABLE business ADD COLUMN seeded_data_version INTEGER")
+    for name, definition in BUSINESS_SETTINGS.items():
+        if name not in business_columns:
+            conn.execute(f"ALTER TABLE business ADD COLUMN {name} {definition}")
     party_columns = {row["name"] for row in conn.execute("PRAGMA table_info(party)").fetchall()}
     if "do_not_call" not in party_columns:
         conn.execute("ALTER TABLE party ADD COLUMN do_not_call INTEGER NOT NULL DEFAULT 0")

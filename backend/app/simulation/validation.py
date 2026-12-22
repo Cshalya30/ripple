@@ -168,5 +168,7 @@ def _validate_numeric_totals(snapshot: BusinessSnapshot) -> None:
     values.extend(event.principal_paise or 0 for event in snapshot.events)
     values.extend(order.production_start_cost_paise for order in snapshot.orders)
     values.extend(facility.approved_limit_paise for facility in snapshot.approved_credit_facilities)
+    if snapshot.bank_limit is not None:
+        values.extend([snapshot.bank_limit.sanctioned_limit_paise, snapshot.bank_limit.opening_used_paise, snapshot.bank_limit.drawing_power_paise or 0])
     if sum(values) > MAX_SAFE_INTEGER * 10:
         raise SimulationValidationError("NUMERIC_TOTAL_TOO_LARGE", {"max_safe_integer": MAX_SAFE_INTEGER})

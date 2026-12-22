@@ -1,0 +1,12 @@
+// Drives the 6:58 AM section. node msg.mjs <html> <outprefix> [widths]
+import { chromium } from 'playwright'; import { pathToFileURL } from 'url';
+const [f, out, only] = process.argv.slice(2), b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] });
+await Promise.all([[1440, 900], [1365, 630], [390, 844], [820, 1180], [360, 740]].filter(v => !only || only.split(',').includes('' + v[0])).map(async ([w, h]) => {
+  const p = await b.newPage({ viewport: { width: w, height: h } }), log = []; p.on('pageerror', e => log.push('ERR ' + e.message)); await p.goto(pathToFileURL(f).href + '#message'); await p.waitForTimeout(900); const el = p.locator('#message');
+  const chk = n => p.evaluate(n => { const B = q => document.querySelector(q).getBoundingClientRect(), sc = B('.screen'), bb = B('#bub'), sh = B('.sheet'), sec = B('#message'), bad = []; if (bb.right > sc.right || bb.left < sc.left) bad.push('bubble wider than screen'); const lim = innerWidth <= 760 ? sec.bottom : sc.bottom; if (bb.bottom > lim - 4) bad.push('bubble runs past by ' + Math.round(bb.bottom - lim)); document.querySelectorAll('#pad text').forEach(t => { const r = t.getBoundingClientRect(); if (r.right > sh.right - 4) bad.push('off sheet: ' + t.textContent) }); document.querySelectorAll('.ans').forEach(a => { if (a.scrollWidth > a.clientWidth) bad.push('overflow ' + a.textContent) }); return `${n}: ${bad.join('; ') || 'ok'} | free below bubble ${Math.round(lim - bb.bottom)} | ${document.querySelector('#pt').textContent}, ${document.querySelector('#ps').textContent}` }, n);
+  await el.screenshot({ path: `${out}-${w}-0.png` }); log.push(await chk('none'));
+  for (const a of ['cash', 'chase', 'hold']) { await p.click(`.ans[data-a=${a}]`); await p.waitForTimeout(900); log.push(await chk(a)); await el.screenshot({ path: `${out}-${w}-${a}.png` }) }
+  for (const l of ['kn', 'hi']) { await p.click(`.tongue [data-l=${l}]`); await p.waitForTimeout(200); log.push(await chk(l)); await el.screenshot({ path: `${out}-${w}-${l}.png` }) }
+  await p.click('.ans[data-a=hold]'); await p.waitForTimeout(900); log.push(await chk('tap again')); log.push('overflowX ' + await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) + ', small ' + await p.evaluate(() => [...document.querySelectorAll('#message button')].filter(e => e.offsetHeight < 40).length));
+  console.log(`== ${w}x${h}\n` + log.join('\n'));
+})); await b.close();

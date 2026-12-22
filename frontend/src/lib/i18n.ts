@@ -4,6 +4,7 @@
  */
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { pick } from './words'
 
 const en = {
   nav: { today: 'Today', engine: 'Engine', book: 'Book', khata: 'Khata', orders: 'Orders', inventory: 'Inventory', settings: 'Settings' },
@@ -544,11 +545,11 @@ const hi: Dict = {
   },
 }
 
-/** Exported so a test can check that Tamil and Hindi have every English key. */
-export const dictionaries = { en, ta, hi }
+/** Exported so a test can check that every language has every English key. New strings live in words.ts, one row per string. */
+export const dictionaries = { en: { ...en, ...pick(0) }, ta: { ...ta, ...pick(3) }, hi: { ...hi, ...pick(1) } }
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, ta: { translation: ta }, hi: { translation: hi } },
+  resources: { en: { translation: dictionaries.en }, ta: { translation: dictionaries.ta }, hi: { translation: dictionaries.hi } },
   lng: 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

@@ -149,6 +149,147 @@
     "title": "ApprovedFacilityFact",
     "type": "object"
    },
+   "BankBody": {
+    "additionalProperties": false,
+    "properties": {
+     "annual_rate_bps": {
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Annual Rate Bps",
+      "type": "integer"
+     },
+     "debtor_age_days": {
+      "default": 90,
+      "maximum": 365.0,
+      "minimum": 1.0,
+      "title": "Debtor Age Days",
+      "type": "integer"
+     },
+     "debtor_margin_bps": {
+      "default": 4000,
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Debtor Margin Bps",
+      "type": "integer"
+     },
+     "kind": {
+      "default": "CC",
+      "enum": [
+       "CC",
+       "OD"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     },
+     "sanctioned_limit_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000.0,
+      "title": "Sanctioned Limit Paise",
+      "type": "integer"
+     },
+     "statement_max_age_months": {
+      "default": 3,
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Statement Max Age Months",
+      "type": "integer"
+     },
+     "stock_margin_bps": {
+      "default": 2500,
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Stock Margin Bps",
+      "type": "integer"
+     },
+     "use_drawing_power": {
+      "default": true,
+      "title": "Use Drawing Power",
+      "type": "boolean"
+     },
+     "used_today_paise": {
+      "anyOf": [
+       {
+        "maximum": 9000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Used Today Paise"
+     }
+    },
+    "required": [
+     "label",
+     "sanctioned_limit_paise",
+     "annual_rate_bps"
+    ],
+    "title": "BankBody",
+    "type": "object"
+   },
+   "BankLimit": {
+    "additionalProperties": false,
+    "description": "One cash credit (CC) or overdraft (OD) account. The usable limit is the lower of the sanctioned limit and the drawing power.",
+    "properties": {
+     "annual_interest_rate_bps": {
+      "default": 0,
+      "maximum": 100000.0,
+      "minimum": 0.0,
+      "title": "Annual Interest Rate Bps",
+      "type": "integer"
+     },
+     "assumptions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "drawing_power_paise": {
+      "anyOf": [
+       {
+        "maximum": 9000000000000000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drawing Power Paise"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "opening_used_paise": {
+      "default": 0,
+      "maximum": 9000000000000000.0,
+      "minimum": 0.0,
+      "title": "Opening Used Paise",
+      "type": "integer"
+     },
+     "sanctioned_limit_paise": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 9000000000000000.0,
+      "title": "Sanctioned Limit Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "sanctioned_limit_paise"
+    ],
+    "title": "BankLimit",
+    "type": "object"
+   },
    "BusinessBody": {
     "additionalProperties": false,
     "description": "Only the fields the client sends are written (so a cleared field really clears).",
@@ -393,6 +534,16 @@
       },
       "title": "Approved Credit Facilities",
       "type": "array"
+     },
+     "bank_limit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BankLimit"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "business_id": {
       "title": "Business Id",
@@ -3723,8 +3874,24 @@
   },
   "/api/auth/demo": {
    "post": {
-    "description": "A private copy of the demo business for this visitor, deleted after 24 hours.",
+    "description": "A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of.",
     "operationId": "demo_api_auth_demo_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "sample",
+      "required": false,
+      "schema": {
+       "default": "fabrics",
+       "enum": [
+        "fabrics",
+        "factory"
+       ],
+       "title": "Sample",
+       "type": "string"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "content": {
@@ -3733,6 +3900,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
      }
     },
     "summary": "Demo"
@@ -3840,6 +4017,70 @@
      }
     },
     "summary": "Signup"
+   }
+  },
+  "/api/bank": {
+   "delete": {
+    "operationId": "delete_bank_api_bank_delete",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Delete Bank"
+   },
+   "get": {
+    "operationId": "get_bank_api_bank_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Bank"
+   },
+   "put": {
+    "operationId": "put_bank_api_bank_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BankBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Bank"
    }
   },
   "/api/book/summary": {

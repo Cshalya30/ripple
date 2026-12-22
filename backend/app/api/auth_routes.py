@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from ..core import auth
 from ..core.auth import ANYONE, SHARED_DEMO_BUSINESS, Principal, client_ip, limiter
 from ..core.db import delete_business_data, execute, insert, now_iso, query, query_one, today, tx, update
+from ..records.sample_factory import seed_sample_factory
 from ..records.seed import seed_business
 from ..services import demo as demo_service
 
@@ -120,7 +121,7 @@ def me_payload(principal: Principal) -> dict[str, Any]:
         "business": {
             "name": business["name"], "owner_name": business["owner_name"], "udyam_number": business["udyam_number"],
             "msme_category": business["msme_category"], "safety_buffer_paise": business["safety_buffer_paise"] if principal.role != "SUPERVISOR" else None,
-            "horizon_days": business["horizon_days"], "is_sandbox": bool(business["is_sandbox"]), "gstin": business["gstin"],
+            "horizon_days": business["horizon_days"], "is_sandbox": bool(business["is_sandbox"]), "is_sample": bool(business["is_sample"]), "gstin": business["gstin"],
         },
         "today": today().isoformat(),
         "demo_accounts": [{"email": e, "role": r} for e, _, r in DEMO_ACCOUNTS],
@@ -194,8 +195,8 @@ def signup(body: SignupBody, request: Request, response: Response):
 
 
 @router.post("/auth/demo")
-def demo(request: Request, response: Response):
-    """A private copy of the demo business for this visitor, deleted after 24 hours."""
+def demo(request: Request, response: Response, sample: Literal["fabrics", "factory"] = "fabrics"):
+    """A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of."""
     limiter.check(f"demo:{client_ip(request)}", 6, 60)
     limiter.check("demo:global", 120, 3600)
     cleanup_sandboxes()
@@ -205,9 +206,9 @@ def demo(request: Request, response: Response):
     business_id = f"sbx-{secrets.token_hex(6)}"
     user_id = f"u-{secrets.token_hex(6)}"
     with tx() as conn:
-        seed_business(conn, business_id, today(), is_sandbox=True)
+        (seed_sample_factory if sample == "factory" else seed_business)(conn, business_id, today(), is_sandbox=True)
         insert(conn, "user", {"id": user_id, "business_id": business_id, "email": f"{business_id}@sandbox.ripple",
-                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": "Meera Sundaram",
+                              "password_hash": auth.hash_password(secrets.token_urlsafe(16)), "name": "Sample owner" if sample == "factory" else "Meera Sundaram",
                               "role": "OWNER", "prefs_json": "{}"})
     user = query_one("SELECT * FROM user WHERE id = ?", (user_id,))
     auth.create_session(response, request, user)

@@ -21,7 +21,7 @@ from .core.env import load_env_file
 
 load_env_file()  # before the imports below, several of which read settings when they load
 
-from .api import app_routes, auth_routes, voice_routes  # noqa: E402
+from .api import app_routes, auth_routes, bank_routes, voice_routes  # noqa: E402
 from .core.auth import client_ip, request_is_https, trust_proxy, trusted_hops
 from .intake.builder import SnapshotBuildError
 from .intake.extractor import ExtractionError
@@ -270,6 +270,7 @@ app.add_middleware(BodyLimit, limit=MAX_BODY_BYTES)
 app.add_middleware(SelectiveGzip)
 app.include_router(auth_routes.router, prefix="/api")
 app.include_router(app_routes.router, prefix="/api")
+app.include_router(bank_routes.router, prefix="/api")
 app.include_router(voice_routes.router, prefix="/api")
 app.include_router(voice_routes.webhook_router)  # no /api prefix: Bolna cannot send the CSRF header that guards /api/*
 
@@ -282,7 +283,7 @@ async def api_not_found(rest: str):
 NEWLINE = chr(10)
 PUBLIC_PAGES = ("login", "privacy", "terms")  # the only pages a search engine should know about
 KNOWN_PAGES = {"", "login", "setup", "privacy", "terms"}
-APP_SCREENS = {"today", "engine", "book", "khata", "orders", "inventory", "settings"}
+APP_SCREENS = {"today", "engine", "book", "khata", "orders", "inventory", "bank", "settings"}
 
 
 def _public_base(request: Request) -> str:

@@ -19,7 +19,7 @@ The tables below are generated from the code by `python -m scripts.gen_docs`.
 
 | Method | Path | What it does | Who |
 | --- | --- | --- | --- |
-| POST | `/api/auth/demo` | A private copy of the demo business for this visitor, deleted after 24 hours | public |
+| POST | `/api/auth/demo` | A private copy of a sample business for this visitor, deleted after 24 hours. `factory` is the one the website tells the story of | public |
 | POST | `/api/auth/login` | Sign in with email and password; sets the session cookie | public |
 | POST | `/api/auth/logout` | End this session | public |
 | POST | `/api/auth/logout-all` | End every session of this user | any role |

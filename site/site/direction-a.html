@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ripple · Direction A, the painted line</title><meta name="theme-color" content="#D9CDB8">
+<style>
+@font-face{font-family:Anek;src:url(public/fonts/AnekLatin.ttf);font-weight:100 800;font-stretch:75% 125%;unicode-range:U+0-24F,U+2000-22FF}
+@font-face{font-family:Anek;src:url(public/fonts/AnekKannada.ttf);font-weight:100 800;font-stretch:75% 125%;unicode-range:U+C80-CFF,U+200C-200D}
+@font-face{font-family:Anek;src:url(public/fonts/AnekDevanagari.ttf);font-weight:100 800;font-stretch:75% 125%;unicode-range:U+900-97F}
+:root{--wall:#D8CCB6;--deep:#0B2E22;--green:#14503B;--cream:#F6EFDF;--gold:#F2A93B;--red:#B9321C;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
+body{font-family:Anek,system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--deep);background:var(--wall);font-variant-numeric:tabular-nums}
+::selection{background:var(--gold);color:var(--deep)}a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:4px;border-radius:4px}
+.hero{position:relative;height:100svh;min-height:680px;max-height:1200px;overflow:hidden}
+/* The wall is one 16:10 picture. Everything on it shares its coordinates. */
+.wall{position:absolute;left:50%;bottom:0;width:max(100vw,calc(var(--h)*1.6));aspect-ratio:1440/900;transform:translateX(-50%)}
+.wall>img,.wall>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wall text{font-family:Anek;font-variant-numeric:tabular-nums}
+nav{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:36px;padding:26px 56px;font-size:17px;font-weight:500}
+.logo{font-size:30px;font-weight:750;font-stretch:88%;letter-spacing:-.02em;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav a{text-decoration:none;padding:10px 0}nav a:not(.logo):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.lang{display:flex;gap:18px}
+.copy{position:absolute;z-index:4;left:56px;top:118px;width:min(800px,56vw)}
+h1{font-size:clamp(60px,6.9vw,104px);line-height:.9;font-weight:750;font-stretch:78%;letter-spacing:-.022em;color:var(--green);padding-bottom:.08em}
+.painted h1{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:url(public/img/dir-a/paint_green.jpg);background-size:var(--ww) var(--wh);background-position:var(--px) var(--py)}
+.copy p{margin-top:16px;max-width:31em;font-size:20px;line-height:1.42;color:#1d3a2f}
+.act{display:flex;align-items:center;gap:26px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;height:54px;padding:3px 26px 0;background:var(--deep);color:var(--cream);font-size:19px;font-weight:650;text-decoration:none;border-radius:5px;transition:transform .14s var(--ease),background .14s}
+.btn:active{transform:scale(.97)}@media(hover:hover){.btn:hover{background:#14503B}}
+.act a:not(.btn){font-weight:600;text-underline-offset:6px;text-decoration-thickness:2px}
+.stn{position:absolute;z-index:3;transform:translate(-50%,-50%);width:var(--w);height:var(--hh);border-radius:8px}
+@media(hover:hover){.stn:hover{box-shadow:0 0 0 3px var(--gold)}}
+.card{position:absolute;z-index:6;width:300px;padding:18px 20px 16px;background:#FBF6E8;border-radius:4px;box-shadow:0 1px 1px rgba(11,46,34,.25),0 18px 34px -10px rgba(11,46,34,.5);transform-origin:50% 100%;transition:opacity .18s,transform .22s var(--ease);opacity:0;transform:scale(.96);pointer-events:none}
+.card.on{opacity:1;transform:none;pointer-events:auto}.card b{display:block;font-size:23px;line-height:1.1;font-weight:700;font-stretch:86%}.card p{margin-top:8px;font-size:17px;line-height:1.38}
+@media(max-width:760px){
+ .hero{height:auto;min-height:0;max-height:none;overflow:visible;background:var(--wall)}
+ nav{padding:14px 20px;gap:18px}nav a.x{display:none}.logo{font-size:27px}
+ .copy{left:20px;right:20px;width:auto;top:76px;pointer-events:none}.copy a{pointer-events:auto}
+ h1{font-size:clamp(50px,14.6vw,64px)}.copy p{font-size:18px;margin-top:10px}.act{margin-top:16px;gap:20px}
+ .pan{height:844px;height:max(100svh,760px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.pan::-webkit-scrollbar{display:none}
+ .wall{position:relative;left:0;transform:none;height:100%;width:auto;margin-left:-46px}
+ /* the lamp would slide behind the paragraph when the wall is swiped */
+ .wall>img+svg+img{clip-path:inset(50% 0 0 0)}
+ .card{left:20px!important;right:20px;bottom:18px!important;width:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M1 19h9c3.6 0 4.6-11 9.200-11S24 13 29 13" fill="none" stroke="#0B2E22" stroke-width="3.6"/><path d="M1 25.500h28" stroke="#0B2E22" stroke-width="3.600"/></svg>Ripple</a>
+    <a class="x" href="#how">How it works</a><a class="x" href="#ca">For CAs</a><a class="x" href="#pricing">Pricing</a>
+    <span class="lang"><a href="#kn" lang="kn">ಕನ್ನಡ</a><a href="#hi" lang="hi">हिन्दी</a></span>
+  </nav>
+  <div class="copy">
+    <h1 id="h1">One late payment can stop your factory.</h1>
+    <p>Ripple sees it days early. Each morning it tells you on WhatsApp what cash to arrange, whom to chase and which order to hold.</p>
+    <div class="act"><a class="btn" href="#start">Get it on WhatsApp</a><a href="#ca">I’m a CA</a></div>
+  </div>
+  <div class="pan" tabindex="-1"><div class="wall" id="wall">
+    <img src="public/img/dir-a/a_bg.jpg" alt="">
+    <svg viewBox="0 0 1440 900" aria-hidden="true">
+      <defs>
+        <pattern id="pGold" patternUnits="userSpaceOnUse" width="1440" height="900"><image href="public/img/dir-a/paint_gold.jpg" width="1440" height="900"/></pattern>
+        <pattern id="pRed" patternUnits="userSpaceOnUse" width="1440" height="900"><image href="public/img/dir-a/paint_red.jpg" width="1440" height="900"/></pattern>
+        <pattern id="pCream" patternUnits="userSpaceOnUse" width="1440" height="900"><image href="public/img/dir-a/paint_cream.jpg" width="1440" height="900"/></pattern>
+        <pattern id="pGreen" patternUnits="userSpaceOnUse" width="1440" height="900"><image href="public/img/dir-a/paint_green.jpg" width="1440" height="900"/></pattern>
+      </defs>
+      <!-- LINE_Y is where the painted dado edge sits in the render -->
+      <path id="use" fill="none" stroke="url(#pGold)" stroke-width="13" stroke-linejoin="round"/>
+      <path id="over" fill="none" stroke="url(#pRed)" stroke-width="13" stroke-linejoin="round"/>
+      <g id="lbl"></g>
+    </svg>
+    <img src="public/img/dir-a/a_fg.webp" alt="A shop floor at dawn: an office desk, empty steel racks, an idle drill press and a breaker box, in front of a wall painted green below and cream above.">
+    <div id="stns"></div>
+  </div></div>
+</header>
+<script>
+const LINE=586, wall=document.getElementById('wall'), hero=document.getElementById('hero'), h1=document.getElementById('h1');
+const pts=[[0,712],[150,700],[330,690],[470,664],[640,650],[800,628],[960,618],[1085,600],[1160,LINE]], over=[[1160,LINE],[1215,520],[1440,498]];
+const d=p=>p.map((q,i)=>(i?'L':'M')+q).join(' ');
+document.getElementById('use').setAttribute('d',d(pts)); document.getElementById('over').setAttribute('d',d(over));
+const T=(x,y,s,t,f,w=700,a='start')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="${a}" fill="url(#${f})" style="font-stretch:82%">${t}</text>`;
+// Everything written on the wall is paint, so it takes the same light and shadow as the wall.
+const phone=matchMedia('(max-width:760px)'),paint=()=>{const x=phone.matches?70:56;document.getElementById('lbl').innerHTML=
+ T(x,LINE-44,34,'₹1,45,000 not paid','pGreen',750)+T(x,LINE-16,22,'12 days late','pGreen',600)
+ +T(x,LINE+36,27,'Bank limit ₹40,00,000','pCream',700)+T(x,LINE+62,18,phone.matches?'Sample figures. Swipe along the wall.':'Sample figures. Tap anything on the floor.','pCream',500)
+ +(phone.matches?T(1410,478,37,'₹1,39,550 over the limit','pRed',750,'end'):T(1384,432,58,'₹1,39,550 over','pRed',750,'end')+T(1384,466,25,'the limit, Monday 18 January','pRed',650,'end'))};paint();phone.addEventListener('change',paint);
+const S=[['desk',200,790,340,150,'₹1,45,000 hasn’t come in','The buyer is 12 days late. On its own, that looks like one phone call.'],['racks',620,680,330,330,'So the steel isn’t bought','That payment was meant for the next lot. The supplier won’t send it on credit.'],['press',1010,690,220,320,'So the press waits','Order SO-0112 slips 2 days, and so does the money it would bring in.'],['box',1325,585,140,150,'So the bank limit is crossed','On 18 January the account needs ₹1,39,550 more than the bank allows.']];
+const st=document.getElementById('stns');
+S.forEach(([id,x,y,w,h,b,p])=>{const e=document.createElement('button');e.className='stn';e.setAttribute('aria-label',b);e.style.cssText=`left:${x/14.4}%;top:${y/9}%;--w:${w/14.4}%;--hh:${h/9}%`;st.append(e);
+ const c=document.createElement('div');c.className='card';c.innerHTML=`<b>${b}</b><p>${p}</p>`;c.style.cssText=`left:clamp(12px,calc(${x/14.4}% - 150px),calc(100% - 320px));bottom:3.4%`;(phone.matches?hero:st).append(c);phone.addEventListener('change',()=>(phone.matches?hero:st).append(c));
+ e.onclick=()=>{const on=c.classList.contains('on');document.querySelectorAll('.card.on').forEach(k=>k.classList.remove('on'));if(!on)c.classList.add('on')}});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.card.on').forEach(k=>k.classList.remove('on'))});
+// Fill the headline with a photo of the same wall painted green, lined up so the light falls across the letters.
+function fit(){hero.style.setProperty('--h',hero.clientHeight+'px');const w=wall.getBoundingClientRect(),t=h1.getBoundingClientRect();
+ for(const [k,v] of [['--ww',w.width],['--wh',w.height],['--px',w.left-t.left],['--py',w.top-t.top]])h1.style.setProperty(k,v+'px');}
+const im=new Image();im.onload=()=>{fit();document.body.classList.add('painted')};im.src='public/img/dir-a/paint_green.jpg';
+fit();addEventListener('resize',fit);document.querySelector('.pan').addEventListener('scroll',fit,{passive:true});document.fonts.ready.then(fit);
+</script>
+</body>
+</html>

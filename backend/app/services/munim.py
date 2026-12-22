@@ -138,7 +138,7 @@ def tool_explain_day(ctx: Context, day: int | str = 0, **_: Any) -> dict[str, An
                 row["reason"] = "waiting for an earlier step"
         rows.append(row)
     balances = ctx.run.result.daily_balances
-    opening = balances[day - 1].cash_paise if day > 0 else ctx.run.built.snapshot.opening_cash_paise
+    opening = balances[day - 1].cash_paise if day > 0 else ctx.run.built.snapshot.opening_available_paise
     ctx.actions.append({"type": "open_view", "screen": "engine", "view": "decisions", "day": day})
     return {"day": ctx.day_label(day), "opening_cash": rupees(opening), "closing_cash": rupees(balances[day].cash_paise),
             "policy": "Each day the engine brings money and goods in first, moves goods second, and pays out last; inside each step it goes by order priority, event priority, due date.",

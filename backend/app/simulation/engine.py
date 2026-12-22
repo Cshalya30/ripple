@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import calendar
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from .financing import DebtState, payable_interest_for_day
 from .schemas import (
+    BankDay,
+    BankLimit,
     BlockingReason,
     BlockingRecord,
     BusinessSnapshot,
@@ -36,7 +39,7 @@ CONSUMING_TYPES = {EventType.SUPPLIER_PAYMENT, EventType.OTHER_EXPENSE, EventTyp
 
 @dataclass
 class RuntimeState:
-    cash_paise: int
+    cash_paise: int  # money that can be spent; with a bank limit, the balance plus the usable limit
     inventory: dict[str, int]
     pending_event_ids: set[str]
     actual_days: dict[str, int] = field(default_factory=dict)
@@ -70,7 +73,7 @@ def simulate(
     events = {event.id: event for event in transformed.events}
     orders = {order.id: order for order in transformed.orders}
     state = RuntimeState(
-        cash_paise=transformed.opening_cash_paise,
+        cash_paise=transformed.opening_available_paise,
         inventory=_inventory_to_dict(transformed.opening_inventory),
         pending_event_ids={event.id for event in transformed.events},
         debt_by_facility={facility.id: DebtState(facility=facility) for facility in transformed.approved_credit_facilities},
@@ -78,6 +81,10 @@ def simulate(
 
     daily_balances: list[DailyBalance] = []
     execution_log: list[ExecutionLogEntry] | None = [] if include_execution_log else None
+    bank = transformed.bank_limit
+    interest_units = 0  # paise x basis points x days, turned into paise only when the bank debits it
+    if bank is not None:
+        state.transaction_totals["bank_interest_paise"] = 0
     min_cash = state.cash_paise
     for day in range(transformed.horizon_days):
         seq = 0
@@ -95,6 +102,9 @@ def simulate(
                 seq += 1
             min_cash = min(min_cash, state.cash_paise)
 
+        bank_day = None
+        if bank is not None:
+            interest_units, bank_day = _close_bank_day(bank, transformed.start_date + timedelta(days=day), interest_units, state)
         min_cash = min(min_cash, state.cash_paise)
         daily_balances.append(
             DailyBalance(
@@ -104,6 +114,7 @@ def simulate(
                 inventory=_dict_to_inventory(state.inventory),
                 outstanding_debt_paise=sum(debt.principal_paise for debt in state.debt_by_facility.values()),
                 pending_event_count=len(state.pending_event_ids),
+                bank=bank_day,
             )
         )
 
@@ -134,6 +145,11 @@ def simulate(
         "Production material, cost, and duration are authoritative on the order record.",
         "Credit interest uses simple daily interest, 365-day denominator, drawdown day excluded, repayment day included, cumulative interest rounded up to paise.",
     ]
+    if bank is not None:
+        assumptions.append("The usable bank limit is the lower of the sanctioned limit and the drawing power; money available is the account balance plus that limit.")
+        assumptions.append("Bank interest is simple daily interest on the amount used at the end of each day (365-day year), counted from the first day of the run, "
+                           "rounded up to paise and debited on the last day of the month.")
+        assumptions.extend(bank.assumptions)
     assumptions.extend(scenario_assumptions)
     assumptions.extend(assumption for event in transformed.events for assumption in event.assumptions)
     assumptions.extend(assumption for facility in transformed.approved_credit_facilities for assumption in facility.assumptions)
@@ -155,6 +171,19 @@ def simulate(
         transaction_totals=state.transaction_totals,
         execution_log=execution_log,
     )
+
+
+def _close_bank_day(bank: BankLimit, day: date, interest_units: int, state: RuntimeState) -> tuple[int, BankDay]:
+    """End of day on the bank account: count the day's interest, and debit the month's interest on its last day."""
+    limit = bank.usable_paise
+    interest_units += max(0, limit - state.cash_paise) * bank.annual_interest_rate_bps
+    debited = 0
+    if day.day == calendar.monthrange(day.year, day.month)[1]:
+        debited = -(-interest_units // (10_000 * 365))
+        interest_units = 0
+        state.cash_paise -= debited  # the bank takes it whether or not there is room
+        state.transaction_totals["bank_interest_paise"] += debited
+    return interest_units, BankDay(limit_paise=limit, used_paise=max(0, limit - state.cash_paise), room_paise=state.cash_paise, interest_paise=debited)
 
 
 GROUP_NAMES = ("BRING_IN", "MOVE_GOODS", "PAY_OUT")
@@ -301,11 +330,11 @@ def _resource_blockers(event: Event, day: int, orders: dict[str, Order], state: 
     reasons: list[BlockingReason] = []
     if event.type in {EventType.SUPPLIER_PAYMENT, EventType.OTHER_EXPENSE}:
         required = event.amount_paise or 0
-        if state.cash_paise < required:
+        if _short_of(required, state):
             reasons.append(_cash_reason(required, state.cash_paise))
     elif event.type == EventType.PRODUCTION_START:
         order = orders[event.order_id or ""]
-        if state.cash_paise < order.production_start_cost_paise:
+        if _short_of(order.production_start_cost_paise, state):
             reasons.append(_cash_reason(order.production_start_cost_paise, state.cash_paise))
         for requirement in order.material_requirements:
             available = state.inventory.get(requirement.material_id, 0)
@@ -328,9 +357,14 @@ def _resource_blockers(event: Event, day: int, orders: dict[str, Order], state: 
     elif event.type == EventType.CREDIT_REPAYMENT:
         debt = state.debt_by_facility[event.facility_id or ""]
         required = debt.principal_paise + payable_interest_for_day(debt, day)
-        if state.cash_paise < required:
+        if _short_of(required, state):
             reasons.append(_cash_reason(required, state.cash_paise))
     return reasons
+
+
+def _short_of(required: int, state: RuntimeState) -> bool:
+    """A step that costs nothing is never held up for money, even while the account is over its limit."""
+    return required > 0 and state.cash_paise < required
 
 
 def _cash_reason(required: int, available: int) -> BlockingReason:
@@ -341,6 +375,7 @@ def _cash_reason(required: int, available: int) -> BlockingReason:
 
 
 def _apply_event(event: Event, day: int, events: dict[str, Event], orders: dict[str, Order], state: RuntimeState) -> None:
+    cash_before = state.cash_paise
     if event.type == EventType.CASH_RECEIPT:
         state.cash_paise += event.amount_paise or 0
         state.transaction_totals["cash_receipts_paise"] += event.amount_paise or 0
@@ -381,7 +416,7 @@ def _apply_event(event: Event, day: int, events: dict[str, Event], orders: dict[
 
     state.actual_days[event.id] = day
     state.pending_event_ids.remove(event.id)
-    if state.cash_paise < 0:
+    if state.cash_paise < 0 and event.type in CONSUMING_TYPES and state.cash_paise < cash_before:
         raise RuntimeError(f"simulation invariant violated: negative cash after {event.id}")
     if any(quantity < 0 for quantity in state.inventory.values()):
         raise RuntimeError(f"simulation invariant violated: negative inventory after {event.id}")

@@ -24,6 +24,7 @@ from ..intake.schemas import BusinessFacts, IntakeRequest
 from ..records import repo
 from ..records.csv_importer import CsvImportError, parse_csv
 from ..records.importer import import_facts
+from ..records.sample_factory import seed_sample_factory
 from ..records.seed import seed_business
 from ..simulation.comparison import compare_scenarios
 from ..simulation.engine import simulate
@@ -279,7 +280,7 @@ def engine_day(day: int, scenario: str | None = Query(default=None, max_length=8
                      "cash_before_paise": entry.cash_before_paise, "cash_after_paise": entry.cash_after_paise,
                      "reasons": [r.model_dump(mode="json") for r in entry.reasons]})
     balances = run.result.daily_balances
-    opening = balances[day - 1].cash_paise if day > 0 else run.built.snapshot.opening_cash_paise
+    opening = balances[day - 1].cash_paise if day > 0 else run.built.snapshot.opening_available_paise
     return {"day": day, "date": balances[day].date.isoformat(), "opening_cash_paise": opening, "closing_cash_paise": balances[day].cash_paise,
             "net_paise": run.derived["series"][day]["net_paise"], "rows": rows, "source": "execution_log",
             "policy": run.result.scheduling_policy.description}
@@ -1630,7 +1631,8 @@ def load_demo(principal: Principal = Depends(OWNER)):
         delete_business_data(conn, principal.business_id)
         version = business["data_version"]
         conn.execute("DELETE FROM business WHERE id = ?", (principal.business_id,))
-        seed_business(conn, principal.business_id, today(), is_sandbox=bool(business["is_sandbox"]))
+        seed = seed_sample_factory if business["is_sample"] else seed_business
+        seed(conn, principal.business_id, today(), is_sandbox=bool(business["is_sandbox"]))
         conn.execute("UPDATE business SET data_version = ? WHERE id = ?", (version + 1, principal.business_id))
     after_write(principal.business_id)
     return {"ok": True}

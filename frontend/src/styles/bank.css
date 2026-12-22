@@ -1,0 +1,37 @@
+/* Bank limit, the three answers, the stock statement. Built on the tokens only. */
+.page-title { font-size: var(--t-h1); line-height: var(--lh-h1); font-weight: 720; font-stretch: 84%; letter-spacing: -0.01em; margin: 0; }
+.answer { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.12; font-weight: 700; font-stretch: 82%; letter-spacing: -0.01em; margin: 14px 0 20px; max-width: 24ch; text-wrap: balance; }
+.answer.bad, .facts dd.bad, .bad-text { color: var(--out); }
+.empty-start { max-width: 46ch; padding: 24px 0; display: grid; gap: 16px; justify-items: start; }
+
+.meter-block { max-width: 640px; margin-bottom: 18px; }
+.meter { height: 16px; background: var(--hover); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--in); }
+.meter.over i { background: var(--out); }
+.meter-block p { margin: 8px 0 0; font-weight: 600; }
+.meter-block + .notice, .notice + .notice { margin-top: 8px; }
+
+.facts { margin: 20px 0; max-width: 640px; }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-top: 1px solid var(--rule); }
+.facts > div:last-child { border-bottom: 1px solid var(--rule); }
+.facts dt small { color: var(--text-2); font-size: var(--t-small); }
+.facts dd { margin: 0; font-weight: 640; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.limit-chart { position: relative; padding-top: 8px; }
+.limit-chart svg { display: block; touch-action: pan-y; }
+.limit-chart .axis { font-size: 13px; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.limit-chart .limit-name { font-size: 14px; font-weight: 640; fill: var(--text); }
+.limit-chart .limit-line { stroke: var(--text); stroke-width: 2; }
+.limit-chart .used-line, .limit-chart .over-line { fill: none; stroke-width: 3; stroke-linejoin: round; }
+.limit-chart .used-line { stroke: var(--in); }
+.limit-chart .over-line { stroke: var(--out); }
+.limit-chart .over-fill { fill: var(--out); opacity: 0.16; }
+.limit-chart .cross { stroke: var(--rule-strong); }
+.limit-chart .dot { fill: var(--in); stroke: var(--ground); stroke-width: 2; }
+.limit-chart .dot.over { fill: var(--out); }
+.chart-tip { position: absolute; display: grid; gap: 2px; min-width: 196px; padding: 10px 12px; background: var(--raised); border: 1px solid var(--rule-strong); border-radius: var(--r-2); pointer-events: none; font-variant-numeric: tabular-nums; }
+.chart-tip .bad { color: var(--out); }
+
+.plain-set { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 14px 0 0; display: grid; gap: 12px; min-width: 0; }
+.plain-set legend { font-weight: 640; padding: 0 10px 0 0; }
+.plain-set p { margin: 0; }

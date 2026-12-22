@@ -1,0 +1,28 @@
+# Status
+
+Branch `finish/v5`. Nothing is pushed or deployed.
+
+| Phase | State |
+| --- | --- |
+| 1 Bank limit in the engine | Done |
+| 2 The three answers | Next |
+| 3 Tally import | Not started |
+| 4 Morning message | Not started |
+| 5 CA screen | Not started |
+| 6 App look | Not started |
+| 7 Finish the site | Not started |
+| 8 Prove it | Not started |
+
+## Blocked or missing
+
+- Corrected Word file (Kannada and Hindi): not in the folder yet. The site text stays marked as unchecked.
+- WhatsApp number for "Join the pilot": not given, so the button will be hidden.
+- **Tally import is not yet tested on a real factory's file.**
+
+## How to run
+
+```powershell
+.venv\Scripts\python -m scripts.check
+```
+
+runs every test. The one command for the app and the site comes in Phase 8 (`START_HERE.md`).

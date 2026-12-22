@@ -4,11 +4,11 @@ from datetime import date
 from enum import Enum
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, StrictInt, StrictStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, StrictInt, StrictStr, model_serializer, model_validator
 
 
 SCHEMA_VERSION = "simulation.contract.v1"
-ENGINE_VERSION = "simulation-engine.v1.0.0"
+ENGINE_VERSION = "simulation-engine.v1.1.0"  # 1.1: optional bank limit (cash credit / overdraft); runs without one are unchanged
 
 MAX_HORIZON_DAYS = 730
 MAX_EVENTS = 500
@@ -18,6 +18,18 @@ MAX_QUANTITY = 1_000_000_000_000
 
 class StrictBaseModel(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
+
+
+class OmitUnset(StrictBaseModel):
+    """Leaves the optional bank fields out of the output when there is no bank limit, so those runs (and their hashes) stay as they were."""
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler):
+        data = handler(self)
+        for name in ("bank_limit", "bank"):
+            if name in data and data[name] is None:
+                del data[name]
+        return data
 
 
 class EventType(str, Enum):
@@ -74,6 +86,20 @@ class CreditFacility(StrictBaseModel):
     assumptions: list[StrictStr] = Field(default_factory=list)
 
 
+class BankLimit(StrictBaseModel):
+    """One cash credit (CC) or overdraft (OD) account. The usable limit is the lower of the sanctioned limit and the drawing power."""
+    id: StrictStr
+    sanctioned_limit_paise: StrictInt = Field(gt=0, le=MAX_SAFE_INTEGER)
+    drawing_power_paise: StrictInt | None = Field(default=None, ge=0, le=MAX_SAFE_INTEGER)
+    opening_used_paise: StrictInt = Field(default=0, ge=0, le=MAX_SAFE_INTEGER)
+    annual_interest_rate_bps: StrictInt = Field(default=0, ge=0, le=100_000)
+    assumptions: list[StrictStr] = Field(default_factory=list)
+
+    @property
+    def usable_paise(self) -> int:
+        return self.sanctioned_limit_paise if self.drawing_power_paise is None else min(self.sanctioned_limit_paise, self.drawing_power_paise)
+
+
 class Event(StrictBaseModel):
     id: StrictStr
     type: EventType
@@ -121,7 +147,7 @@ class Event(StrictBaseModel):
         return self
 
 
-class BusinessSnapshot(StrictBaseModel):
+class BusinessSnapshot(OmitUnset):
     schema_version: StrictStr = SCHEMA_VERSION
     business_id: StrictStr
     start_date: date
@@ -131,6 +157,14 @@ class BusinessSnapshot(StrictBaseModel):
     orders: list[Order] = Field(default_factory=list)
     events: list[Event] = Field(default_factory=list, max_length=MAX_EVENTS)
     approved_credit_facilities: list[CreditFacility] = Field(default_factory=list)
+    bank_limit: BankLimit | None = None
+
+    @property
+    def opening_available_paise(self) -> int:
+        """Money the business can spend on day 0: its cash, or what is left in the bank limit. Below zero when it is already over."""
+        if self.bank_limit is None:
+            return self.opening_cash_paise
+        return self.opening_cash_paise - self.bank_limit.opening_used_paise + self.bank_limit.usable_paise
 
 
 class SchedulingPolicy(StrictBaseModel):
@@ -215,13 +249,22 @@ class BlockingRecord(StrictBaseModel):
     reasons: list[BlockingReason]
 
 
-class DailyBalance(StrictBaseModel):
+class BankDay(StrictBaseModel):
+    limit_paise: StrictInt
+    used_paise: StrictInt  # what the account shows as drawn at the end of the day
+    room_paise: StrictInt  # limit less used; below zero only when interest or a lower drawing power pushed it over
+    interest_paise: StrictInt = 0  # debited today
+
+
+class DailyBalance(OmitUnset):
+    """`cash_paise` is the money that can be spent: cash, or with a bank limit the balance plus the usable limit."""
     day: StrictInt
     date: date
     cash_paise: StrictInt
     inventory: list[InventoryQuantity]
     outstanding_debt_paise: StrictInt
     pending_event_count: StrictInt
+    bank: BankDay | None = None
 
 
 class EventResult(StrictBaseModel):

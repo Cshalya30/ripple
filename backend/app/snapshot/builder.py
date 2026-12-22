@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from ..core.db import query, query_one
-from ..simulation.schemas import BusinessSnapshot, CreditFacility, Dependency, Event, EventType, InventoryQuantity, Order
+from ..simulation.schemas import BankLimit, BusinessSnapshot, CreditFacility, Dependency, Event, EventType, InventoryQuantity, Order
 from ..simulation.validation import SimulationValidationError, validate_snapshot
 
 OPEN_ORDER_STAGES = {"PLANNED", "MATERIALS_READY", "IN_PRODUCTION", "READY"}
@@ -63,7 +63,21 @@ def load_records(business_id: str) -> dict[str, Any]:
         "recurring": q("recurring_expense", "AND active = 1 ORDER BY id"),
         "scheduled": q("scheduled_expense", "AND paid = 0 ORDER BY due_date"),
         "facilities": q("credit_facility", "ORDER BY id"),
+        "bank": query_one("SELECT * FROM bank_account WHERE business_id = ?", (business_id,)),
+        "statement": query_one("SELECT * FROM stock_statement WHERE business_id = ? AND status = 'FINAL' ORDER BY as_of DESC, period DESC LIMIT 1", (business_id,)),
+        "paid_receivables": q("invoice", "AND kind = 'RECEIVABLE' AND status = 'PAID' AND paid_date IS NOT NULL ORDER BY due_date, id"),
     }
+
+
+HABIT_MIN_INVOICES = 3
+
+
+def usual_days_late(paid_receivables: list[dict]) -> dict[str, int]:
+    """Each customer's middle payment delay in days, for those with at least three paid invoices. Paying early counts as on time."""
+    delays: dict[str, list[int]] = {}
+    for inv in paid_receivables:
+        delays.setdefault(inv["party_id"], []).append((date.fromisoformat(inv["paid_date"]) - date.fromisoformat(inv["due_date"])).days)
+    return {party: max(0, sorted(days)[len(days) // 2]) for party, days in delays.items() if len(days) >= HABIT_MIN_INVOICES}
 
 
 def cleared_paid_by_invoice(txns: list[dict]) -> dict[str, int]:
@@ -115,6 +129,7 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
     for line in records["recipe_lines"]:
         recipes.setdefault(line["product_id"], []).append(line)
     paid = cleared_paid_by_invoice(records["txns"])
+    late_by = usual_days_late(records.get("paid_receivables") or []) if business.get("receipt_timing") == "HABIT" else {}
 
     events: list[Event] = []
     orders: list[Order] = []
@@ -138,6 +153,17 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
 
     # Opening position
     cash = opening_cash(business, records["txns"], as_of)
+    bank = records.get("bank")
+    bank_limit = None
+    if bank is not None:
+        statement = records.get("statement") if bank["use_drawing_power"] else None
+        bank_limit = BankLimit(
+            id=stable(bank["id"].split(":")[-1]), sanctioned_limit_paise=bank["sanctioned_limit_paise"],
+            drawing_power_paise=statement["drawing_power_paise"] if statement else None, opening_used_paise=max(0, -cash),
+            annual_interest_rate_bps=bank["annual_rate_bps"],
+            assumptions=[f"{bank['label']}: drawing power comes from the stock statement of {statement['as_of']}." if statement
+                         else f"{bank['label']}: no stock statement yet, so the full sanctioned limit is used."])
+        cash = max(0, cash)
     if cash < 0:
         warnings.append(f"Recorded transactions give negative cash ({cash} paise); opening cash set to 0. Check the opening balance in Settings.")
         cash = 0
@@ -198,11 +224,13 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
             label=f"Deliver {order_id}", detail=f"to {customer['name']}", **common)
         value = so["qty"] * so["unit_price_paise"] - so["deposit_paise"]
         terms = so["collection_terms_days"] if so["collection_terms_days"] is not None else customer["terms_days"]
+        late = late_by.get(so["customer_id"], 0)
         if value > 0:
             add(Event(id=f"{base}-receipt", type=EventType.CASH_RECEIPT, order_id=order_id, counterparty_id=so["customer_id"],
-                      earliest_date=as_of, dependencies=[Dependency(predecessor_event_id=deliver_id, lag_days=terms)],
+                      earliest_date=as_of, dependencies=[Dependency(predecessor_event_id=deliver_id, lag_days=terms + late)],
                       amount_paise=value,
-                      assumptions=[f"{order_id}: receipt timed at customer terms ({terms} days after delivery)."]),
+                      assumptions=[f"{order_id}: receipt timed at customer terms ({terms} days after delivery)."
+                                   + (f" {customer['name']} usually pays {late} days late, so {late} days are added." if late else "")]),
                 label=f"{customer['name']} pays {order_id}", detail=f"{terms} days after delivery", amount_paise=value,
                 direction="IN", receipt_kind="DELIVERY_RELATIVE", terms_days=terms, **common)
 
@@ -221,6 +249,10 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
         if inv["kind"] == "RECEIVABLE":
             if promised is not None and promised >= as_of:
                 expected, why = promised, f"{inv['number']}: timed at the date {party['name']} promised."
+            elif late_by.get(inv["party_id"]):
+                late = late_by[inv["party_id"]]
+                expected = max(as_of, due + timedelta(days=late))
+                why = f"{inv['number']}: {party['name']} usually pays {late} days late, so it is timed {late} days after the due date."
             elif due >= as_of:
                 expected, why = due, f"{inv['number']}: timed at the due date."
             else:
@@ -327,6 +359,7 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
         orders=orders,
         events=events,
         approved_credit_facilities=facilities,
+        bank_limit=bank_limit,
     )
     try:
         validate_snapshot(snapshot)
@@ -346,6 +379,7 @@ def build_from_records(records: dict[str, Any], as_of: date, horizon_days: int |
         "materials": {mid: {"name": m["name"], "unit": m["unit"], "base_unit": m["base_unit"], "unit_factor": m["unit_factor"], "sku": m["sku"]}
                       for mid, m in materials.items()},
         "facilities": {stable(f["id"].split(":")[-1]): {"label": f["label"]} for f in records["facilities"]},
+        "bank": {"label": bank["label"], "kind": bank["kind"]} if bank else None,
         "safety_buffer_paise": business["safety_buffer_paise"],
         "business_name": business["name"],
     }

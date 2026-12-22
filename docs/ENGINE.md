@@ -58,14 +58,42 @@ The builder uses the current application date (`today()`) as the snapshot start:
 - Opening inventory is the positive on-hand quantity calculated from stock
   movements up to the as-of date.
 - Paid invoice amounts are removed from open receivables/payables.
-- A negative calculated opening cash position is clamped to zero and returned
-  as a snapshot warning.
+- A negative calculated opening cash position means the bank limit is in use.
+  With a bank account on file it becomes `opening_used_paise`; without one it is
+  clamped to zero and returned as a snapshot warning.
 - The horizon defaults to the business horizon and is capped by the contract
   at 730 days.
 
 The builder skips closed/cancelled/arrived records and creates stable event IDs.
 The snapshot hash is the first 16 hexadecimal characters of the SHA-256 hash of
 the canonical JSON snapshot. It is used to cache and identify runs.
+
+### Bank limit (cash credit or overdraft)
+
+`services/bank.py` keeps the account and its settings; `snapshot.bank_limit`
+carries them into the engine.
+
+- Usable limit = the lower of the sanctioned limit and the drawing power. A
+  business can switch drawing power off.
+- Drawing power = (stock - unpaid suppliers, never below zero) less the stock
+  margin, plus debtors within the age limit less the debtor margin. Both margins,
+  the age limit and the oldest allowed statement are settings of the business,
+  because banks differ. The figures come from the latest FINAL stock statement.
+- Money available on a day = usable limit - amount used. The engine blocks a
+  payment that does not fit and pays it on the first day it does ("wait").
+- Interest = amount used at the close of the day x rate / 365, added up exactly,
+  rounded up to a whole paisa and charged on the last day of the month.
+- `services/runs.py` adds to every day `limit_paise`, `used_paise`, `room_paise`
+  and `interest_paise`, as if every due payment were made on its date ("buy"),
+  and to the summary the first day over the limit and by how much.
+
+An old statement raises a warning; it does not cut the limit, since only the
+bank does that. Interest that built up before the as-of date is not known and is
+stated as an assumption.
+
+`business.receipt_timing` decides when unpaid customer bills are expected: `DUE`
+(the due date, the default) or `HABIT` (the due date plus the customer's middle
+delay over paid bills, once there are at least three).
 
 ### 2. Records mapped into events
 

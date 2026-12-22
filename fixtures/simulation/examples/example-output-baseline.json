@@ -1,6 +1,6 @@
 {
   "schema_version": "simulation.contract.v1",
-  "engine_version": "simulation-engine.v1.0.0",
+  "engine_version": "simulation-engine.v1.1.0",
   "scenario_id": "baseline",
   "scheduling_policy": {
     "name": "GREEDY_DAILY",

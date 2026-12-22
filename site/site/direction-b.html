@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ripple · Direction B, the hanging boards</title><meta name="theme-color" content="#0A2A20">
+<style>
+@font-face{font-family:Shoulders;src:url(public/fonts/BigShoulders.ttf);font-weight:100 900}
+@font-face{font-family:Archivo;src:url(public/fonts/Archivo.ttf);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:AnekI;src:url(public/fonts/AnekKannada.ttf);font-weight:100 800;unicode-range:U+C80-CFF,U+200C-200D}
+@font-face{font-family:AnekI;src:url(public/fonts/AnekDevanagari.ttf);font-weight:100 800;unicode-range:U+900-97F}
+:root{--deep:#0A2A20;--cream:#F4EAD2;--gold:#F2A93B;--ink:#123C2D;--red:#C23A22;--ease:cubic-bezier(.23,1,.32,1);color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{font:18px/1.5 AnekI,Archivo,sans-serif;color:var(--cream);background:var(--deep);font-variant-numeric:tabular-nums}
+::selection{background:var(--gold);color:var(--deep)}a{color:inherit}button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+nav{height:68px;display:flex;align-items:center;gap:34px;padding:0 56px;background:var(--deep);font-size:16.5px;font-weight:500;position:relative;z-index:5}
+nav a{text-decoration:none;padding:12px 0}nav a:not(.logo):hover{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+.logo{font:900 36px/1 Shoulders;letter-spacing:.005em;margin-right:auto}.lang{display:flex;gap:18px}
+.hero{position:relative;height:calc(100svh - 68px);min-height:640px;max-height:1100px;overflow:hidden}
+.scene{position:absolute;left:50%;top:0;width:max(100vw,calc((100svh - 68px)*1.6));aspect-ratio:1440/900;transform:translateX(-50%)}
+.scene img{width:100%;height:100%;display:block}
+.brd{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);perspective:1400px;transform:rotate(var(--r,0deg));padding:0}
+.brd span{position:absolute;inset:0;border-radius:10px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 4px var(--cream),inset 0 0 0 7px var(--ink),0 20px 40px -12px #000a;display:flex;flex-direction:column;justify-content:center;text-align:left;padding:8% 9%;backface-visibility:hidden;transform:rotateY(-180deg);opacity:0;transition:transform .5s var(--ease),opacity .12s .1s;font-size:clamp(15px,1.22vw,19px);line-height:1.32;font-weight:500}
+.brd b{font:850 1.75em/1 Shoulders;margin-bottom:.3em}.brd.on{z-index:3}.brd.on span{transform:none;opacity:1}.brd.s.on span{inset:-22% -52% -34% 0}
+.brd.red span{font-size:clamp(17px,1.65vw,25px);background:var(--red);color:#FFF4DF;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 7px #FFF4DF,0 20px 40px -12px #000a}
+@media(hover:hover){.brd:hover{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}}
+.copy{position:absolute;left:56px;bottom:44px;z-index:4;right:56px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px;align-items:end}
+h1{font:900 clamp(72px,8.500vw,132px)/.86 Shoulders;letter-spacing:-.012em}
+.copy p{font-size:20px;line-height:1.45;max-width:27em}.act{display:flex;gap:26px;align-items:center;margin-top:20px}
+.btn{display:inline-flex;align-items:center;height:54px;padding:0 26px;background:var(--gold);color:#17261d;font-size:18px;font-weight:650;border-radius:5px;text-decoration:none;transition:transform .14s var(--ease),background .14s}.btn:active{transform:scale(.97)}@media(hover:hover){.btn:hover{background:#FFBF5C}}
+.act a:not(.btn){font-weight:600;text-underline-offset:6px;text-decoration-thickness:2px}
+.sample{font-size:15px;margin-top:16px!important;color:#d3cdb6}
+@media(max-width:760px){
+ nav{height:58px;padding:0 20px;gap:18px}.x{display:none}.logo{font-size:32px}
+ .hero{height:calc(max(100svh,780px) - 58px);max-height:none}.scene{width:auto;height:calc(100% + 68px);top:-68px;aspect-ratio:390/844}
+ .brd{left:var(--mx);top:var(--my);width:var(--mw);height:var(--mh)}.brd span,.brd.s.on span{inset:0;font-size:14.5px;padding:7% 8%;line-height:1.25}.brd b{font-size:1.5em}.brd.on span{inset:-24% -34%!important}.brd.s.on span{inset:-8% -34% -40%!important}.brd.red.on span{inset:-3% -10% 0!important;font-size:16px}
+ .copy{left:20px;right:20px;bottom:20px;display:block}h1{font-size:clamp(50px,14.6vw,68px)}.copy p{font-size:17px;margin-top:10px;line-height:1.38}.act{margin-top:14px}.sample{margin-top:10px!important;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.brd span{transition:opacity .15s;transform:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a class="logo" href="#">RIPPLE</a><a class="x" href="#how">How it works</a><a class="x" href="#ca">For CAs</a><a class="x" href="#pricing">Pricing</a><span class="lang"><a href="#kn" lang="kn">ಕನ್ನಡ</a><a href="#hi" lang="hi">हिन्दी</a></span></nav>
+<header class="hero">
+  <div class="scene"><picture><source media="(max-width:760px)" srcset="public/img/b_port.jpg"><img src="public/img/b_full.jpg" alt="Four enamel signs on one chain in a factory hall, each nearer than the last: payment late, no steel, order slips, limit crossed."></picture><div id="b"></div></div>
+  <div class="copy"><h1>See it coming,<br>days early.</h1>
+    <div><p><span class="x">One late payment becomes a missed steel lot, a late order and a crossed bank limit. </span>Ripple tells you on WhatsApp each morning what cash to arrange, whom to chase and which order to hold.</p>
+    <div class="act"><a class="btn" href="#start">Get it on WhatsApp</a><a href="#ca">I’m a CA</a></div><p class="sample">Sample figures. Tap a board to turn it over.</p></div></div>
+</header>
+<script>
+const B=[['Payment late, 12 days','Chase this buyer first','₹1,45,000 is owed, and the next steel lot depends on it.','s',[2.6,36,13.6,13.8],[32.2,9.8,31.6,10]],
+['No steel, lot not bought','Arrange the cash','Without it, the supplier won’t send the next lot.','s',[16.2,30.2,17.9,18.6],[33.7,21.3,36,11]],
+['Order slips, 2 days','Hold SO-0112','Move it by 2 days yourself, before it moves itself.','',[34.4,21.2,24.5,26],[28,33.8,41.200,12.800]],
+['Limit crossed, ₹1,39,550 short','Keep the bank limit safe','Do the first three and the account stays under its limit on 18 January.','red',[61.1,8.9,35.4,35.6],[26.6,48.2,51.500,15.700]]];
+const root=document.getElementById('b');B.forEach(([l,h,p,c,d,m])=>{const e=document.createElement('button');e.className='brd '+c;e.setAttribute('aria-label',l+'. '+h+'. '+p);e.setAttribute('aria-expanded','false');
+ e.style.cssText=['x','y','w','h'].map((k,i)=>`--${k}:${d[i]}%;--m${k}:${m[i]}%`).join(';');if(c==='red')e.style.setProperty('--r','-5deg');e.innerHTML=`<span><b>${h}</b>${p}</span>`;root.append(e);
+ e.onclick=()=>{const on=!e.classList.contains('on');root.querySelectorAll('.brd').forEach(k=>{k.classList.remove('on');k.setAttribute('aria-expanded','false')});if(on){e.classList.add('on');e.setAttribute('aria-expanded','true')}}});
+addEventListener('keydown',e=>{if(e.key==='Escape')root.querySelectorAll('.on').forEach(k=>k.classList.remove('on'))});
+</script>
+</body>
+</html>

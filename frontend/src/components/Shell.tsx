@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover'
 import {
   ArrowsInLineHorizontalIcon as ArrowsInLineHorizontal, ArrowsOutLineHorizontalIcon as ArrowsOutLineHorizontal, BellIcon as Bell,
-  BookOpenIcon as BookOpen, CalendarCheckIcon as CalendarCheck, CubeIcon as Cube, GearIcon as Gear, GraphIcon, NotebookIcon as Notebook,
+  BankIcon as BankGlyph, BookOpenIcon as BookOpen, CalendarCheckIcon as CalendarCheck, CubeIcon as Cube, GearIcon as Gear, GraphIcon, NotebookIcon as Notebook,
   PackageIcon as Package, SunIcon as Sun,
 } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -28,6 +28,7 @@ const NAV = [
   { to: '/app/engine', key: 'engine', icon: GraphIcon, roles: ['OWNER', 'ACCOUNTANT'] },
   { to: '/app/book', key: 'book', icon: BookOpen, roles: ['OWNER', 'ACCOUNTANT'] },
   { to: '/app/khata', key: 'khata', icon: Notebook, roles: ['OWNER', 'ACCOUNTANT'] },
+  { to: '/app/bank', key: 'bank', icon: BankGlyph, roles: ['OWNER', 'ACCOUNTANT'] },
   { to: '/app/orders', key: 'orders', icon: Package, roles: ['OWNER', 'ACCOUNTANT', 'SUPERVISOR'] },
   { to: '/app/inventory', key: 'inventory', icon: Cube, roles: ['OWNER', 'ACCOUNTANT', 'SUPERVISOR'] },
 ] as const
@@ -62,7 +63,7 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
           {NAV.filter((n) => (n.roles as readonly string[]).includes(me.user.role)).map((n) => (
             <NavLink key={n.to} to={n.to} className="rail-link" aria-current={location.pathname.startsWith(n.to) ? 'page' : undefined}>
               <n.icon size={20} />
-              <span className="rail-text">{t(`nav.${n.key}`)}</span>
+              <span className="rail-text">{n.key === 'bank' ? t('bank.title') : t(`nav.${n.key}`)}</span>
             </NavLink>
           ))}
           <NavLink to="/app/settings" className="rail-link show-mobile" aria-current={location.pathname.startsWith('/app/settings') ? 'page' : undefined}>

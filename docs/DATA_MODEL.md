@@ -55,7 +55,7 @@ columns older database files lack (`sales_order.stage_history_json`, `invoice.di
 Generated from `SCHEMA` by `python -m scripts.gen_docs`.
 
 <!-- BEGIN GENERATED -->
-20 tables. Every table except `business` carries `business_id`. `BUSINESS_TABLES` in `backend/app/core/db.py` lists the 17 record tables (everything except `business`, `user` and `session`) that `delete_business_data` clears.
+24 tables. Every table except `business` carries `business_id`. `BUSINESS_TABLES` in `backend/app/core/db.py` lists the 17 record tables (everything except `business`, `user` and `session`) that `delete_business_data` clears.
 
 ### `business`
 
@@ -414,8 +414,74 @@ Generated from `SCHEMA` by `python -m scripts.gen_docs`.
 | `created_at` | TEXT |  |  | timestamp |
 | `updated_at` | TEXT |  |  | timestamp |
 
+### `bank_account`
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT |  |  | primary key |
+| `business_id` | TEXT |  |  |  |
+| `label` | TEXT |  |  |  |
+| `kind` | TEXT |  | `'CC'` |  |
+| `sanctioned_limit_paise` | INTEGER |  |  | money, integer paise |
+| `annual_rate_bps` | INTEGER |  | `0` |  |
+| `use_drawing_power` | INTEGER |  | `1` |  |
+| `stock_margin_bps` | INTEGER |  | `2500` |  |
+| `debtor_margin_bps` | INTEGER |  | `4000` |  |
+| `debtor_age_days` | INTEGER |  | `90` |  |
+| `statement_max_age_months` | INTEGER |  | `3` |  |
+| `created_at` | TEXT |  |  | timestamp |
+| `updated_at` | TEXT |  |  | timestamp |
+
+### `stock_statement`
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT |  |  | primary key |
+| `business_id` | TEXT |  |  |  |
+| `period` | TEXT |  |  |  |
+| `as_of` | TEXT |  |  |  |
+| `stock_paise` | INTEGER |  |  | money, integer paise |
+| `unpaid_suppliers_paise` | INTEGER |  |  | money, integer paise |
+| `debtors_paise` | INTEGER |  |  | money, integer paise |
+| `debtors_old_paise` | INTEGER |  | `0` | money, integer paise |
+| `stock_margin_bps` | INTEGER |  |  |  |
+| `debtor_margin_bps` | INTEGER |  |  |  |
+| `debtor_age_days` | INTEGER |  |  |  |
+| `drawing_power_paise` | INTEGER |  |  | money, integer paise |
+| `books_json` | TEXT |  | `'{}'` | JSON text |
+| `note` | TEXT | yes |  |  |
+| `status` | TEXT |  | `'DRAFT'` |  |
+| `finalised_at` | TEXT | yes |  | timestamp |
+| `created_at` | TEXT |  |  | timestamp |
+| `updated_at` | TEXT |  |  | timestamp |
+
+### `morning_message`
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT |  |  | primary key |
+| `business_id` | TEXT |  |  |  |
+| `date` | TEXT |  |  | date (YYYY-MM-DD) |
+| `texts_json` | TEXT |  |  | JSON text |
+| `state` | TEXT |  |  |  |
+| `data_version` | INTEGER |  |  |  |
+| `ran_at` | TEXT |  |  | timestamp |
+| `created_at` | TEXT |  |  | timestamp |
+| `updated_at` | TEXT |  |  | timestamp |
+
+### `ca_access`
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT |  |  | primary key |
+| `user_id` | TEXT |  |  | → `user` |
+| `business_id` | TEXT |  |  |  |
+| `created_at` | TEXT |  |  | timestamp |
+| `updated_at` | TEXT |  |  | timestamp |
+
 ### Indexes
 
+- `ix_statement_b` on `stock_statement`: `stock_statement(business_id, status, as_of)`
 - `ix_party_b` on `party`: `party(business_id)`
 - `ix_invoice_b` on `invoice`: `invoice(business_id, party_id)`
 - `ix_txn_b` on `txn`: `txn(business_id, date)`
@@ -729,11 +795,67 @@ erDiagram
     text created_at
     text updated_at
   }
+  bank_account {
+    text id PK
+    text business_id
+    text label
+    text kind
+    integer sanctioned_limit_paise
+    integer annual_rate_bps
+    integer use_drawing_power
+    integer stock_margin_bps
+    integer debtor_margin_bps
+    integer debtor_age_days
+    integer statement_max_age_months
+    text created_at
+    text updated_at
+  }
+  stock_statement {
+    text id PK
+    text business_id
+    text period
+    text as_of
+    integer stock_paise
+    integer unpaid_suppliers_paise
+    integer debtors_paise
+    integer debtors_old_paise
+    integer stock_margin_bps
+    integer debtor_margin_bps
+    integer debtor_age_days
+    integer drawing_power_paise
+    text books_json
+    text note
+    text status
+    text finalised_at
+    text created_at
+    text updated_at
+  }
+  morning_message {
+    text id PK
+    text business_id
+    text date
+    text texts_json
+    text state
+    integer data_version
+    text ran_at
+    text created_at
+    text updated_at
+  }
+  ca_access {
+    text id PK
+    text user_id
+    text business_id
+    text created_at
+    text updated_at
+  }
   business ||--o{ assistant_turn : "business_id"
+  business ||--o{ bank_account : "business_id"
+  business ||--o{ ca_access : "business_id"
   business ||--o{ credit_facility : "business_id"
   business ||--o{ guard_review : "business_id"
   business ||--o{ invoice : "business_id"
   business ||--o{ material : "business_id"
+  business ||--o{ morning_message : "business_id"
   business ||--o{ party : "business_id"
   business ||--o{ product : "business_id"
   business ||--o{ purchase_order : "business_id"
@@ -745,6 +867,7 @@ erDiagram
   business ||--o{ session : "business_id"
   business ||--o{ sim_run : "business_id"
   business ||--o{ stock_movement : "business_id"
+  business ||--o{ stock_statement : "business_id"
   business ||--o{ txn : "business_id"
   business ||--o{ user : "business_id"
   business ||--o{ voice_call : "business_id"
@@ -763,6 +886,7 @@ erDiagram
   product ||--o{ sales_order : "product_id"
   sales_order ||--o{ invoice : "order_id"
   user ||--o{ assistant_turn : "user_id"
+  user ||--o{ ca_access : "user_id"
   user ||--o{ guard_review : "user_id"
   user ||--o{ session : "user_id"
   user ||--o{ stock_movement : "user_id"

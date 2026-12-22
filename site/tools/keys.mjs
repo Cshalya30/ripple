@@ -1,0 +1,7 @@
+// Keyboard-only run with reduced motion: guess, reveal, sandbox, start again
+import { chromium } from 'playwright'; import { pathToFileURL } from 'url';
+const b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 1365, height: 630 }, reducedMotion: 'reduce' }), at = () => p.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim().slice(0, 30));
+await p.goto(pathToFileURL(process.argv[2]).href); await p.waitForTimeout(500); await p.focus('#dot'); for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowUp'); console.log(await p.getAttribute('#dot', 'aria-valuetext'));
+await p.keyboard.press('PageUp'); await p.keyboard.press('Tab'); console.log('tab ->', await at()); await p.keyboard.press('Enter'); console.log('focus ->', await at(), '|', await p.textContent('#told'), '| line painted:', await p.getAttribute('#brush', 'width'));
+await p.keyboard.press('Tab'); console.log('tab ->', await at()); await p.keyboard.press('Enter'); console.log('focus ->', await at()); await p.keyboard.press('Tab'); for (let i = 0; i < 9; i++) await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); console.log(await p.textContent('#res'), '| spoken:', await p.textContent('#live'));
+await p.keyboard.press('Tab'); console.log('tab ->', await at()); await p.keyboard.press('Enter'); console.log('focus ->', await at(), await p.getAttribute('#how', 'data-step')); await b.close();

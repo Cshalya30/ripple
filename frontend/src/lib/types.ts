@@ -54,6 +54,50 @@ export interface SeriesPoint {
   cash_paise: number
   unpaid_dues_paise: number
   net_paise: number
+  /** Only when the business has a bank limit. `room_paise` below zero is over the limit. */
+  limit_paise?: number
+  used_paise?: number
+  room_paise?: number
+  interest_paise?: number
+}
+
+export interface BankForecast {
+  sanctioned_limit_paise: number
+  drawing_power_paise: number | null
+  usable_limit_paise: number
+  used_now_paise: number
+  room_now_paise: number
+  first_day_over: { day: number; date: string; over_paise: number; used_paise: number } | null
+  worst_day_over: { day: number; date: string; over_paise: number } | null
+  days_over: number
+  back_inside_date: string | null
+  interest_paise: number
+}
+
+export interface BankAccount {
+  label: string
+  kind: 'CC' | 'OD'
+  sanctioned_limit_paise: number
+  drawing_power_paise: number | null
+  usable_limit_paise: number
+  used_paise: number
+  room_paise: number
+  annual_rate_bps: number
+  use_drawing_power: boolean
+  stock_margin_bps: number
+  debtor_margin_bps: number
+  debtor_age_days: number
+  statement_max_age_months: number
+  statement: { state: 'NONE' | 'OK' | 'GETTING_OLD' | 'TOO_OLD'; as_of: string | null; too_old_from: string | null; days_left: number | null }
+  warnings: string[]
+}
+
+export interface BankData {
+  account: BankAccount | null
+  forecast: BankForecast | null
+  days: SeriesPoint[]
+  defaults: Pick<BankAccount, 'stock_margin_bps' | 'debtor_margin_bps' | 'debtor_age_days' | 'statement_max_age_months'>
+  run: RunMeta
 }
 
 export interface Blocker {
@@ -73,6 +117,7 @@ export interface Summary {
   buffer_breach: { day: number; date: string; net_paise: number } | null
   lowest: { day: number; date: string; net_paise: number } | null
   missed_commitment_count: number
+  bank?: BankForecast
   unresolved_order_count: number
   late_orders: { order_id: string; lateness_days: number | null; delivery_date: string | null; promised_date: string; status: string }[]
 }

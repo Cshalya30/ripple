@@ -1,0 +1,102 @@
+"""The sample factory must give the website's figures out of the engine. Nothing here is hardcoded in the app; if this fails, one of them is wrong."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+from unittest.mock import patch
+
+import support  # noqa: F401
+
+from backend.app.core.db import tx
+from backend.app.records.sample_factory import STORY_DAY, seed_sample_factory
+from backend.app.services import bank, runs
+from backend.app.simulation.schemas import Scenario
+
+R = 100
+
+
+def site_model():
+    """The sum on the website, read out of its own source so the two cannot drift apart."""
+    text = (Path(__file__).resolve().parents[1] / "site" / "site" / "index.html").read_text(encoding="utf-8")
+    line = re.search(r"const LIMIT=(\d+),LOT=(\d+),DUE=(\d+),BUY=(\d+),OTHER=\{([^}]*)\}", text)
+    limit, lot, due, buy = (int(v) for v in line.groups()[:4])
+    other = {int(k): int(v) for k, v in (pair.split(":") for pair in line.group(5).split(","))}
+    start = int(re.search(r"let u=(\d+);return DAYS", text).group(1))
+
+    def used(amount, late, bought=buy):
+        u, out = start, {}
+        for d in range(11, 32):
+            u += other.get(d, 0) + (lot if d == bought else 0)
+            out[d] = u + (amount if due <= d < due + late else 0)
+        return out
+    return limit, used
+
+
+class SampleFactory(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.env = patch.dict(os.environ, {"RIPPLE_TODAY": STORY_DAY.isoformat()})
+        cls.env.start()
+        with tx() as conn:
+            seed_sample_factory(conn, "factory-test", STORY_DAY)
+        cls.base = runs.baseline("factory-test")
+        cls.limit, used = site_model()
+        cls.used = staticmethod(used)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.env.stop()
+
+    def variant(self, *changes, snapshot=None):
+        return runs.run_variant(self.base.built, snapshot or self.base.built.snapshot, Scenario(scenario_id="t", changes=list(changes)), 0)
+
+    def test_buy_is_1_39_550_over_on_monday_18_january(self):
+        b = self.base.derived["summary"]["bank"]
+        self.assertEqual(b["used_now_paise"], 36_66_000 * R)
+        self.assertEqual(b["usable_limit_paise"], 40_00_000 * R)
+        self.assertEqual((b["first_day_over"]["date"], b["first_day_over"]["over_paise"]), ("2027-01-18", 1_39_550 * R))
+        self.assertEqual(date(2027, 1, 18).strftime("%A"), "Monday")
+
+    def test_wait_buys_on_the_20th_and_sends_the_order_2_days_late(self):
+        steel = next(e for e in self.base.result.event_results if e.id == "po-0457-pay")
+        self.assertEqual(steel.actual_execution_date, date(2027, 1, 20))
+        order = next(o for o in self.base.result.order_results if o.order_id == "SO-0112")
+        self.assertEqual(order.delivery_lateness_days, 2)
+
+    def test_paid_by_the_18th_leaves_5_450_and_nothing_slips(self):
+        result, derived = self.variant({"type": "MOVE_RECEIPT_DATE", "event_id": "receipt-inv-0231", "new_earliest_date": "2027-01-18", "assumption": "t"})
+        self.assertIsNone(derived["summary"]["bank"]["first_day_over"])
+        self.assertEqual(derived["series"][4]["room_paise"], 5_450 * R)
+        self.assertEqual(next(o for o in result.order_results if o.order_id == "SO-0112").delivery_lateness_days, 0)
+
+    def test_every_day_matches_the_website_until_the_bank_charges_interest(self):
+        site = self.used(1_45_000, 12)
+        for d in range(14, 31):
+            point = self.base.derived["series"][d - 14]
+            # In the app the unpaid steel stays due until it is paid on the 20th; the site draws the same line for "buy on the 18th".
+            self.assertEqual(self.limit * R - point["room_paise"], site[d] * R, f"{d} January")
+
+    def test_the_draft_statement_from_the_books_matches_the_website_sheet(self):
+        figures = bank.books_figures("factory-test", STORY_DAY, 90)
+        self.assertEqual([figures[k] for k in bank.FIGURES], [28_00_000 * R, 8_00_000 * R, 45_00_000 * R, 1_20_000 * R])
+        self.assertEqual(bank.drawing_power(28_00_000 * R, 8_00_000 * R, 45_00_000 * R, 2500, 4000)["drawing_power_paise"], 42_00_000 * R)
+
+    def test_after_january_the_limit_holds(self):
+        self.assertLessEqual(self.base.derived["summary"]["bank"]["days_over"], 2)
+
+    def test_everything_is_marked_as_a_sample(self):
+        row = runs.business_row("factory-test")
+        self.assertEqual((row["name"], row["is_sample"]), ("Sample factory", 1))
+
+    def test_buyer_a_is_timed_by_habit_and_the_note_says_so(self):
+        event = next(e for e in self.base.built.snapshot.events if e.id == "receipt-inv-0231")
+        self.assertEqual(event.earliest_date, STORY_DAY + timedelta(days=13))
+        self.assertIn("usually pays 12 days late", json.dumps(event.assumptions))
+
+
+if __name__ == "__main__":
+    unittest.main()
