@@ -86,6 +86,10 @@ html[data-motion="reduce"] * { transition: none !important; animation: none !imp
 /* everything that is not one of the five places */
 .more { padding: 6px 0; min-width: 300px; }
 .more a, .more .more-item { display: grid; gap: 1px; width: 100%; min-height: 52px; align-content: center; padding: 8px 18px; border: 0; background: none; color: var(--text); text-align: left; text-decoration: none; font-weight: 580; cursor: pointer; }
+.more-adv { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.more-adv summary { min-height: 48px; padding: 12px 18px; font-weight: 580; cursor: pointer; }
+.more-adv summary::marker { color: var(--text-2); }
+.more-adv a { padding-left: 34px; }
 .more a span, .more .more-item span { font-weight: 420; font-size: var(--t-small); line-height: 18px; color: var(--text-2); }
 .more-set { padding: 12px 18px; border-top: 1px solid var(--rule); display: grid; gap: 8px; }
 .more-set .seg { width: 100%; }

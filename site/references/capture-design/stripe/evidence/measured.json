@@ -1,0 +1,98 @@
+{
+ "390": {
+  "canvas": "rgba(0, 0, 0, 0)",
+  "h1": [
+   "34.0/1.03 w300 ls-0.34px rgb(129, 184, 26) x1",
+   "34.0/1.03 w300 ls-0.34px rgba(0, 14, 255, 0.5) x1"
+  ],
+  "h2": [
+   "22.0/1.20 w300 ls-0.22px rgb(6, 27, 49) x3",
+   "34.0/1.03 w300 ls-0.68px rgb(255, 255, 255) x1",
+   "22.0/1.20 w300 ls-0.22px rgb(255, 255, 255) x1"
+  ],
+  "h3": [
+   "20.0/1.20 w300 ls-0.2px rgb(6, 27, 49) x9",
+   "18.0/1.25 w300 lsnormal rgb(6, 27, 49) x4"
+  ],
+  "body": [
+   "16.0/1.40 w300 lsnormal rgb(80, 97, 122) x8",
+   "16.0/1.35 w300 lsnormal rgb(80, 97, 122) x3",
+   "20.0/1.20 w300 ls-0.2px rgb(131, 155, 200) x3"
+  ],
+  "measure": [
+   "310px x6",
+   "300px x5",
+   "360px x3"
+  ],
+  "nav": "66px relative",
+  "surfaces": [
+   "rgb(255, 255, 255) x25",
+   "rgb(229, 237, 245) x24",
+   "rgb(248, 250, 253) x8",
+   "rgb(83, 58, 253) x6",
+   "rgb(255, 224, 209) x2"
+  ],
+  "cards": [
+   "r6px bg rgb(229, 237, 245) border 0px shadow none x22",
+   "r6px bg rgba(0, 0, 0, 0) border 0px shadow none x8",
+   "r5px bg rgb(255, 255, 255) border 0px shadow none x6"
+  ],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgba(0, 0, 0, 0)",
+  "h1": [
+   "48.0/1.15 w300 ls-0.96px rgb(129, 184, 26) x1",
+   "48.0/1.15 w300 ls-0.96px rgba(0, 14, 255, 0.5) x1"
+  ],
+  "h2": [
+   "32.0/1.10 w300 ls-0.64px rgb(6, 27, 49) x3",
+   "56.0/1.03 w300 ls-1.4px rgb(6, 27, 49) x1",
+   "32.0/1.10 w300 ls-0.64px rgb(255, 255, 255) x1"
+  ],
+  "h3": [
+   "22.0/1.10 w300 ls-0.22px rgb(6, 27, 49) x12",
+   "26.0/1.12 w300 ls-0.26px rgb(6, 27, 49) x9"
+  ],
+  "body": [
+   "16.0/1.40 w300 lsnormal rgb(80, 97, 122) x8",
+   "22.0/1.10 w300 ls-0.22px rgb(100, 116, 141) x8",
+   "18.0/1.40 w300 lsnormal rgb(80, 97, 122) x3"
+  ],
+  "measure": [
+   "340px x4",
+   "500px x3",
+   "810px x3"
+  ],
+  "nav": "76px relative",
+  "surfaces": [
+   "rgb(255, 255, 255) x24",
+   "rgb(229, 237, 245) x16",
+   "rgb(248, 250, 253) x8",
+   "rgb(83, 58, 253) x7",
+   "rgb(226, 228, 255) x3"
+  ],
+  "cards": [
+   "r6px bg rgb(229, 237, 245) border 0px shadow none x13",
+   "r5px bg rgba(0, 0, 0, 0) border 0px shadow none x5",
+   "r100% bg rgba(0, 0, 0, 0) border 0px shadow none x4"
+  ],
+  "sideways": 0
+ },
+ "url": "https://stripe.com/in",
+ "button": {
+  "h": 48,
+  "pad": "15.5px 24px 16.5px",
+  "r": "4px",
+  "bg": "rgb(83, 58, 253)",
+  "ink": "rgb(255, 255, 255)",
+  "type": "16px w400",
+  "shadow": "none",
+  "move": "none",
+  "change": "background-color, color, outline-color,  0.3s, 0.3s, "
+ },
+ "hover": {
+  "bg": "rgb(64, 50, 200)"
+ },
+ "focus": "A outline 3px solid rgba(84, 82, 251, 0.75) shadow none"
+}

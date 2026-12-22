@@ -17,6 +17,7 @@ from typing import Any
 
 from ..simulation.schemas import BusinessSnapshot, Event, EventType, Scenario
 from ..simulation.validation import SimulationValidationError
+from .answers import CHECK_DAYS
 from .messages import rupees
 from .position import round_up
 from .runs import Run, business_row, run_variant
@@ -76,10 +77,12 @@ def _situation(run: Run) -> dict[str, Any] | None:
             late.append((event, executed_day))
     late.sort(key=lambda item: (-(item[0].due_date is not None and item[0].due_date < snapshot.start_date), -(item[0].amount_paise or 0)))
     receipt = late[0][0] if late else None
+    # Money can only come early on a bill that is not due yet, and a financier wants one that is not already late.
+    fresh = sorted((e for e, _ in late if e.due_date is not None and e.due_date >= snapshot.start_date), key=lambda e: (-(e.amount_paise or 0), e.id))
     open_order_receipts = [e for e in snapshot.events if e.type == EventType.CASH_RECEIPT and meta.get(e.id, {}).get("receipt_kind") == "DELIVERY_RELATIVE"]
     deposit_target = max(open_order_receipts, key=lambda e: e.amount_paise or 0) if open_order_receipts else None
     cash_on_day = run.result.daily_balances[day].cash_paise if day < len(run.result.daily_balances) else 0
-    return {"day": day, "gap": gap, "payment": payment, "receipt": receipt, "deposit_target": deposit_target,
+    return {"day": day, "gap": gap, "payment": payment, "receipt": receipt, "fresh": fresh, "deposit_target": deposit_target,
             "cash_on_day": cash_on_day, "meta": meta}
 
 
@@ -98,9 +101,11 @@ def candidates(run: Run) -> list[dict[str, Any]]:
     due = payment.due_date or payment.earliest_date
     out: list[dict[str, Any]] = []
 
-    if receipt is not None and offer["fix_discount_bp"] > 0:
+    pay_by = min(start + timedelta(days=max(1, day - 1)), start + timedelta(days=7))
+    early = next((e for e in situation["fresh"] if e.due_date > pay_by), None)  # never a discount on a bill that is already due
+    if early is not None and offer["fix_discount_bp"] > 0:
+        receipt = early
         customer = meta[receipt.id]["party_name"]
-        pay_by = min(start + timedelta(days=max(1, day - 1)), start + timedelta(days=7))
         discount = (receipt.amount_paise or 0) * offer["fix_discount_bp"] // 10_000
         out.append({
             "id": "early-discount", "kind": "EARLY_DISCOUNT", "party_id": receipt.counterparty_id, "party_name": customer,
@@ -108,7 +113,7 @@ def candidates(run: Run) -> list[dict[str, Any]]:
             "summary": f"{customer} pays {meta[receipt.id].get('invoice_number') or receipt.id.replace('receipt-', '').upper()} by {_human(pay_by)} and keeps a {percent(offer['fix_discount_bp'])} discount.",
             "cost_paise": discount, "cost_label": "discount",
             "params": {"event_id": receipt.id, "date": pay_by.isoformat(), "discount_paise": discount},
-            "message": {"intent": "early_discount", "party_id": receipt.counterparty_id},
+            "message": {"intent": "early_discount", "party_id": receipt.counterparty_id, "invoice_id": meta[receipt.id].get("record_id")},
         })
     part1 = max(amount // 10, (situation["cash_on_day"] - run.derived["summary"]["buffer_paise"]) // 100_000 * 100_000)
     part1 = min(part1, amount - 100_000)
@@ -129,6 +134,7 @@ def candidates(run: Run) -> list[dict[str, Any]]:
         "params": {"event_id": payment.id, "days": extension_days},
         "message": {"intent": "extension", "party_id": supplier_id},
     })
+    receipt = situation["fresh"][0] if situation["fresh"] else situation["receipt"]
     if receipt is not None:
         customer = meta[receipt.id]["party_name"]
         advance_date = start + timedelta(days=2)
@@ -200,7 +206,7 @@ def build_variant(run: Run, fix: dict[str, Any]) -> tuple[BusinessSnapshot, Scen
     if kind == "EARLY_DISCOUNT":
         target = event(params["event_id"])
         target.amount_paise = (target.amount_paise or 0) - params["discount_paise"]
-        assumptions.append(f"Snapshot edit: {target.id} amount reduced by the agreed discount.")
+        assumptions.append("The bill is smaller by the agreed discount.")
         changes.append({"type": "MOVE_RECEIPT_DATE", "event_id": target.id, "new_earliest_date": params["date"],
                         "assumption": "Customer agrees to pay early in exchange for the discount."})
     elif kind == "MOVE_RECEIPT_DATE":
@@ -241,14 +247,14 @@ def build_variant(run: Run, fix: dict[str, Any]) -> tuple[BusinessSnapshot, Scen
         target.earliest_date = target.earliest_date + timedelta(days=days)
         if target.due_date:
             target.due_date = target.due_date + timedelta(days=days)
-        assumptions.append(f"Snapshot edit: {target.id} due date moved by {days} days, as agreed with the supplier.")
+        assumptions.append(f"The payment moves by {days} days, as agreed with the supplier.")
     elif kind == "ADD_PAYMENT":
         when = date.fromisoformat(params["date"])
         amount = int(params["amount_paise"])
         label = str(params.get("label") or "a new payment")[:60]
         snapshot.events.append(Event(id=f"adhoc-{when.isoformat()}-{amount}", type=EventType.OTHER_EXPENSE, earliest_date=when, due_date=when,
                                      amount_paise=amount, assumptions=[f"Owner what-if: {label}, {_rupees(amount)} on {_human(when)}."]))
-        assumptions.append(f"Snapshot edit: adds {label}, {_rupees(amount)} on {_human(when)}, which is not in the books yet.")
+        assumptions.append(f"Adds {label}, {_rupees(amount)} on {_human(when)}, which is not in the books yet.")
     elif kind == "PAY_EARLY":
         target = event(params["event_id"])
         if target.type != EventType.SUPPLIER_PAYMENT:
@@ -257,11 +263,11 @@ def build_variant(run: Run, fix: dict[str, Any]) -> tuple[BusinessSnapshot, Scen
         if when >= target.earliest_date:
             raise FixError("NOT_EARLIER", {"event_id": target.id})
         target.earliest_date = when
-        assumptions.append(f"Snapshot edit: {target.id} is paid from {_human(when)}, as soon as cash allows, instead of on its due date.")
+        assumptions.append(f"The bill is paid from {_human(when)}, as soon as cash allows, instead of on its due date.")
     elif kind == "INVOICE_FINANCE":
         target = event(params["event_id"])
         target.amount_paise = (target.amount_paise or 0) - params["fee_paise"]
-        assumptions.append(f"Snapshot edit: financier's fee deducted from {target.id}.")
+        assumptions.append("The financier's fee is taken off the bill.")
         changes.append({"type": "SPLIT_CUSTOMER_COLLECTION", "event_id": target.id, "deposit_event_id": f"{target.id}-advance",
                         "deposit_amount_paise": params["advance_paise"], "deposit_date": params["advance_date"],
                         "customer_agreement_assumption": "Invoice financier advances part of the invoice now, on the terms in Settings."})
@@ -314,7 +320,12 @@ def evaluate(run: Run, fix: dict[str, Any]) -> dict[str, Any]:
         cost = result.metrics.accrued_financing_cost_paise + result.transaction_totals.get("drawdown_fees_paise", 0)
     summary = derived["summary"]
     base_summary = run.derived["summary"]
+    # Enough means what it means for Cash, Chase and Hold: inside the limit on every day from today to CHECK_DAYS after the first bad day.
+    first = base_summary["first_shortfall"] or base_summary["buffer_breach"]
+    checked = derived["series"][:first["day"] + CHECK_DAYS + 1] if first else derived["series"]
+    floor = 0 if base_summary["first_shortfall"] else buffer
     return {
+        "enough": all(p["net_paise"] >= floor for p in checked), "checked_until": checked[-1]["date"] if checked else None,
         "fix": {**fix, "cost_paise": cost},
         "scenario": scenario.model_dump(mode="json") if scenario else None,
         "snapshot_edits": edits,

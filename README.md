@@ -53,28 +53,10 @@ paid on Monday 18 January.
 Each answer is shown as enough only after the engine has been run again with it. `tests/test_sample_factory.py` checks these figures, and that the website works
 them out the same way.
 
-### An older worked example (the textile demo)
+Buyer D is also overdue (₹1,20,000), but that bill is not enough on its own, so Ripple lists it separately. Hold works because ₹2,10,000 comes in from Buyer B
+on 20 January. If every bill were paid on time, ₹5,450 would be left on 18 January; the forecast uses how late each buyer usually pays.
 
-The demo business, *Mahalakshmi Fabrics* (a synthetic textile maker, date pinned to 14 October 2026), has ₹2,30,000 in cash,
-₹7,86,000 to receive from 8 customers and ₹7,09,000 to pay 6 suppliers. The engine plays the next 90 days:
-
-- ₹40,000 of rent and wages go out on day 32.
-- On day 34 (Tue 17 Nov) a **₹3,52,000** payment to Sharma Yarn Mills falls due. Cash cannot cover it: the engine records it **blocked, short by ₹1,39,550**, and pays it on day 41, seven days late.
-- Meanwhile **Kaveri Boutique owes ₹1,45,000, 12 days overdue**, and by its history is expected to pay on day 41.
-
-Ripple then tests the ways out, each with a real engine run (the terms are [illustrative defaults](#fix-terms-are-illustrative-defaults)):
-
-| Option | Lowest net position after | Cost |
-| --- | --- | --- |
-| Ask Sharma Yarn Mills for a 10-day extension | +₹83,950 | none |
-| Draw ₹1,90,000 on the Canara Bank facility, repay 2 Jan | +₹48,950 | ₹4,313.57 interest and fee |
-| Pay Sharma Yarn Mills in two parts | +₹46,250 | none |
-| Ask Kaveri Boutique to pay early for a 2% discount | +₹2,550 | ₹2,900 discount |
-| Finance the Kaveri invoice (90% advance) | −₹9,050 (still short on day 34) | ₹2,545 fee |
-| Ask Anand Silk Emporium for a 30% deposit on SO-0111 | −₹1,07,550 (still short) | none |
-
-The Risk & Finance tab adds that, if customers keep paying as they have, about **11%** of 200 simulated futures run short
-within 30 days.
+An older made-up business is still in the code because many tests use it. It is not offered anywhere in the app.
 
 ---
 
@@ -89,9 +71,9 @@ All of this is built and covered by tests, except where marked experimental.
 | **Tally export** | Reads Bills Receivable, Bills Payable and Stock Summary (Excel or XML), previews first, and lists every row it did not understand. Not yet tested on a real factory's file. |
 | **Morning message** | Written at a set time (6:58 AM by default) in English, Kannada and Hindi. A person presses send. |
 | **CA desk** | A CA sees only the clients who added them, with warnings for old statements and use above drawing power. |
-| **Today** | One headline ("Cash runs short on Tue 17 Nov: ₹1,39,550 cannot be paid unless Kaveri Boutique pays ₹1,45,000"), cash now, to receive, to pay, runway, and a "Do today" list: chase, pay, order material. |
-| **Engine** | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline with a day scrubber and an Inspector; *Decisions* replays why the engine ran or blocked each event on each day. A what-if bar runs a scenario and shows the difference. |
-| **Book** | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. |
+| **Today** | Also: cash, to receive, to pay, and a "Do today" list. The buyer to chase for the limit comes first; bills that are overdue but not enough on their own are marked so. |
+| **Day by day** *(under Advanced)* | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline; *Decisions* shows why each thing happened or waited on each day. A what-if bar shows the difference. |
+| **The next 90 days** *(under Advanced)* | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. Fixes that keep the account inside the limit are listed first; the rest sit under "Helps, but not enough". |
 | **Khata** | Customers and suppliers with exposure, payment history, 45-day MSME clock and a party drawer. **Remind** opens a reminder in English, Tamil or Hindi with an Open in WhatsApp link; **Record payment**; CSV import. |
 | **Orders** | Sales and purchase orders through their stages, and **"Can I take this order?"**: add a hypothetical order and re-run the engine. |
 | **Inventory** | Materials, products, recipes (bill of materials with wastage), stock movements and what is short for confirmed orders. |
@@ -118,7 +100,7 @@ All of this is built and covered by tests, except where marked experimental.
 </tr>
 <tr>
 <td width="50%"><b>Ask Ripple</b><br><img src="docs/assets/screens/ask-ripple.png" alt="Ask Ripple"></td>
-<td width="50%"><b>On a phone, in Kannada (not yet checked by a fluent reader)</b><br><img src="docs/assets/screens/phone-kannada.png" alt="On a phone, in Kannada (not yet checked by a fluent reader)" width="260"></td>
+<td width="50%"><b>On a phone, in Kannada (accepted by the founder, not checked by an outside reader)</b><br><img src="docs/assets/screens/phone-kannada.png" alt="On a phone, in Kannada (accepted by the founder, not checked by an outside reader)" width="260"></td>
 </tr>
 </table>
 
@@ -418,7 +400,7 @@ Live variables only; see [.env.example](.env.example).
 | `ALLOWED_ORIGINS` | empty | Only if the frontend is on another origin |
 | `PUBLIC_BASE_URL` | empty | The public URL. Without it, link previews on WhatsApp and LinkedIn show no image; also used for the sitemap and Ripple Voice's webhook URL |
 | `RIPPLE_ENV` | unset | `production` makes the app treat itself as deployed (it also detects Railway, Render, Fly and Docker) |
-| `RISK_SAMPLES`, `RISK_DRIVER_SAMPLES`, `RISK_FIX_SAMPLES` | `200`, `30`, `100` | Monte Carlo sample counts |
+| `RISK_SAMPLES`, `RISK_DRIVER_SAMPLES` | `200`, `30` | Monte Carlo sample counts. A fix uses the same count and the same draws as today's forecast |
 | `RISK_PROCESSES`, `RISK_WORKERS` | `1`, `1` | Risk worker processes (0 = in the API process) and threads |
 | `MAX_SANDBOXES` | `400` | Cap on live demo copies |
 | `RIPPLE_TODAY` | real date | Pin "today" (the screenshots use `2026-10-14`) |
@@ -485,7 +467,7 @@ Ripple is at the **pre-pilot** stage. Honestly:
 - **Risk samples only customer receipts**, and needs at least 20 paid invoices.
 - **Ripple Voice is experimental** and has never been run against a live Bolna account.
 - **Single node.** SQLite, in-memory state, one worker; there are no real database migrations and no foreign keys.
-- **Four languages, not all of the app.** English, Hindi, Kannada and Tamil cover the five main places. Settings, Day by day, risk details, set-up, sign-in and the legal pages are in English. The Kannada, Hindi and Tamil are machine drafted and still need a fluent reader.
+- **Four languages, not all of the app.** English, Hindi, Kannada and Tamil cover the five main places. Settings, Day by day, risk details, set-up, sign-in and the legal pages are in English. They are machine drafted. The founder accepted the Kannada and Hindi on 22 December 2026; no outside reader has checked any of them.
 - **Tax references need a CA's check.** The text now cites Section 37(2)(g) of the Income-tax Act, 2025 (earlier Sec 43B(h) of the 1961 Act), and Guard cites s.269ST and s.40A(3). All are marked `TODO(CA): verify`.
 
 Open issues and bugs: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).

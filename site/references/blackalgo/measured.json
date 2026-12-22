@@ -1,0 +1,123 @@
+{
+ "url": "https://blackalgo.com/",
+ "height": 11783,
+ "libs": {
+  "gsap": false,
+  "scrollTrigger": false,
+  "lenis": false,
+  "canvas": 9,
+  "video": 7,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "15/1.47 300 TWKLausanne",
+   1728
+  ],
+  [
+   "14/1.43 300 TWKLausanne",
+   1264
+  ],
+  [
+   "12/1.67 300 TWKLausanne",
+   957
+  ],
+  [
+   "16/1.63 300 TWKLausanne",
+   883
+  ],
+  [
+   "10/1.6 500 GeistMono",
+   582
+  ],
+  [
+   "32/1.13 400 TWKLausanne",
+   370
+  ],
+  [
+   "13/1.54 350 TWKLausanne",
+   123
+  ],
+  [
+   "48/1.08 500 TWKLausanne",
+   123
+  ],
+  [
+   "15/1.47 350 TWKLausanne",
+   89
+  ],
+  [
+   "36/1.44 400 TWKLausanne",
+   45
+  ],
+  [
+   "64/1.06 500 TWKLausanne",
+   37
+  ],
+  [
+   "36/1.11 400 TWKLausanne",
+   17
+  ]
+ ],
+ "heads": [
+  "H1 64/1.06 500 ls normal TWKLausanne",
+  "H2 48/1.08 500 ls normal TWKLausanne"
+ ],
+ "sections": [
+  "495/67 m0",
+  "0/0 m-1",
+  "0/0 m-1",
+  "0/0 m-1",
+  "0/0 m-1",
+  "0/0 m-1",
+  "0/0 m-1",
+  "0/0 m-1",
+  "0/0 m-1"
+ ],
+ "radius": [],
+ "shadow": [
+  [
+   "rgba(158, 162, 253, 0.06) 0px 12px 20px 0px inset, rgba(88, 96, 249, 0.12) 0px 0px 20px 0px inset, rgba(158, 1",
+   60
+  ],
+  [
+   "rgba(238, 238, 247, 0.12) 0px 0.25px 0.25px 0px inset, rgba(221, 221, 250, 0.06) 0px 0px 8px 0px inset",
+   21
+  ],
+  [
+   "rgba(218, 214, 255, 0.12) 3px 3px 6px 0px, rgba(218, 214, 255, 0.08) 1px 1px 3px 0px",
+   19
+  ],
+  [
+   "rgba(235, 234, 251, 0.04) 0px 12px 24px 0px inset, rgba(235, 234, 251, 0.04) 0px 6px 12px 0px inset, rgba(235,",
+   9
+  ]
+ ],
+ "transitions": [
+  [
+   "0.1s ease-in-out",
+   332
+  ],
+  [
+   "0.2s cubic-bezier(0.6, 0.6, 0, 1)",
+   112
+  ],
+  [
+   "0.4s cubic-bezier(0.6, 0.6, 0, 1)",
+   61
+  ],
+  [
+   "0.1s cubic-bezier(0.6, 0.6, 0, 1)",
+   60
+  ],
+  [
+   "0.05s linear(1 0%, 0.5 14.2857%, 0.1 28.5714%, 1 42.8571%, 0.8 57.1429%, 0.2 71.4286%, 0.5 85.7143%, 0 100%)",
+   27
+  ],
+  [
+   "0.05s ease-in-out",
+   12
+  ]
+ ],
+ "animations": []
+}

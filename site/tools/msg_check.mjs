@@ -1,6 +1,6 @@
 // Contrast against real pixels in every state, then a keyboard-only run, for the 6:58 AM section
-import { chromium } from 'playwright'; import { pathToFileURL } from 'url';
-const b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] }), url = pathToFileURL(process.argv[2]).href + '#message';
+import { chromium } from 'playwright';
+const b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] }), url = process.argv[2] + '#message';
 await Promise.all([[1440, 900], [1365, 630], [390, 844], [820, 1180]].map(async ([w, h]) => {
   const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await p.goto(url); await p.waitForTimeout(900); let n = 0, worst = 99; const fails = [];
   for (const st of ['none', 'cash', 'chase', 'hold', 'kn', 'hi']) {

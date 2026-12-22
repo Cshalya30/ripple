@@ -1,0 +1,184 @@
+{
+ "url": "https://www.tervik.in/",
+ "height": 7738,
+ "libs": {
+  "gsap": false,
+  "scrollTrigger": false,
+  "lenis": false,
+  "canvas": 14,
+  "video": 0,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "18/1.63 400 Geist Sans",
+   636
+  ],
+  [
+   "11.5/1.65 400 Geist Mono",
+   516
+  ],
+  [
+   "15.5/1.63 400 Geist Sans",
+   455
+  ],
+  [
+   "36/1.25 400 Geist Sans",
+   385
+  ],
+  [
+   "15/1.63 400 Geist Sans",
+   331
+  ],
+  [
+   "15/1.9 400 Geist Mono",
+   294
+  ],
+  [
+   "11.5/n 400 Geist Mono",
+   272
+  ],
+  [
+   "11/n 400 Geist Mono",
+   197
+  ],
+  [
+   "10.5/n 400 Geist Mono",
+   195
+  ],
+  [
+   "2.9/n 500 Geist Mono",
+   187
+  ],
+  [
+   "12/n 400 Geist Sans",
+   182
+  ],
+  [
+   "13.5/1.6 400 Geist Sans",
+   156
+  ]
+ ],
+ "heads": [
+  "H1 57.6/1.08 400 ls -3.168px \"Geist Sans\"",
+  "H2 36/1.25 400 ls -0.9px \"Geist Sans\"",
+  "H3 17/NaN 400 ls -0.17px \"Geist Mono\"",
+  "H3 19/1.38 600 ls -0.475px -apple-system",
+  "H2 16/NaN 400 ls -0.48px \"Geist Sans\""
+ ],
+ "sections": [
+  "80/80 m0",
+  "88/56 m0",
+  "56/56 m0",
+  "56/56 m0",
+  "56/56 m0",
+  "56/56 m0",
+  "56/56 m0",
+  "40/40 m0",
+  "150/140 m0"
+ ],
+ "radius": [
+  [
+   "4px",
+   23
+  ],
+  [
+   "6px",
+   8
+  ],
+  [
+   "8px",
+   8
+  ],
+  [
+   "10px",
+   2
+  ],
+  [
+   "14px",
+   1
+  ],
+  [
+   "7px",
+   1
+  ],
+  [
+   "28px",
+   1
+  ]
+ ],
+ "shadow": [
+  [
+   "rgba(0, 0, 0, 0.6) 0px 24px 60px 0px",
+   7
+  ],
+  [
+   "rgba(0, 0, 0, 0.5) 0px 14px 40px 0px",
+   1
+  ],
+  [
+   "rgba(0, 0, 0, 0.2) 0px 1px 2px 0px",
+   1
+  ]
+ ],
+ "transitions": [
+  [
+   "0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+   47
+  ],
+  [
+   "0.2s ease",
+   36
+  ],
+  [
+   "0.15s ease",
+   13
+  ],
+  [
+   "0.35s ease",
+   7
+  ],
+  [
+   "0.3s ease",
+   7
+  ],
+  [
+   "0.8s ease",
+   6
+  ]
+ ],
+ "animations": [
+  [
+   "hiwScan 0.9s",
+   107
+  ],
+  [
+   "hiwDraw 0.9s",
+   71
+  ],
+  [
+   "hiwNodeIn 0.5s",
+   49
+  ],
+  [
+   "hiwFlagOn 0.6s",
+   14
+  ],
+  [
+   "hiwRise 1.2s",
+   14
+  ],
+  [
+   "charFadeBlur 0.6s",
+   7
+  ],
+  [
+   "hiwType 0.55s",
+   6
+  ],
+  [
+   "logoPanelIn 0.7s",
+   4
+  ]
+ ]
+}

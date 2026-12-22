@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Glyph, type GlyphName } from '../components/Glyph'
 import { Amount, Status } from '../components/ui'
-import { dayDate, percent, rupees, shortDate } from '../lib/format'
+import { onDay, dayDate, percent, rupees, shortDate } from '../lib/format'
 import { useUI } from '../lib/store'
 import type { EngineEvent, Network, RunPayload } from '../lib/types'
 import { alsoDelays, downstreamChain, REASON_TEXT, stateText, stateTone } from './model'
@@ -24,7 +24,7 @@ export function Inspector({ run, network, drivers }: { run: RunPayload; network?
         {party.days_overdue > 0 && <KV k="Overdue"><Status tone="attn">{party.days_overdue} days</Status></KV>}
         {party.kind === 'CUSTOMER' && party.risk && (
           <>
-            <KV k="Delay used by risk"><span className="mono">P50 {party.risk.p50_days} · P90 {party.risk.p90_days}d</span></KV>
+            <KV k="Usual delay">{party.risk.p50_days} days, 1 time in 10 {party.risk.p90_days} or more</KV>
             {drivers[party.id] !== undefined && <KV k="Share of risk"><span className="mono">{percent(drivers[party.id])}</span></KV>}
             {party.risk.no_history && <p className="small muted">No payment history: other customers' average is used.</p>}
           </>
@@ -47,7 +47,7 @@ export function Inspector({ run, network, drivers }: { run: RunPayload; network?
   return (
     <div className="small muted">
       <div className="label">Inspector</div>
-      <p>Select a party or an event to see what the engine did with it, and why.</p>
+      <p>Select a party or an event to see what happens to it, and why.</p>
       <p>Blocked events have a hatched waiting bar in Flow. Press <span className="kbd">N</span> to jump to the next issue, <span className="kbd">←</span> <span className="kbd">→</span> to move a day.</p>
       <EngineFacts run={run} />
     </div>
@@ -59,10 +59,10 @@ function EngineFacts({ run }: { run: RunPayload }) {
     <div style={{ marginTop: 16 }}>
       <KV k="Events">{run.event_count}</KV>
       <KV k="Missed commitments">{s.missed_commitment_count}</KV>
-      <KV k="First shortfall">{s.first_shortfall ? `D${s.first_shortfall.day} · ${rupees(-s.first_shortfall.shortfall_paise)}` : 'none'}</KV>
+      <KV k="First shortfall">{s.first_shortfall ? `${onDay(s.first_shortfall.day)} · ${rupees(-s.first_shortfall.shortfall_paise)}` : 'none'}</KV>
       <KV k="Can spend at the end">{rupees(s.closing_cash_paise)}</KV>
       <details style={{ marginTop: 12 }}>
-        <summary style={{ cursor: 'pointer' }}>Engine assumptions ({run.assumptions.length})</summary>
+        <summary style={{ cursor: 'pointer' }}>What this assumes ({run.assumptions.length})</summary>
         <ul style={{ paddingLeft: 16 }}>{run.assumptions.slice(0, 12).map((a) => <li key={a} className="micro">{a}</li>)}</ul>
       </details>
     </div>
@@ -72,7 +72,7 @@ function EngineFacts({ run }: { run: RunPayload }) {
 function EventInspector({ e, run, byId }: { e: EngineEvent; run: RunPayload; byId: Map<string, EngineEvent> }) {
   const ui = useUI()
   const navigate = useNavigate()
-  const day = (d: number | null) => (d === null ? '·' : `D${d} · ${dayDate(run.series[Math.min(d, run.series.length - 1)]?.date)}`)
+  const day = (d: number | null) => (d === null ? '·' : dayDate(run.series[Math.min(d, run.series.length - 1)]?.date))
   const resourceWaits = e.waits.filter((w) => w.code === 'INSUFFICIENT_CASH' || w.code === 'INSUFFICIENT_INVENTORY')
   const downstream = downstreamChain(e.id, byId)
   const also = alsoDelays(e.id, run.events, byId)
@@ -86,7 +86,7 @@ function EventInspector({ e, run, byId }: { e: EngineEvent; run: RunPayload; byI
       <p className="small muted" style={{ margin: '2px 0 12px' }}>{e.detail}</p>
       {e.due_day !== null && <KV k="Due">{day(e.due_day)}</KV>}
       <KV k="Earliest">{day(e.earliest_day)}</KV>
-      <KV k="Executed">{e.executed_day !== null ? <>{day(e.executed_day)}{e.lateness_days ? <span className="amt-out"> (+{e.lateness_days}d late)</span> : ''}</> : <span className="amt-out">not within the forecast</span>}</KV>
+      <KV k="Happens on">{e.executed_day !== null ? <>{day(e.executed_day)}{e.lateness_days ? <span className="amt-out"> (+{e.lateness_days}d late)</span> : ''}</> : <span className="amt-out">not within the forecast</span>}</KV>
       {e.amount_paise ? <KV k="Amount"><Amount paise={e.amount_paise} direction={e.direction} /></KV> : null}
 
       {resourceWaits.length > 0 && (
@@ -94,7 +94,7 @@ function EventInspector({ e, run, byId }: { e: EngineEvent; run: RunPayload; byI
           <div className="label" style={{ marginTop: 16 }}>Why it waited</div>
           {resourceWaits.map((w, i) => (
             <div key={i} className="small" style={{ padding: '6px 0', borderBottom: '1px solid var(--rule)' }}>
-              <span className="mono">D{w.from_day}{w.to_day !== w.from_day ? ` to D${w.to_day}` : ''}</span> {REASON_TEXT[w.code]}
+              <span className="mono">{onDay(w.from_day)}{w.to_day !== w.from_day ? ` to ${onDay(w.to_day)}` : ''}</span> {REASON_TEXT[w.code]}
               {w.code === 'INSUFFICIENT_CASH' && (
                 <div className="mono micro amt-out">need {rupees(w.first_details.required_paise)} · have {rupees(w.first_details.available_paise)} · short {rupees(w.first_details.shortfall_paise)}</div>
               )}
@@ -131,7 +131,7 @@ function EventInspector({ e, run, byId }: { e: EngineEvent; run: RunPayload; byI
             return (
               <p key={a.id} className="small" style={{ margin: '4px 0' }}>
                 <button className="btn-quiet small" style={{ border: 0, background: 'none', padding: 0, cursor: 'pointer', color: 'inherit' }} onClick={() => ui.selectEvent(a.id)}>{a.order_id}</button>
-                {a.party_name ? ` for ${a.party_name}` : ''}, waiting for the same {materialName(run, w.first_details.material_id).toLowerCase()}: starts D{a.executed_day ?? '·'}, {(a.executed_day ?? w.to_day) - w.from_day} days after it was ready to.
+                {a.party_name ? ` for ${a.party_name}` : ''}, waiting for the same {materialName(run, w.first_details.material_id).toLowerCase()}: starts {onDay(a.executed_day ?? '·')}, {(a.executed_day ?? w.to_day) - w.from_day} days after it was ready to.
                 <span className="sub">No link to this party except the shared stock pool.</span>
               </p>
             )
@@ -156,10 +156,10 @@ function EventInspector({ e, run, byId }: { e: EngineEvent; run: RunPayload; byI
 
 function ExecutedAfter({ e, run }: { e: EngineEvent; run: RunPayload }) {
   const before = run.events.filter((x) => x.executed_day === e.executed_day && x.direction === 'IN' && x.id !== e.id)
-  if (!before.length) return <p className="small" style={{ margin: '6px 0' }}><span className="mono">D{e.executed_day}</span> executed</p>
+  if (!before.length) return <p className="small" style={{ margin: '6px 0' }}><span className="mono">{onDay(e.executed_day)}</span> happens</p>
   return (
     <p className="small" style={{ margin: '6px 0' }}>
-      <span className="mono">D{e.executed_day}</span> executed after {before.map((b) => `${b.party_name ?? b.label} ${rupees(b.amount_paise ?? 0, { sign: true })}`).join(', ')}
+      <span className="mono">{onDay(e.executed_day)}</span> happens after {before.map((b) => `${b.party_name ?? b.label} ${rupees(b.amount_paise ?? 0, { sign: true })}`).join(', ')}
     </p>
   )
 }
@@ -202,9 +202,9 @@ export function EventTable({ run }: { run: RunPayload }) {
                 <td className="micro faint">{e.type.replace(/_/g, ' ').toLowerCase()}</td>
                 <td className="small">{e.party_name ?? '·'}</td>
                 <td className="mono small">{e.order_id ?? '·'}</td>
-                <td className="mono small">{e.earliest_day !== null ? `D${e.earliest_day}` : '·'}</td>
+                <td className="mono small">{e.earliest_day !== null ? `${onDay(e.earliest_day)}` : '·'}</td>
                 <td className="mono small">{e.due_date ? shortDate(e.due_date) : '·'}</td>
-                <td className="mono small">{e.executed_day !== null ? `D${e.executed_day}` : '·'}</td>
+                <td className="mono small">{e.executed_day !== null ? `${onDay(e.executed_day)}` : '·'}</td>
                 <td className="mono small">{e.lateness_days ? `+${e.lateness_days}d` : '·'}</td>
                 <td><Status tone={stateTone(e)}>{stateText(e, byId).split(':')[0]}</Status></td>
                 <td className="small">{reason ? REASON_TEXT[reason.code] : '·'}</td>

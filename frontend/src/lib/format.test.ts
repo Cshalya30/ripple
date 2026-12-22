@@ -44,7 +44,7 @@ describe('dates', () => {
   it('adds and counts days in UTC without drift', () => {
     expect(addDays('2026-10-14', 34)).toBe('2026-11-17')
     expect(daysBetween('2026-10-14', '2026-11-24')).toBe(41)
-    expect(shortDate('2026-11-17')).toBe('17 Nov')
+    expect(shortDate('2026-11-17')).toBe('17\u00a0Nov')
   })
 })
 

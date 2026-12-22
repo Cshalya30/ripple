@@ -16,7 +16,6 @@ os.environ.pop("TRUST_PROXY", None)
 os.environ.pop("TRUSTED_PROXY_HOPS", None)
 os.environ.setdefault("RISK_SAMPLES", "40")
 os.environ.setdefault("RISK_DRIVER_SAMPLES", "10")
-os.environ.setdefault("RISK_FIX_SAMPLES", "20")
 os.environ.setdefault("RISK_PROCESSES", "0")
 os.environ.setdefault("RISK_WORKERS", "8")
 

@@ -64,17 +64,17 @@ The demo makes at most 6 fresh copies a minute. If it says to wait, wait a minut
 ## What is sample
 
 - Sample factory, its buyers, supplier, orders and every figure in it.
-- The three clients on the sample CA desk, and Mahalakshmi Fabrics.
+- The three clients on the sample CA desk.
 - The three Tally files, made by `backend/app/records/tally_samples.py`. They were built from Tally's published layouts, not taken from a real company.
 
 ## What is not proven or not built
 
 - **Not yet tested on a real factory's file.** This is the biggest open question.
-- The Kannada and Hindi words, on the signs, on the website and in the app, have not been checked by a fluent reader.
+- The Kannada and Hindi words, on the signs, on the website and in the app, were accepted by the founder on 22 December 2026, not checked by an outside reader. The Tamil in the app has not been checked by anyone.
 - No CA has checked the stock statement format or the drawing power sum. Banks differ, so the margins are settings.
 - Nothing is sent on WhatsApp by itself. See `docs/WHATSAPP_API.md` for what the official API needs and costs.
 - No live connection to Tally. A person exports the files.
-- **Join the pilot** is hidden, because there is no WhatsApp number yet. To show it, put the number in `site/site/index.html` at `const WHATSAPP=''`, digits only with the country code.
+- **Join the pilot** is hidden, because there is no WhatsApp number yet. To show it, put the number in `site/web/src/config.ts` at `WHATSAPP`, digits only with the country code.
 - Not put on the internet. It runs on this laptop.
 - No users, partners or pilots yet.
 

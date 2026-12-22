@@ -1,6 +1,6 @@
 # The forked signs
 
-Rendered on 22 December 2026 and on the page now, for desktop and phone. **The Kannada and Hindi words on them have not been checked by a fluent reader.** If a word changes, follow the steps at the end and render again (about 25 minutes on this laptop at 48 samples).
+Rendered on 22 December 2026 and on the page now, for desktop and phone. **The Kannada and Hindi words on them were accepted by the founder on 22 December 2026, not checked by an outside reader.** If a word changes, follow the steps at the end and render again (about 25 minutes on this laptop at 48 samples).
 
 - New artwork: `3d/textures_own/board_1..4.png`. The first set is kept in `3d/textures_own/first_set/`.
 - New layout: `3d/scripts/scene_home.py`. Sign 2 forks to sign 3 (wait) and sign 4 (buy).

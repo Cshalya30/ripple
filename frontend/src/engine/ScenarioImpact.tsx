@@ -1,7 +1,7 @@
 import { ArrowRightIcon, CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from '../lib/api'
-import { percent, rupees, shortDate } from '../lib/format'
+import { onDay, percent, rupees, shortDate } from '../lib/format'
 import { useRisk } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { ChanceAfter, Evaluation, RunPayload } from '../lib/types'
@@ -99,8 +99,8 @@ export function ScenarioImpact({ baseline }: { baseline: RunPayload }) {
         <>
           <div className="impact-cards">
             <Card title="Lowest point" before={rupees(lowBefore)} after={rupees(lowAfter)} verdict={verdictOf(lowBefore, lowAfter, true)}
-              sub={e.dip_after_day !== null && e.dip_after_day !== undefined ? `D${e.dip_after_day}` : undefined} />
-            <Card title="First shortfall" before={shortBefore ? `D${shortBefore.day}` : 'none'} after={shortAfter ? `D${shortAfter.day}` : 'none'}
+              sub={e.dip_after_day !== null && e.dip_after_day !== undefined ? `${onDay(e.dip_after_day)}` : undefined} />
+            <Card title="First shortfall" before={shortBefore ? `${onDay(shortBefore.day)}` : 'none'} after={shortAfter ? `${onDay(shortAfter.day)}` : 'none'}
               verdict={verdictOf(shortBefore ? shortBefore.day : Infinity, shortAfter ? shortAfter.day : Infinity, true)} />
             <Card title="Late orders" before={lateBefore} after={lateAfter} verdict={verdictOf(lateBefore, lateAfter, false)} />
             <Card title="Payments missed" before={missedBefore} after={missedAfter} verdict={verdictOf(missedBefore, missedAfter, false)} />

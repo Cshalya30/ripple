@@ -1,0 +1,160 @@
+{
+ "url": "https://stripe.com/in",
+ "height": 14810,
+ "libs": {
+  "gsap": false,
+  "scrollTrigger": false,
+  "lenis": false,
+  "canvas": 2,
+  "video": 0,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "16/1.4 300 sohne-var",
+   2376
+  ],
+  [
+   "22/1.1 300 sohne-var",
+   1870
+  ],
+  [
+   "26/1.12 300 sohne-var",
+   1798
+  ],
+  [
+   "16/1.25 300 sohne-var",
+   1129
+  ],
+  [
+   "18/1.4 300 sohne-var",
+   568
+  ],
+  [
+   "10/n 300 sohne-var",
+   504
+  ],
+  [
+   "32/1.1 300 sohne-var",
+   502
+  ],
+  [
+   "16/n 400 sohne-var",
+   455
+  ],
+  [
+   "10/n 400 sohne-var",
+   413
+  ],
+  [
+   "11/1.45 300 sohne-var",
+   380
+  ],
+  [
+   "16/1.4 400 sohne-var",
+   375
+  ],
+  [
+   "48/1.15 300 sohne-var",
+   344
+  ]
+ ],
+ "heads": [
+  "H1 48/1.15 300 ls -0.96px sohne-var",
+  "H2 32/1.1 300 ls -0.64px sohne-var",
+  "H3 26/1.12 300 ls -0.26px sohne-var",
+  "H2 56/1.03 300 ls -1.4px sohne-var",
+  "H3 22/1.1 300 ls -0.22px sohne-var"
+ ],
+ "sections": [
+  "0/0 m-40"
+ ],
+ "radius": [
+  [
+   "6px",
+   72
+  ],
+  [
+   "4px",
+   46
+  ],
+  [
+   "5px",
+   6
+  ],
+  [
+   "100%",
+   4
+  ],
+  [
+   "8px",
+   4
+  ],
+  [
+   "10px",
+   1
+  ]
+ ],
+ "shadow": [
+  [
+   "rgba(50, 50, 93, 0.25) 0px 30px 45px -30px, rgba(0, 0, 0, 0.1) 0px 18px 36px -18px",
+   4
+  ],
+  [
+   "rgba(23, 23, 23, 0.08) 0px 15px 35px 0px",
+   3
+  ],
+  [
+   "rgba(23, 23, 23, 0.06) 0px 3px 6px 0px",
+   3
+  ],
+  [
+   "rgba(0, 0, 0, 0.1) 0px 2px 5px 0px",
+   3
+  ]
+ ],
+ "transitions": [
+  [
+   "0.3s cubic-bezier(0.25, 1, 0.5, 1)",
+   453
+  ],
+  [
+   "0.8s cubic-bezier(0.165, 0.84, 0.44, 1)",
+   58
+  ],
+  [
+   "0.15s linear",
+   36
+  ],
+  [
+   "0.4s cubic-bezier(0.3, 0, 0.2, 1)",
+   16
+  ],
+  [
+   "0.12s ease",
+   16
+  ],
+  [
+   "0.24s cubic-bezier(0.45, 0.05, 0.55, 0.95)",
+   12
+  ]
+ ],
+ "animations": [
+  [
+   "book-of-the-week-fade-in 0.5s",
+   2
+  ],
+  [
+   "detect-scroll auto",
+   1
+  ],
+  [
+   "radar-bento-spinner 0.6s",
+   1
+  ],
+  [
+   "radar-bento-gradient-move auto",
+   1
+  ]
+ ]
+}

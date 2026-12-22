@@ -27,13 +27,13 @@ LANG_NAMES = {"en": "English", "ta": "Tamil", "hi": "Hindi", "te": "Telugu", "kn
 TEMPLATE_LANGS = ("en", "ta", "hi", "kn")  # languages with a written fallback answer; the AI service can answer in all of LANG_NAMES
 
 GLOSSARY = {
-    "blocked": "Blocked means the engine could not run an event on a day because cash or material was short. The engine tries again the next day.",
+    "blocked": "Blocked means something could not happen on its day because cash or material was short. Ripple tries it again on the next day.",
     "runway": "Runway is the number of days until the first day a due payment cannot be made.",
     "buffer": "The safety buffer is the cash you want to keep aside. A buffer breach is the first day your net position goes below it.",
     "net position": "Net position is cash balance minus payments that are due but not yet made. It can go below zero; cash itself cannot.",
     "shortfall": "A shortfall is a day when net position is below zero: a payment that is due cannot be made.",
     "exposure": "Exposure is one party's share of everything you owe (suppliers) or are owed (customers).",
-    "p50": "P50 is the middle value across the simulated futures: half are better, half are worse. P10 and P90 bound the middle 80%.",
+    "p50": "The middle future: half of the simulated futures are better and half are worse. The shaded range holds the middle 8 in 10.",
     "waiting": "Waiting means an event depends on another event that has not happened yet, for example a payment that waits for goods to arrive.",
     "recipe": "A recipe (bill of materials) lists the material and quantity each finished piece needs, including wastage.",
     "section 15": "Section 15 of the MSMED Act, 2006 says a buyer must pay a registered micro or small supplier within the agreed period, at most 45 days.",
@@ -54,7 +54,7 @@ class Context:
 
     def day_label(self, day: int) -> str:
         d = self.start + timedelta(days=day)
-        return f"{d.strftime('%a')} {human_date(d, 'en')} (D{day})"
+        return f"{d.strftime('%a')} {human_date(d, 'en')}"
 
 
 # ---------------------------------------------------------------- tools
@@ -156,7 +156,7 @@ def tool_explain_day(ctx: Context, day: int | str = 0, **_: Any) -> dict[str, An
     opening = balances[day - 1].cash_paise if day > 0 else ctx.run.built.snapshot.opening_available_paise
     ctx.actions.append({"type": "open_view", "screen": "engine", "view": "decisions", "day": day})
     return {"day": ctx.day_label(day), "opening_cash": rupees(opening), "closing_cash": rupees(balances[day].cash_paise),
-            "policy": "Each day the engine brings money and goods in first, moves goods second, and pays out last; inside each step it goes by order priority, event priority, due date.",
+            "policy": "Each day Ripple brings money and goods in first, moves goods second, and pays out last; inside each step it goes by order priority, then due date.",
             "log": [r for r in rows if r["outcome"] != "not_eligible"][:14]}
 
 
@@ -304,6 +304,10 @@ def tool_list_due(ctx: Context, days: int = 7, **_: Any) -> dict[str, Any]:
 
 
 def _action_text(action: dict[str, Any]) -> str:
+    if action["kind"] == "CHASE" and action["for_limit"]:
+        return f"Chase {action['party_name']} for {rupees(action['amount_paise'])} ({action['invoice_number']}). You need it by {human_date(action['need_by'])}, and it keeps you inside the limit"
+    if action["kind"] == "CHASE" and action["enough"] is False:
+        return f"Overdue, but not enough on its own: {action['party_name']}, {rupees(action['amount_paise'])}, {action['days_overdue']} days overdue"
     if action["kind"] == "CHASE":
         return f"Chase {action['party_name']} for {rupees(action['amount_paise'])}, {action['days_overdue']} days overdue"
     if action["kind"] == "PAY":
@@ -344,10 +348,11 @@ def tool_list_fixes(ctx: Context, **_: Any) -> dict[str, Any]:
     out = []
     for fix in fixes_service.candidates(ctx.run):
         evaluation = fixes_service.evaluate(ctx.run, fix)
-        out.append({"option": fix["title"], "lowest_net_position_after": rupees(evaluation["dip_after_paise"]),
+        out.append({"enough_on_its_own": evaluation["enough"], "option": fix["title"], "lowest_net_position_after": rupees(evaluation["dip_after_paise"]),
                     "still_short": evaluation["first_shortfall_after"] is not None,
                     "cost": rupees(evaluation["fix"]["cost_paise"]) if evaluation["fix"]["cost_paise"] else "none"})
     ctx.actions.append({"type": "open_view", "screen": "book", "section": "fixes"})
+    out.sort(key=lambda o: not o["enough_on_its_own"])
     return {"options": out}
 
 
@@ -390,7 +395,7 @@ TOOLS: dict[str, tuple[Callable[..., dict[str, Any]], str, dict[str, Any]]] = {
     "get_guard": (tool_get_guard, "How much is safe to spend, suspicious entries in the books, and the books check.", {}),
     "top_owed": (tool_top_owed, "Which customers owe the most and how much is overdue.", {}),
     "get_party": (tool_get_party, "A supplier or customer: balance, open bills, payment habit.", {"name": {"type": "string"}}),
-    "list_due": (tool_list_due, "Bills to pay and money to collect in the next N days, and today's actions.", {"days": {"type": "integer"}}),
+    "list_due": (tool_list_due, "Who to chase and what to do today, plus bills to pay and money to collect in the next N days. For who to chase, use do_today: its first line is the buyer who fixes the bad day.", {"days": {"type": "integer"}}),
     "run_scenario": (tool_run_scenario, "What if a customer pays on a different date.", {"party": {"type": "string"}, "pays_on": {"type": "string", "description": "YYYY-MM-DD"}}),
     "list_fixes": (tool_list_fixes, "Ways to close the cash gap with their effect and cost.", {}),
     "draft_message": (tool_draft_message, "Prepare a WhatsApp message draft for the owner to review.", {"party": {"type": "string"}, "intent": {"type": "string", "enum": ["reminder", "early_discount", "extension", "instalment", "deposit"]}, "tone": {"type": "string", "enum": ["polite", "firm"]}}),
@@ -617,7 +622,7 @@ def fallback(ctx: Context, message: str, reason: str) -> dict[str, Any]:
             reply = "\n".join([b["forecast"], *(f"- {w}" for w in b["ways_out"]), b["summary"]])
     elif any(w in text for w in ("fix", "option", "what can i do", "solve", "தீர்வு", "समाधान", "उपाय", "ಪರಿಹಾರ")) and ctx.role != "SUPERVISOR":
         r = use("list_fixes")
-        reply = "\n".join(f"- {o['option']}: lowest point after {o['lowest_net_position_after']}, cost {o['cost']}" for o in r["options"]) or "Nothing needs fixing in the forecast."
+        reply = "\n".join(f"- {'' if o['enough_on_its_own'] else 'Helps, but not enough: '}{o['option']}: lowest point after {o['lowest_net_position_after']}, cost {o['cost']}" for o in r["options"]) or "Nothing needs fixing in the forecast."
     elif any(w in text for w in ("chase", "who to", "today", "due", "யாரிட", "किससे", "आज", "இன்று", "ಯಾರಿಂದ", "ಇಂದು")) and ctx.role != "SUPERVISOR":
         r = use("list_due", days=7)
         reply = "\n".join(f"- {a}" for a in r["do_today"]) or "Nothing urgent today."

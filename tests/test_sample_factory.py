@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
@@ -12,7 +11,7 @@ from unittest.mock import patch
 import support  # noqa: F401
 
 from backend.app.core.db import tx
-from backend.app.records.sample_factory import STORY_DAY, seed_sample_factory
+from backend.app.records.sample_factory import MATERIALS, OWED_TO_US, STORY_DAY, SUPPLIERS, WE_OWE, seed_sample_factory
 from backend.app.services import bank, runs
 from backend.app.simulation.schemas import Scenario
 
@@ -20,12 +19,10 @@ R = 100
 
 
 def site_model():
-    """The sum on the website, read out of its own source so the two cannot drift apart."""
-    text = (Path(__file__).resolve().parents[1] / "site" / "site" / "index.html").read_text(encoding="utf-8")
-    line = re.search(r"const LIMIT=(\d+),LOT=(\d+),DUE=(\d+),BUY=(\d+),OTHER=\{([^}]*)\}", text)
-    limit, lot, due, buy = (int(v) for v in line.groups()[:4])
-    other = {int(k): int(v) for k, v in (pair.split(":") for pair in line.group(5).split(","))}
-    start = int(re.search(r"let u=(\d+);return DAYS", text).group(1))
+    """The sum on the website, worked out from the website's own figures so the two cannot drift apart."""
+    f = json.loads((Path(__file__).resolve().parents[1] / "site" / "web" / "src" / "data" / "factory.json").read_text(encoding="utf-8"))
+    limit, lot, due, buy, start = (f[k] for k in ("limit", "lot", "due", "buy", "start"))
+    other = {int(k): v for k, v in f["other"].items()}
 
     def used(amount, late, bought=buy):
         u, out = start, {}
@@ -116,6 +113,23 @@ class SampleFactory(unittest.TestCase):
         event = next(e for e in self.base.built.snapshot.events if e.id == "receipt-inv-0231")
         self.assertEqual(event.earliest_date, STORY_DAY + timedelta(days=13))
         self.assertIn("usually pays 12 days late", json.dumps(event.assumptions))
+
+    def test_the_three_report_rows_on_the_website_are_rows_in_the_sample_books(self):
+        site = json.loads((Path(__file__).resolve().parents[1] / "site" / "web" / "src" / "data" / "factory.json").read_text(encoding="utf-8"))
+        owed, owe, stock = site["reports"]
+        inv = next(b for b in OWED_TO_US if b[0] == owed["row"].split("bill ")[1])
+        self.assertEqual((owed["row"].split(",")[0], owed["amount"], owed["day"]), (f"Buyer {inv[1].upper()}", inv[2], STORY_DAY.day + inv[4]))
+        bill = next(b for b in WE_OWE if b[0] == owe["row"].split("bill ")[1])
+        supplier = next(s[1] for s in SUPPLIERS if s[0] == bill[1])
+        self.assertEqual((owe["row"].split(",")[0], owe["amount"], owe["day"]), (supplier, bill[2], STORY_DAY.day + bill[4]))
+        name, qty = stock["row"].rsplit(", ", 1)[0], int(stock["row"].rsplit(", ", 1)[1].removesuffix(" kg").replace(",", ""))
+        steel = next(m for m in MATERIALS if m[2] == name)
+        self.assertEqual((steel[8], stock["amount"]), (qty, steel[7] * steel[8]))
+
+    def test_waiting_works_because_2_10_000_comes_in_on_20_january(self):
+        site = json.loads((Path(__file__).resolve().parents[1] / "site" / "web" / "src" / "data" / "factory.json").read_text(encoding="utf-8"))
+        due_that_day = sum(b[2] for b in OWED_TO_US if STORY_DAY.day + b[4] == 20)
+        self.assertEqual((due_that_day, -site["other"]["20"]), (2_10_000, 2_10_000))
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "frontend"
+SITE = ROOT / "site" / "web"
 VENV = ROOT / ".venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 STORY_DAY = "2027-01-14"
@@ -50,20 +51,25 @@ def set_up() -> None:
             subprocess.run([str(PYTHON), "-m", "pip", "install", "-q", "-r", str(needs)], check=True)
         stamp.touch()
 
-    built = WEB / "dist" / "index.html"
-    if built.exists() and built.stat().st_mtime >= max(newest(WEB / "src"), newest(WEB / "public"), (WEB / "index.html").stat().st_mtime):
+    build(WEB, "screens", WEB / "index.html")
+    build(SITE, "website", SITE / "astro.config.mjs")
+
+
+def build(folder: Path, name: str, entry: Path) -> None:
+    built = folder / "dist" / "index.html"
+    if built.exists() and built.stat().st_mtime >= max(newest(folder / "src"), newest(folder / "public"), entry.stat().st_mtime):
         return
     npm = shutil.which("npm")
     if not npm:
         if built.exists():
-            say("Node.js is not installed, so the last built screens are used.")
+            say(f"Node.js is not installed, so the last build of the {name} is used.")
             return
-        sys.exit("Node.js is needed once, to build the screens. Install it from https://nodejs.org and run this again.")
-    if not (WEB / "node_modules").exists():
-        say("Installing the screen packages (first run only)...")
-        subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=WEB, check=True)
-    say("Building the screens...")
-    subprocess.run([npm, "run", "build", "--silent"], cwd=WEB, check=True)
+        sys.exit(f"Node.js is needed once, to build the {name}. Install it from https://nodejs.org and run this again.")
+    if not (folder / "node_modules").exists():
+        say(f"Installing the packages for the {name} (first run only)...")
+        subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=folder, env=dict(os.environ, ASTRO_TELEMETRY_DISABLED="1"), check=True)
+    say(f"Building the {name}...")
+    subprocess.run([npm, "run", "build", "--silent"], cwd=folder, env=dict(os.environ, ASTRO_TELEMETRY_DISABLED="1"), check=True)
 
 
 def free_port(first: int) -> int:
@@ -113,7 +119,7 @@ def main() -> int:
     port = free_port(8000)
     app = subprocess.Popen([str(PYTHON), "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"], cwd=ROOT, env=env)
     site_port = free_port(port + 1)
-    site = Site(("127.0.0.1", site_port), functools.partial(Quiet, directory=str(ROOT / "site" / "site")))
+    site = Site(("127.0.0.1", site_port), functools.partial(Quiet, directory=str(SITE / "dist")))
     threading.Thread(target=site.serve_forever, daemon=True).start()
     app_url, site_url = f"http://localhost:{port}/app", f"http://localhost:{site_port}"
     try:

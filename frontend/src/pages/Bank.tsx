@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LimitChart } from '../components/LimitChart'
 import { Statements } from '../components/Statements'
-import { ConfirmButton, Dialog, ErrorNote, Section, Skeleton, Status } from '../components/ui'
+import { ConfirmButton, Dialog, ErrorNote, Section, Seg, Skeleton, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
-import { dayDate, rupees, shortDate } from '../lib/format'
+import { dayDate, longDate, rupees, shortDate } from '../lib/format'
 import { useBank, useCaAccess, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { BankAccount, BankData, Me } from '../lib/types'
@@ -64,8 +64,13 @@ function YourCa() {
 function Limit({ data, account: a, onEdit }: { data: BankData; account: BankAccount; onEdit: () => void }) {
   const { t } = useTranslation()
   const [table, setTable] = useState(false)
+  const [onTime, setOnTime] = useState(false)
   const f = data.forecast
-  const days = data.days.slice(0, Math.max(30, Math.min(data.days.length, (f?.first_day_over?.day ?? 0) + 10)))
+  const length = Math.max(30, Math.min(data.days.length, (f?.first_day_over?.day ?? 0) + 10))
+  const punctual = data.days_on_time?.slice(0, length)
+  const picked = pickDays(data, onTime)
+  const days = picked.days.slice(0, length)
+  const heading = t(picked.heading)
   const answer = f?.first_day_over
     ? t('bank.breaks', { date: dayDate(f.first_day_over.date), over: rupees(f.first_day_over.over_paise) })
     : t('bank.holds', { days: data.days.length })
@@ -88,7 +93,13 @@ function Limit({ data, account: a, onEdit }: { data: BankData; account: BankAcco
         <div><dt>{t('bank.rate')}</dt><dd>{t('bank.perYear', { rate: a.annual_rate_bps / 100 })}</dd></div>
       </dl>
       <button className="btn btn-secondary" onClick={onEdit}>{t('bank.change')}</button>
-      <Section title={t('bank.daily')} aside={<button className="btn btn-sm btn-quiet" onClick={() => setTable(!table)}>{table ? t('bank.showChart') : t('bank.showDays')}</button>}>
+      <Section title={heading} aside={<button className="btn btn-sm btn-quiet" onClick={() => setTable(!table)}>{table ? t('bank.showChart') : t('bank.showDays')}</button>}>
+        {punctual && (
+          <div className="chart-pick">
+            <Seg label={heading} value={onTime ? 'time' : 'usual'} onChange={(v) => setOnTime(v === 'time')}
+              options={[{ value: 'usual', label: t('bank.payUsual') }, { value: 'time', label: t('bank.payOnTime') }]} />
+          </div>
+        )}
         {table ? (
           <div className="table-wrap">
             <table className="table">
@@ -99,11 +110,26 @@ function Limit({ data, account: a, onEdit }: { data: BankData; account: BankAcco
               ))}</tbody>
             </table>
           </div>
-        ) : <LimitChart days={days} label={t('bank.chartAria', { limit: rupees(a.usable_limit_paise), days: days.length, answer })} />}
+        ) : <LimitChart days={days} label={`${heading}. ${t('bank.chartAria', { limit: rupees(a.usable_limit_paise), days: days.length, answer: onTime && punctual ? promise(punctual, t) : answer })}`} />}
+        {punctual && <p>{promise(punctual, t)}</p>}
         {interest > 0 && <p className="small muted">{t('bank.interestNote', { amount: rupees(interest) })}</p>}
       </Section>
     </>
   )
+}
+
+/** The heading and the line come from the same run, together, so one can never describe the other's data. */
+export function pickDays(data: Pick<BankData, 'days' | 'days_on_time'>, onTime: boolean) {
+  if (!data.days_on_time) return { heading: 'bank.daily' as const, days: data.days }
+  return onTime ? { heading: 'bank.daily' as const, days: data.days_on_time } : { heading: 'bank.dailyUsual' as const, days: data.days }
+}
+
+/** What the same days look like if every bill is paid on its due date. */
+function promise(days: BankData['days'], t: ReturnType<typeof useTranslation>['t']): string {
+  const first = days.find((d) => d.room_paise! < 0)
+  if (first) return t('bank.onTimeBreaks', { date: longDate(first.date), over: rupees(-first.room_paise!) })
+  const low = days.reduce((a, b) => (b.room_paise! < a.room_paise! ? b : a))
+  return t('bank.onTimeHolds', { date: longDate(low.date), room: rupees(low.room_paise) })
 }
 
 /** How full the limit is right now. */

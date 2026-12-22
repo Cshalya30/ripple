@@ -1,0 +1,638 @@
+{
+  "url": "https://ugly.cash/",
+  "extractedAt": "2026-12-22T12:33:24.879Z",
+  "siteName": null,
+  "logo": null,
+  "favicons": [
+    {
+      "type": "icon",
+      "url": "https://framerusercontent.com/images/ZVmPwuVijh7Ml397saaumA8I4.svg",
+      "sizes": null
+    },
+    {
+      "type": "icon",
+      "url": "https://framerusercontent.com/images/ZVmPwuVijh7Ml397saaumA8I4.svg",
+      "sizes": null
+    },
+    {
+      "type": "apple-touch-icon",
+      "url": "https://framerusercontent.com/images/JhQKBY630biFVAhE4Mds5Qj0Jfs.png",
+      "sizes": null
+    },
+    {
+      "type": "apple-touch-icon",
+      "url": "https://framerusercontent.com/images/JhQKBY630biFVAhE4Mds5Qj0Jfs.png",
+      "sizes": null
+    },
+    {
+      "type": "og:image",
+      "url": "https://framerusercontent.com/images/gkBrOwxTraopDC1KRdjhtA0DzY.png",
+      "sizes": null
+    },
+    {
+      "type": "twitter:image",
+      "url": "https://framerusercontent.com/images/gkBrOwxTraopDC1KRdjhtA0DzY.png",
+      "sizes": null
+    },
+    {
+      "type": "favicon.ico",
+      "url": "https://ugly.cash/favicon.ico",
+      "sizes": null
+    }
+  ],
+  "colors": {
+    "semantic": {},
+    "palette": [
+      {
+        "color": "rgb(255, 255, 255)",
+        "normalized": "#ffffff",
+        "count": 32,
+        "confidence": "high",
+        "sources": [],
+        "lch": "lch(100% 0 158.2)",
+        "oklch": "oklch(100% 0 89.88)"
+      },
+      {
+        "color": "rgb(97, 96, 93)",
+        "normalized": "#61605d",
+        "count": 8,
+        "confidence": "medium",
+        "sources": [],
+        "lch": "lch(40.73% 1.86 96.78)",
+        "oklch": "oklch(48.9% 0.005 91.5)"
+      },
+      {
+        "color": "rgb(136, 136, 136)",
+        "normalized": "#888888",
+        "count": 6,
+        "confidence": "medium",
+        "sources": [],
+        "lch": "lch(56.7% 0 158.2)",
+        "oklch": "oklch(62.68% 0 89.88)"
+      },
+      {
+        "color": "rgb(16, 16, 16)",
+        "normalized": "#101010",
+        "count": 1,
+        "confidence": "medium",
+        "sources": [
+          "hover/focus"
+        ]
+      },
+      {
+        "color": "rgb(32, 32, 32)",
+        "normalized": "#202020",
+        "count": 1,
+        "confidence": "medium",
+        "sources": [
+          "hover/focus"
+        ]
+      }
+    ],
+    "cssVariables": {},
+    "_raw": [
+      {
+        "color": "rgb(0, 0, 0)",
+        "normalized": "#000000",
+        "count": 747
+      },
+      {
+        "color": "rgb(0, 0, 238)",
+        "normalized": "#0000ee",
+        "count": 100
+      },
+      {
+        "color": "rgb(255, 255, 255)",
+        "normalized": "#ffffff",
+        "count": 32
+      },
+      {
+        "color": "rgb(240, 236, 227)",
+        "normalized": "#f0ece3",
+        "count": 8
+      },
+      {
+        "color": "rgb(97, 96, 93)",
+        "normalized": "#61605d",
+        "count": 8
+      },
+      {
+        "color": "rgb(136, 136, 136)",
+        "normalized": "#888888",
+        "count": 6
+      }
+    ]
+  },
+  "typography": {
+    "styles": [
+      {
+        "context": "heading-1",
+        "family": "Helvetica Now Display Cn Bold",
+        "fallbacks": "Helvetica Now Display Cn Bold Placeholder",
+        "size": "164px (10.25rem)",
+        "weight": 700,
+        "lineHeight": "0.85",
+        "spacing": "-5.48px",
+        "transform": "capitalize"
+      },
+      {
+        "context": "heading-1",
+        "family": "Helvetica Now Display Cn Bold",
+        "fallbacks": "Helvetica Now Display Cn Bold Placeholder",
+        "size": "108px (6.75rem)",
+        "weight": 700,
+        "lineHeight": "0.84",
+        "spacing": "-2.16px",
+        "transform": "uppercase"
+      },
+      {
+        "context": "heading-1",
+        "family": "Helvetica Now Display Cn Bold",
+        "fallbacks": "Helvetica Now Display Cn Bold Placeholder",
+        "size": "108px (6.75rem)",
+        "weight": 900,
+        "lineHeight": "0.84",
+        "spacing": "-2.16px",
+        "transform": "uppercase"
+      },
+      {
+        "context": "heading-1",
+        "family": "Helvetica Now Display Cn Bold",
+        "fallbacks": "Helvetica Now Display Cn Bold Placeholder",
+        "size": "64px (4.00rem)",
+        "weight": 700,
+        "lineHeight": "0.94",
+        "spacing": "-1.28px",
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Helvetica Now Display Cn Bold",
+        "fallbacks": "Helvetica Now Display Cn Bold Placeholder",
+        "size": "64px (4.00rem)",
+        "weight": 900,
+        "lineHeight": "0.94",
+        "spacing": "-1.28px",
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Miss Fajardose",
+        "fallbacks": null,
+        "size": "38px (2.38rem)",
+        "weight": 400,
+        "lineHeight": "1.20",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "24px (1.50rem)",
+        "weight": 700,
+        "lineHeight": "1.20",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "24px (1.50rem)",
+        "weight": 700,
+        "lineHeight": "1.17",
+        "spacing": "-0.48px",
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Helvetica Now Display Cn Bold",
+        "fallbacks": "Helvetica Now Display Cn Bold Placeholder",
+        "size": "20px (1.25rem)",
+        "weight": 700,
+        "lineHeight": "1.20",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "20px (1.25rem)",
+        "weight": 400,
+        "lineHeight": "1.40",
+        "spacing": "-0.4px",
+        "transform": null
+      },
+      {
+        "context": "link",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "20px (1.25rem)",
+        "weight": 400,
+        "lineHeight": "1.40",
+        "spacing": "-0.4px",
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "18px (1.13rem)",
+        "weight": 500,
+        "lineHeight": "1.20",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "18px (1.13rem)",
+        "weight": 700,
+        "lineHeight": "1.20",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "Roboto",
+        "fallbacks": "Roboto Placeholder",
+        "size": "14px (0.88rem)",
+        "weight": 400,
+        "lineHeight": "1.34",
+        "spacing": "-0.2px",
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "14px (0.88rem)",
+        "weight": 500,
+        "lineHeight": "1.20",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "14px (0.88rem)",
+        "weight": 400,
+        "lineHeight": "1.29",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "SF Pro Text",
+        "fallbacks": "SF Pro Text Placeholder",
+        "size": "12.49px (0.78rem)",
+        "weight": 600,
+        "lineHeight": "1.29",
+        "spacing": "-0.59px",
+        "transform": null
+      },
+      {
+        "context": "link",
+        "family": "sans-serif",
+        "fallbacks": null,
+        "size": "12px (0.75rem)",
+        "weight": 400,
+        "lineHeight": null,
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "button",
+        "family": "sans-serif",
+        "fallbacks": null,
+        "size": "12px (0.75rem)",
+        "weight": 400,
+        "lineHeight": null,
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "sans-serif",
+        "fallbacks": null,
+        "size": "12px (0.75rem)",
+        "weight": 400,
+        "lineHeight": null,
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "Inter",
+        "fallbacks": "Inter Placeholder",
+        "size": "12px (0.75rem)",
+        "weight": 500,
+        "lineHeight": "1.33",
+        "spacing": "-0.24px",
+        "transform": null
+      }
+    ],
+    "sources": {
+      "googleFonts": [
+        "Cactus Classical Serif"
+      ],
+      "adobeFonts": false,
+      "variableFonts": true
+    }
+  },
+  "spacing": {
+    "scaleType": "8px",
+    "commonValues": [
+      {
+        "px": "9px",
+        "rem": "0.56rem",
+        "count": 2,
+        "numericValue": 9
+      },
+      {
+        "px": "10px",
+        "rem": "0.63rem",
+        "count": 4,
+        "numericValue": 10
+      },
+      {
+        "px": "20px",
+        "rem": "1.25rem",
+        "count": 2,
+        "numericValue": 20
+      },
+      {
+        "px": "26.9px",
+        "rem": "1.68rem",
+        "count": 2,
+        "numericValue": 26.9
+      },
+      {
+        "px": "40px",
+        "rem": "2.50rem",
+        "count": 1,
+        "numericValue": 40
+      },
+      {
+        "px": "60px",
+        "rem": "3.75rem",
+        "count": 1,
+        "numericValue": 60
+      },
+      {
+        "px": "64px",
+        "rem": "4.00rem",
+        "count": 1,
+        "numericValue": 64
+      },
+      {
+        "px": "96px",
+        "rem": "6.00rem",
+        "count": 2,
+        "numericValue": 96
+      },
+      {
+        "px": "180px",
+        "rem": "11.25rem",
+        "count": 1,
+        "numericValue": 180
+      }
+    ]
+  },
+  "borderRadius": {
+    "values": [
+      {
+        "value": "0px 0px 1px 1px",
+        "count": 14,
+        "elements": [
+          "div"
+        ],
+        "confidence": "high",
+        "numericValue": 0
+      },
+      {
+        "value": "1px 0px 0px 1px",
+        "count": 40,
+        "elements": [
+          "div"
+        ],
+        "confidence": "high",
+        "numericValue": 1
+      },
+      {
+        "value": "1px 1px 0px 0px",
+        "count": 6,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium",
+        "numericValue": 1
+      },
+      {
+        "value": "8.2px",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low",
+        "numericValue": 8.2
+      },
+      {
+        "value": "12px",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low",
+        "numericValue": 12
+      },
+      {
+        "value": "14px",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low",
+        "numericValue": 14
+      },
+      {
+        "value": "15px",
+        "count": 2,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low",
+        "numericValue": 15
+      },
+      {
+        "value": "16px",
+        "count": 35,
+        "elements": [
+          "div",
+          "img",
+          "a"
+        ],
+        "confidence": "high",
+        "numericValue": 16
+      },
+      {
+        "value": "23px",
+        "count": 3,
+        "elements": [
+          "div",
+          "img"
+        ],
+        "confidence": "low",
+        "numericValue": 23
+      },
+      {
+        "value": "38px",
+        "count": 4,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium",
+        "numericValue": 38
+      },
+      {
+        "value": "40px",
+        "count": 2,
+        "elements": [
+          "Previous",
+          "Next"
+        ],
+        "confidence": "low",
+        "numericValue": 40
+      },
+      {
+        "value": "43px",
+        "count": 10,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium",
+        "numericValue": 43
+      },
+      {
+        "value": "46px",
+        "count": 8,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium",
+        "numericValue": 46
+      },
+      {
+        "value": "50px",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low",
+        "numericValue": 50
+      },
+      {
+        "value": "100px",
+        "count": 1,
+        "elements": [
+          "a"
+        ],
+        "confidence": "low",
+        "numericValue": 100
+      },
+      {
+        "value": "50%",
+        "count": 2,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low",
+        "numericValue": 50
+      },
+      {
+        "value": "100%",
+        "count": 8,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium",
+        "numericValue": 100
+      }
+    ]
+  },
+  "borders": {
+    "combinations": []
+  },
+  "shadows": [],
+  "components": {
+    "buttons": [],
+    "inputs": {
+      "text": [],
+      "checkbox": [],
+      "radio": [],
+      "select": []
+    },
+    "links": [
+      {
+        "color": "rgb(0, 0, 238)",
+        "textDecoration": "none",
+        "fontWeight": "400",
+        "states": {
+          "default": {
+            "color": "rgb(0, 0, 238)",
+            "textDecoration": "none"
+          },
+          "hover": {
+            "color": "var(--framer-link-hover-text-color,var(--framer-link-text-color,var(--framer-text-color,#000)))",
+            "textDecoration": "var(--framer-link-hover-text-decoration,var(--framer-link-text-decoration,var(--framer-text-decoration,none)))"
+          }
+        }
+      },
+      {
+        "color": "rgb(0, 0, 0)",
+        "textDecoration": "none",
+        "fontWeight": "400",
+        "states": {
+          "default": {
+            "color": "rgb(0, 0, 0)",
+            "textDecoration": "none"
+          },
+          "hover": {
+            "color": "var(--framer-link-hover-text-color,var(--framer-link-text-color,var(--framer-text-color,#000)))",
+            "textDecoration": "var(--framer-link-hover-text-decoration,var(--framer-link-text-decoration,var(--framer-text-decoration,none)))"
+          }
+        }
+      }
+    ],
+    "badges": {
+      "all": [],
+      "byVariant": {
+        "error": [],
+        "warning": [],
+        "success": [],
+        "info": [],
+        "neutral": []
+      }
+    }
+  },
+  "breakpoints": [
+    {
+      "px": "98px"
+    },
+    {
+      "px": "500px"
+    },
+    {
+      "px": "810px"
+    },
+    {
+      "px": "1200px"
+    }
+  ],
+  "iconSystem": [],
+  "frameworks": []
+}

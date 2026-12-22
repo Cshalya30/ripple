@@ -97,7 +97,7 @@ export default function Settings({ me }: { me: Me }) {
 
       {finance && (
         <Section title="Notifications">
-          <p className="small muted">In-app alerts: buffer breach, overdue invoices, bills due in 3 days, stock short for an order, risk of a shortfall within 30 days above 25%. WhatsApp and SMS alerts are coming soon.</p>
+          <p className="small muted">In-app alerts: buffer breach, overdue invoices, bills due in 3 days, stock short for an order, risk of a shortfall within 30 days above 25%. Ripple does not send alerts by WhatsApp or SMS. For the morning message, you press send.</p>
         </Section>
       )}
 
@@ -360,7 +360,7 @@ function MoneyRules({ data }: { data: any }) {
         </form>
       </Row>
 
-      <Row label="Forecast horizon" hint={`The engine plays your business forward ${horizon} days. Longer shows more, but later days are less certain.`}>
+      <Row label="Forecast horizon" hint={`Ripple looks ${horizon} days ahead. Longer shows more, but later days are less certain.`}>
         <Seg label="Forecast horizon" value={horizon as (typeof HORIZONS)[number]}
           onChange={(v) => {
             if (horizonWrite.isPending || v === String(data.money.horizon_days)) return
@@ -424,7 +424,7 @@ function MoneyRules({ data }: { data: any }) {
       </form>
 
       <div className="label" style={{ marginTop: 16 }}>Approved credit facilities</div>
-      {data.facilities.length === 0 && <p className="small muted">None. Add an approved overdraft or loan to try "Borrow to bridge" in the engine.</p>}
+      {data.facilities.length === 0 && <p className="small muted">None. Add an approved overdraft or loan to try "Borrow to bridge" in a what-if.</p>}
       <div className="scroll-x"><table className="table dense">
         <tbody>
           {data.facilities.map((f: any) => (

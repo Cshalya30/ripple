@@ -1,5 +1,5 @@
 import { Status } from '../components/ui'
-import { dayDate, rupees } from '../lib/format'
+import { dayDate, onDay, rupees } from '../lib/format'
 import { useDayLog } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { DecisionRow, StockSeries } from '../lib/types'
@@ -26,10 +26,10 @@ export function Decisions({ stock }: { stock: StockSeries[] }) {
         {data && <span className="small">Opening cash <span className="amt">{rupees(data.opening_cash_paise)}</span> → closing <span className="amt">{rupees(data.closing_cash_paise)}</span></span>}
         {data && data.net_paise < 0 && <Status tone="out">Net position {rupees(data.net_paise)}</Status>}
         <span className="spacer" />
-        <button className="btn btn-sm btn-secondary" onClick={() => ui.askMunim(`How did the engine decide day ${ui.day}? Explain it simply.`, { day: ui.day, scenario: ui.scenario?.key })}>Explain this day</button>
+        <button className="btn btn-sm btn-secondary" onClick={() => ui.askMunim(`What happens on ${onDay(ui.day)}, and why? Explain it simply.`, { day: ui.day, scenario: ui.scenario?.key })}>Explain this day</button>
       </div>
       {executed.length > 0 && (
-        <div className="row-wrap mono micro" style={{ padding: '6px 14px', borderBottom: '1px solid var(--rule)', gap: 6, color: 'var(--text-3)' }} aria-label="Cash after each executed event">
+        <div className="row-wrap mono micro" style={{ padding: '6px 14px', borderBottom: '1px solid var(--rule)', gap: 6, color: 'var(--text-3)' }} aria-label="Cash after each step">
           <span>cash</span><span>{rupees(data!.opening_cash_paise)}</span>
           {executed.map((r) => <span key={r.seq}>→ <span style={{ color: r.cash_after_paise < r.cash_before_paise ? 'var(--out)' : r.cash_after_paise > r.cash_before_paise ? 'var(--in)' : 'var(--text-2)' }}>{rupees(r.cash_after_paise)}</span></span>)}
         </div>
@@ -49,8 +49,8 @@ export function Decisions({ stock }: { stock: StockSeries[] }) {
         })}
       </div>
       <div className="micro faint" style={{ padding: '6px 14px', borderTop: '1px solid var(--rule)' }}>
-        Inside each step the engine goes by order priority, event priority, due date, event ID (the sort key under each row); after every execution it checks again until nothing else can run.
-        {waiting > 0 && ` ${waiting} events were waiting for an earlier step.`} Source: the engine's execution log.
+        Inside each step, urgent orders go first, then the earliest due date. After every payment or delivery Ripple checks again what can happen next.
+        {waiting > 0 && ` ${waiting} events were waiting for an earlier step.`}
       </div>
     </div>
   )
@@ -62,7 +62,7 @@ function Row({ row, stock, onSelect, selected }: { row: DecisionRow; stock: Stoc
     <button className="dec-row" onClick={onSelect}
       style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, borderBottom: '1px solid var(--rule)', background: selected ? 'var(--haldi-wash)' : 'transparent', cursor: 'pointer', padding: '8px 4px' }}>
       <div className="row" style={{ alignItems: 'flex-start' }}>
-        <span className={`dec-serial${blocked ? ' dec-serial-blocked' : ''}`} aria-label={blocked ? 'Not executed' : `Execution step ${row.seq + 1}`}>
+        <span className={`dec-serial${blocked ? ' dec-serial-blocked' : ''}`} aria-label={blocked ? 'Did not happen' : `Step ${row.seq + 1}`}>
           {blocked ? '—' : `#${row.seq + 1}`}
         </span>
         <span className="grow">{row.label}</span>

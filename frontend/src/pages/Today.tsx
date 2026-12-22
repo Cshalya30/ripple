@@ -34,7 +34,7 @@ export function Today() {
             <p className="lead">{t('todayPage.setUp')}</p>
             <div className="row"><Link className="btn btn-primary" to="/setup">{t('todayPage.describe')}</Link></div>
           </div>
-        ) : <ErrorNote text={`Couldn't reach the engine. ${errorText(today.error)}`} retry={() => today.refetch()} />}
+        ) : <ErrorNote text={`${t('shell.engineUnreachable')} ${errorText(today.error)}`} retry={() => today.refetch()} />}
       </div>
     )
   }
@@ -86,7 +86,7 @@ export function Today() {
         </Section>
       )}
       <p className="small muted" style={{ marginTop: 24 }}>
-        {t('go.worked', { time: clock(d.run.created_at).slice(0, 5) })} <Link to="/app/engine">{t('go.dayByDay')}</Link>
+        {t('go.worked', { time: clock(d.run.created_at).slice(0, 5) })}
       </p>
     </div>
   )
@@ -108,7 +108,9 @@ function DoToday({ items, today }: { items: any[]; today: string }) {
               <>
                 <div className="row"><span className="grow">{t('today.chase', { party: a.party_name })}</span><Amount paise={a.amount_paise} direction="IN" sign={false} /></div>
                 <span className="sub" style={{ color: 'var(--haldi)' }}>
-                  {a.risk_share ? t('today.overdueRisk', { days: a.days_overdue, share: percent(a.risk_share) }) : t('today.overdue', { days: a.days_overdue })} · {a.invoice_number}
+                  {a.for_limit ? t('answers.needBy', { date: shortDate(a.due_date), by: shortDate(a.need_by) })
+                    : a.enough === false ? `${t('answers.overdueAlone')} · ${t('today.overdue', { days: a.days_overdue })}`
+                    : a.risk_share ? t('today.overdueRisk', { days: a.days_overdue, share: percent(a.risk_share) }) : t('today.overdue', { days: a.days_overdue })} · {a.invoice_number}
                 </span>
               </>
             )}
@@ -133,13 +135,13 @@ function DoToday({ items, today }: { items: any[]; today: string }) {
           </div>
           {a.kind === 'CHASE' && (
             <div className="row" style={{ gap: 6 }}>
-              <button className="btn btn-secondary" onClick={() => ui.openComposer({ partyId: a.party_id, intent: 'reminder', invoiceId: a.invoice_id })}>{t('common.remind')}</button>
+              <button className="btn btn-secondary" onClick={() => ui.openComposer({ partyId: a.party_id, intent: 'reminder', invoiceId: a.invoice_id, payBy: a.need_by ?? undefined })}>{t('common.remind')}</button>
               <button className="btn btn-secondary" onClick={() => ui.openVoiceCall(a.invoice_id)}>{t('todayPage.callCustomer')}</button>
             </div>
           )}
           {a.kind === 'PAY' && <button className="btn btn-secondary" onClick={() => ui.openPayment({ partyId: a.party_id, invoiceId: a.invoice_id, amountPaise: a.amount_paise, direction: 'OUT' })}>{t('common.markPaid')}</button>}
           {a.kind === 'RECEIVE' && <button className="btn btn-secondary" disabled={receive.isPending} onClick={() => receive.mutate(a.po_id, { onSuccess: () => ui.toast('Goods received. Stock and forecast updated.') })}>{t('common.received')}</button>}
-          {a.kind === 'STOCK' && <button className="btn btn-secondary" onClick={() => { ui.selectEvent(a.event_id); ui.setEngineView('flow'); ui.setDay(a.from_day); navigate('/app/engine') }}>{t('go.dayByDay')}</button>}
+          {a.kind === 'STOCK' && <button className="btn btn-secondary" onClick={() => navigate('/app/inventory')}>{t('go.seeStock')}</button>}
         </li>
       ))}
     </ol>
@@ -188,7 +190,7 @@ function Changes({ changes }: { changes: NonNullable<TodayData['changes']> }) {
   )
 }
 
-/** One line from the Risk and Finance engine; the detail lives in Book. */
+/** One line from Risk and Finance; the detail lives in Book. */
 function GuardStrip({ brief }: { brief: GuardBrief }) {
   const { t } = useTranslation()
   const word = t({ ok: 'todayPage.verdictOk', watch: 'todayPage.verdictWatch', act: 'todayPage.verdictAct' }[brief.verdict.level])

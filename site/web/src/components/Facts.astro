@@ -1,0 +1,15 @@
+---
+// Three figures marked verified at the primary source in Ripple_verified_dataset.xlsx.
+const RBI = 'https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13146'
+const facts = [
+  { figure: '90 days', text: 'Stay over the limit or the drawing power for 90 days in a row and the account is “out of order”. The bank must then class it as a bad loan.', href: RBI, source: 'RBI Directions for commercial banks, 2025, updated 1 October 2026, paragraphs 5(7) and 42(2)' },
+  { figure: '3 months', text: 'The oldest a stock statement may be. Money drawn against an older one counts as irregular.', href: RBI, source: 'The same RBI Directions, paragraphs 15(3) and 15(4)' },
+  { figure: '₹8.1 lakh crore', text: 'The estimate of money stuck in late payments to India’s micro, small and medium businesses.', href: 'https://www.indiabudget.gov.in/economicsurvey/doc/eschapter/echap08.pdf', source: 'Economic Survey 2025-26, chapter 8, page 328' },
+]
+---
+{/* The line above each figure is drawn to its own measure: 90 day ticks, then three months. The last figure has no measure, so its line is plain. */}
+<section class="facts" id="facts" aria-labelledby="h6">
+  <i class="edge" aria-hidden="true"></i>
+  <h2 id="h6" data-brush>Why the day matters.</h2>
+  <dl>{facts.map((f, n) => <div><i class={`rule r${n}`} aria-hidden="true" data-fill></i><dt>{f.figure}</dt><dd>{f.text}<a href={f.href}>{f.source}</a></dd></div>)}</dl>
+</section>

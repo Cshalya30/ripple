@@ -109,10 +109,10 @@ export function PaymentCheck({ guard }: { guard: Guard }) {
             <label className="field"><span className="label">Pay on</span>
               <input className="input" type="date" min={first} max={last} value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label className="field grow"><span className="label">For (optional)</span>
-              <input className="input" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="New loom, repairs, advance…" /></label>
+              <input className="input" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder="New machine, repairs, advance…" /></label>
           </>
         )}
-        <button className="btn btn-primary" type="submit" disabled={busy || (mode === 'bill' && !bills.length)}>{busy ? 'Running the engine…' : 'Check it'}</button>
+        <button className="btn btn-primary" type="submit" disabled={busy || (mode === 'bill' && !bills.length)}>{busy ? 'Checking…' : 'Check it'}</button>
       </form>
       {error && <p className="field-error" role="alert">{error}</p>}
       {result && (
@@ -139,7 +139,7 @@ export function PaymentCheck({ guard }: { guard: Guard }) {
               </tbody>
             </table>
           </div>
-          <p className="micro faint">The engine is re-run for each option, so every figure is calculated, not estimated. Shortfall chance re-runs the simulated futures with the option applied. Nothing is recorded until you record the payment yourself.</p>
+          <p className="micro faint">The forecast is run again for each option, so every figure is calculated, not estimated. Shortfall chance re-runs the simulated futures with the option applied. Nothing is recorded until you record the payment yourself.</p>
         </div>
       )}
     </div>

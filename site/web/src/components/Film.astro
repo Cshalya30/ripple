@@ -1,0 +1,20 @@
+---
+// Words painted on the wall that the camera passes. Places are metres on the wall x 100, so they move with it (scripts/motion.ts sets the matrix).
+import { GAP, DUE, LATE, BUY, AMOUNT, date, inr, weekday } from '../lib/model.ts'
+interface Props { phone?: boolean }
+const { phone = false } = Astro.props
+const paid = DUE + LATE, short = (d: number) => `${weekday(d).slice(0, 3)} ${d}`
+const w = phone
+  ? { w: 390, h: 844, a: [246, -268, 17.5], b: [352, -243, 13.5], days: [[BUY, 243], [GAP.buy, 312], [paid, 400]], tick: 9 }
+  : { w: 1440, h: 900, a: [446, -276, 25], b: [578, -236, 25], days: [[BUY, 470], [GAP.buy, 542], [paid, 640]], tick: 13 }
+const says = [
+  { at: w.a, from: phone ? .27 : .3, to: .575, lines: [`${date(BUY)}`, 'The steel is bought.', `${inr(GAP.over)} over the limit.`], red: 2 },
+  { at: w.b, from: .64, to: .92, lines: [`${date(paid)}`, `The ${inr(AMOUNT)} comes,`, `${LATE} days late.`], red: -1 },
+]
+---
+<svg class:list={['wallwords', phone ? 'ph' : 'dt']} viewBox={`0 0 ${w.w} ${w.h}`} aria-hidden="true"><g data-wall>
+  {says.map((s, i) => <g data-from={s.from} data-to={s.to}>
+    <clipPath id={`ww${phone ? 'p' : 'd'}${i}`}><rect x={s.at[0] - 4} y={s.at[1] - s.at[2] * 1.3} width={s.at[2] * 13} height={s.at[2] * 4.6} data-brush-rect /></clipPath>
+    <g clip-path={`url(#ww${phone ? 'p' : 'd'}${i})`}>{s.lines.map((l, n) => <text x={s.at[0]} y={s.at[1] + n * s.at[2] * 1.02} font-size={n ? s.at[2] : s.at[2] * .62} font-weight={n ? 740 : 620} dy={n ? 0 : -s.at[2] * .28} fill={s.red === n ? '#8E1C0B' : '#14503B'}>{l}</text>)}</g></g>)}
+  <g data-days>{w.days.map(([d, x]) => <g><path d={`M${x} ${-162 - w.tick * .5}v${w.tick * .9}`} stroke="#0B2E22" stroke-width={w.tick * .16} /><text x={x + w.tick * .35} y={-162 - w.tick * .35} font-size={w.tick} font-weight="650" fill="#0B2E22">{short(d)}</text></g>)}</g>
+</g></svg>

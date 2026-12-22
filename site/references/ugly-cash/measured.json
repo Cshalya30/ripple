@@ -1,0 +1,106 @@
+{
+ "url": "https://ugly.cash/",
+ "height": 7693,
+ "libs": {
+  "gsap": false,
+  "scrollTrigger": false,
+  "lenis": false,
+  "canvas": 1,
+  "video": 1,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "18/1.2 500 Inter",
+   464
+  ],
+  [
+   "14/1.29 400 Inter",
+   375
+  ],
+  [
+   "18/1.2 700 Inter",
+   317
+  ],
+  [
+   "64/0.94 700 Helvetica Now Display Cn Bold",
+   106
+  ],
+  [
+   "14/1.2 500 Inter",
+   91
+  ],
+  [
+   "24/1.17 700 Inter",
+   80
+  ],
+  [
+   "108/0.84 900 Helvetica Now Display Cn Bold",
+   76
+  ],
+  [
+   "12/1.33 500 Inter",
+   58
+  ],
+  [
+   "20/1.4 400 Inter",
+   50
+  ],
+  [
+   "64/0.94 900 Helvetica Now Display Cn Bold",
+   47
+  ],
+  [
+   "24/1.2 700 Inter",
+   45
+  ],
+  [
+   "20/1.2 700 Helvetica Now Display Cn Bold",
+   43
+  ]
+ ],
+ "heads": [
+  "H1 164/0.85 700 ls -5.48px \"Helvetica Now Display Cn Bold\"",
+  "H3 64/0.94 700 ls -1.28px \"Helvetica Now Display Cn Bold\"",
+  "H2 108/0.84 700 ls -2.16px \"Helvetica Now Display Cn Bold\""
+ ],
+ "sections": [],
+ "radius": [
+  [
+   "16px",
+   35
+  ],
+  [
+   "43px",
+   10
+  ],
+  [
+   "46px",
+   8
+  ],
+  [
+   "38px",
+   4
+  ],
+  [
+   "23px",
+   3
+  ],
+  [
+   "14px",
+   1
+  ],
+  [
+   "12px",
+   1
+  ]
+ ],
+ "shadow": [],
+ "transitions": [
+  [
+   "0.3s ease",
+   1
+  ]
+ ],
+ "animations": []
+}

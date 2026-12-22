@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { api, errorText } from '../lib/api'
 import { isFinance } from '../lib/roles'
 import { percent, rupees, shortDate, whatsappNumber } from '../lib/format'
@@ -12,7 +11,6 @@ import { Amount, Drawer, ErrorNote, Section, SkeletonRows, Status, StripCell } f
 export function PartyDrawer({ me }: { me: Me }) {
   const id = useUI((s) => s.drawerPartyId)
   const ui = useUI()
-  const navigate = useNavigate()
   const { data, isLoading, isError, error } = useParty(id)
   const [note, setNote] = useState('')
   const addNote = useWrite((text: string) => api.post(`/parties/${encodeURIComponent(id!)}/notes`, { text }))
@@ -53,8 +51,8 @@ export function PartyDrawer({ me }: { me: Me }) {
           {customer && (
             <p className="small muted" style={{ marginTop: 10 }}>
               {p.n_payments
-                ? <>Payment delay used by risk: <span className="mono">P50 {signed(p.p50_days)} days · P90 {signed(p.p90_days)} days</span> (from {p.n_payments} payments, blended with all customers' history at weight {p.n_payments}/({p.n_payments}+{data.risk_model?.k ?? 5})).</>
-                : <>No payment history. Risk uses the average of other customers: <span className="mono">P50 {signed(p.p50_days)} · P90 {signed(p.p90_days)} days</span>.</>}
+                ? <>Usually pays {signed(p.p50_days)} days from the due date; 1 time in 10 it is {signed(p.p90_days)} days or later. Worked out from {p.n_payments} payments and all customers' history.</>
+                : <>No payment history. The average of your other customers is used: {signed(p.p50_days)} days from the due date, and 1 time in 10 {signed(p.p90_days)} days or later.</>}
             </p>
           )}
           {!customer && p.msme_category && (
@@ -91,7 +89,7 @@ export function PartyDrawer({ me }: { me: Me }) {
               <table className="table dense">
                 <tbody>
                   {data.forecast.filter((f) => f.direction !== 'NONE').map((f) => (
-                    <tr key={f.id} className="clickable" onClick={() => { ui.selectEvent(f.id); ui.setEngineView('flow'); ui.openParty(null); navigate('/app/engine') }}>
+                    <tr key={f.id}>
                       <td className="small">{f.label}</td>
                       <td className="mono small">{f.executed_date ? shortDate(f.executed_date) : 'not in window'}</td>
                       <td>{f.lateness_days ? <Status tone="attn">{f.lateness_days}d late</Status> : f.state === 'EXECUTED' ? <Status tone="in">On time</Status> : <Status tone="out">{f.state.toLowerCase()}</Status>}</td>
@@ -130,9 +128,6 @@ export function PartyDrawer({ me }: { me: Me }) {
 
           <div className="row-wrap" style={{ marginTop: 24 }}>
             {isFinance(me.user.role) && <DatasheetButton target={{ kind: 'party', id: p.id, name: p.name }} label={`Download ${customer ? 'customer' : 'supplier'} datasheet (CSV)`} className="btn btn-primary" />}
-            {isFinance(me.user.role) && (
-              <button className="btn btn-secondary" onClick={() => { ui.selectParty(p.id); ui.setEngineView('network'); ui.openParty(null); navigate('/app/engine') }}>Show in Engine</button>
-            )}
             <button className="btn btn-secondary" onClick={() => { ui.askMunim(`Tell me about ${p.name}`, { party_id: p.id }); ui.openParty(null) }}>Ask Ripple about {p.name.split(' ')[0]}</button>
           </div>
         </>

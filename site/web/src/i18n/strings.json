@@ -1,0 +1,150 @@
+{
+  "note": "Every Kannada and Hindi string on the site and on the painted signs. {over}, {order} and the rest are filled in from the sum. Accepted by the founder on 22 December 2026 as they stood.",
+  "names": {
+    "en": "English",
+    "kn": "ಕನ್ನಡ",
+    "hi": "हिन्दी"
+  },
+  "signs": [
+    {
+      "n": "1",
+      "kn": "ಪಾವತಿ ತಡ",
+      "hi": "भुगतान लेट",
+      "en": "PAYMENT LATE",
+      "sub": "₹1,45,000, 12 DAYS",
+      "verb": ""
+    },
+    {
+      "n": "2",
+      "kn": "ಸ್ಟೀಲ್‌ಗೆ ಹಣ ಬೇಕು",
+      "hi": "स्टील का पैसा देना है",
+      "en": "STEEL DUE",
+      "sub": "₹3,20,000",
+      "verb": ""
+    },
+    {
+      "n": "3",
+      "kn": "ಕಾದರೆ: ಆರ್ಡರ್ ತಡ",
+      "hi": "रुके तो: ऑर्डर लेट",
+      "en": "ORDER SLIPS",
+      "sub": "2 DAYS",
+      "verb": "WAIT:"
+    },
+    {
+      "n": "4",
+      "kn": "ಕೊಂಡರೆ: ಮಿತಿ ಮೀರುತ್ತದೆ",
+      "hi": "खरीदा तो: लिमिट पार",
+      "en": "LIMIT CROSSED",
+      "sub": "₹1,39,550 SHORT",
+      "verb": "BUY:"
+    }
+  ],
+  "en": {
+    "lead": "Good morning. On Monday 18 January you will be {over} over your bank limit.",
+    "cash": {
+      "name": "Cash",
+      "text": "Arrange {over} by Monday.",
+      "next": [
+        "Cash plan",
+        "{over} is needed for {days} days. It can go back on {backDate}.",
+        ""
+      ]
+    },
+    "chase": {
+      "name": "Chase",
+      "text": "Call Buyer A today. They owe ₹1,45,000 and usually pay 12 days late.",
+      "next": [
+        "Draft to Buyer A",
+        "Bill INV-0231 for ₹1,45,000 is due on 15 Jan. Could you please pay it by 18 Jan? It would help us a lot. Thank you.",
+        "You press send."
+      ]
+    },
+    "hold": {
+      "name": "Hold",
+      "text": "Buy the steel on Wednesday 20 January. Order {order} leaves 2 days later.",
+      "next": [
+        "Purchase moved",
+        "{money} comes in on {buy} January, so the steel fits that day. {order} was promised for 23 January and now leaves on 25 January.",
+        "Tell the buyer today."
+      ]
+    },
+    "end": "Any one of these is enough.",
+    "none": [
+      "Tap an answer",
+      "The next step will be ready here.",
+      ""
+    ]
+  },
+  "kn": {
+    "lead": "ನಮಸ್ಕಾರ. ಜನವರಿ 18, ಸೋಮವಾರ ನಿಮ್ಮ ಖಾತೆ ಬ್ಯಾಂಕ್ ಮಿತಿಯನ್ನು {over} ಮೀರುತ್ತದೆ.",
+    "cash": {
+      "name": "ಹಣ",
+      "text": "ಸೋಮವಾರದೊಳಗೆ {over} ಹೊಂದಿಸಿ.",
+      "next": [
+        "ಹಣದ ಯೋಜನೆ",
+        "{over} {days} ದಿನ ಬೇಕು. ಜನವರಿ {back} ರಂದು ಹಿಂತಿರುಗಿಸಬಹುದು.",
+        ""
+      ]
+    },
+    "chase": {
+      "name": "ವಸೂಲಿ",
+      "text": "ಇಂದೇ ಖರೀದಿದಾರ A ಗೆ ಕರೆ ಮಾಡಿ. ₹1,45,000 ಬಾಕಿ ಇದೆ, ಸಾಮಾನ್ಯವಾಗಿ 12 ದಿನ ತಡ.",
+      "next": [
+        "ಖರೀದಿದಾರ A ಗೆ ಕರಡು",
+        "ಬಿಲ್ INV-0231, ಮೊತ್ತ ₹1,45,000, ಪಾವತಿ ದಿನ 15 ಜನವರಿ. 18 ಜನವರಿಯೊಳಗೆ ಪಾವತಿಸಲು ಸಾಧ್ಯವೇ? ಧನ್ಯವಾದಗಳು.",
+        "ಕಳುಹಿಸುವುದು ನೀವೇ."
+      ]
+    },
+    "hold": {
+      "name": "ತಡೆ",
+      "text": "ಸ್ಟೀಲ್ ಅನ್ನು ಜನವರಿ 20, ಬುಧವಾರ ಖರೀದಿಸಿ. ಆರ್ಡರ್ {order} 2 ದಿನ ತಡ.",
+      "next": [
+        "ಖರೀದಿ ಮುಂದೂಡಲಾಗಿದೆ",
+        "ಜನವರಿ {buy} ರಂದು {money} ಬರುತ್ತದೆ, ಆ ದಿನ ಸ್ಟೀಲ್ ಖರೀದಿಸಬಹುದು. {order} ಜನವರಿ 23 ರ ಬದಲು ಜನವರಿ 25 ರಂದು ಹೊರಡುತ್ತದೆ.",
+        "ಇಂದೇ ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಿ."
+      ]
+    },
+    "end": "ಇವುಗಳಲ್ಲಿ ಒಂದು ಸಾಕು.",
+    "none": [
+      "ಒಂದು ಉತ್ತರವನ್ನು ಒತ್ತಿ",
+      "ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಲ್ಲಿ ಸಿದ್ಧವಾಗುತ್ತದೆ.",
+      ""
+    ]
+  },
+  "hi": {
+    "lead": "नमस्ते। सोमवार 18 जनवरी को आपका खाता बैंक लिमिट से {over} ऊपर जाएगा।",
+    "cash": {
+      "name": "कैश",
+      "text": "सोमवार तक {over} का इंतज़ाम करें।",
+      "next": [
+        "कैश की योजना",
+        "{over} {days} दिन के लिए चाहिए। {back} जनवरी को लौटा सकते हैं।",
+        ""
+      ]
+    },
+    "chase": {
+      "name": "वसूली",
+      "text": "आज ही खरीदार A को फ़ोन करें। ₹1,45,000 बाकी हैं, अक्सर 12 दिन देर से देते हैं।",
+      "next": [
+        "खरीदार A के लिए ड्राफ़्ट",
+        "बिल INV-0231 (₹1,45,000) की भुगतान तिथि 15 जनवरी है। क्या आप 18 जनवरी तक भुगतान कर सकते हैं? धन्यवाद।",
+        "भेजेंगे आप।"
+      ]
+    },
+    "hold": {
+      "name": "रोकें",
+      "text": "स्टील बुधवार 20 जनवरी को खरीदें। ऑर्डर {order} 2 दिन देर से जाएगा।",
+      "next": [
+        "खरीद आगे बढ़ी",
+        "{buy} जनवरी को {money} आएँगे, इसलिए उस दिन स्टील खरीद सकते हैं। {order} 23 की जगह 25 जनवरी को जाएगा।",
+        "खरीदार को आज ही बताएँ।"
+      ]
+    },
+    "end": "इनमें से कोई एक काफ़ी है।",
+    "none": [
+      "एक जवाब चुनें",
+      "अगला कदम यहाँ तैयार मिलेगा।",
+      ""
+    ]
+  }
+}

@@ -58,7 +58,7 @@ export function Login() {
     }
   }
 
-  const demo = async (sample: 'factory' | 'factory-empty' | 'fabrics' | 'ca', to?: string) => {
+  const demo = async (sample: 'factory' | 'factory-empty' | 'ca', to?: string) => {
     setBusy('demo')
     setError(null)
     try {
@@ -163,7 +163,6 @@ export function Login() {
             <button className="btn sample-main" onClick={() => void demo('factory-empty', '/app/import')} disabled={busy !== null}>{busy === 'demo' ? 'Opening' : 'Try it with a sample Tally export'}</button>
             <button className="btn" onClick={() => void demo('factory')} disabled={busy !== null}>Open the sample factory</button>
             <button className="btn" onClick={() => void demo('ca', '/app/clients')} disabled={busy !== null}>Open the sample CA desk</button>
-            <button className="btn" onClick={() => void demo('fabrics')} disabled={busy !== null}>Open demo business: Mahalakshmi Fabrics</button>
           </div>
         </aside>
       )}

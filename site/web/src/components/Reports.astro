@@ -1,0 +1,28 @@
+---
+// What goes in. The three reports and their sample rows are the app's own sample files (backend/app/records/sample_factory.py); tests/test_sample_factory.py compares them.
+import factory from '../data/factory.json'
+import { BUY, LIMIT, LOT, date, inr } from '../lib/model.ts'
+import Stamp from './Stamp.tsx'
+import Thread from './Thread.tsx'
+const day = (d: number) => date(d).replace(/ (\d)/, '\u00a0$1').replace(/(\d) /, '$1\u00a0')
+---
+<section class="reports" id="reports" aria-labelledby="h7">
+  <i class="edge" aria-hidden="true"></i>
+  <Thread h={760} th={908} wide="M900 0V716L924 734V760" tall="M381 0V26L372 34H16L8 42V908" />
+  <div class="say">
+    <h2 id="h7" data-brush>Three reports you already have in Tally.</h2>
+    <p>Export them from TallyPrime as Excel or XML. Ripple shows every row it read, and lists the ones it could not, before anything is saved.</p>
+    <p>You add what Tally does not hold: your bank limit, your orders and what you plan to buy.</p>
+  </div>
+  <div class="ledger">
+    <Stamp />
+    <table>
+      <caption class="sr">What Ripple reads from each Tally report, with a sample row</caption>
+      <thead class="sr"><tr><th scope="col">Report</th><th scope="col">Sample row</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+        {factory.reports.map((r) => <tr><th scope="row">{r.name}<small>{r.tells}</small></th><td>{r.row}<small>{r.day ? `Due ${day(r.day)}` : 'In stock today'}</small></td><td class="n">{inr(r.amount)}</td></tr>)}
+        <tr class="you"><th scope="row">You add<small>Not in these reports</small></th><td>Steel to buy<small>Due {day(BUY)}</small><span class="second">Bank limit</span></td><td class="n">{inr(LOT)}<span class="second">{inr(LIMIT)}</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,78 @@
+{
+ "390": {
+  "canvas": "rgb(244, 244, 242)",
+  "h1": [
+   "15.0/1.60 w500 ls0.5px rgb(0, 0, 0) x1"
+  ],
+  "h2": [
+   "24.0/1.17 w600 lsnormal rgb(0, 0, 0) x5",
+   "24.0/normal w400 ls0.5px rgb(0, 0, 0) x1"
+  ],
+  "h3": [
+   "48.0/1.00 w600 ls-3px rgb(0, 0, 0) x1",
+   "20.0/1.40 w600 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "body": [
+   "15.0/1.60 w400 ls0.5px rgba(0, 0, 0, 0.7) x4",
+   "15.0/1.60 w500 ls0.5px rgba(0, 0, 0, 0.7) x2",
+   "20.0/1.60 w600 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "measure": [
+   "350px x6",
+   "310px x1"
+  ],
+  "nav": "58px absolute",
+  "surfaces": [
+   "rgb(224, 224, 222) x5",
+   "rgb(255, 255, 255) x3",
+   "rgb(233, 233, 231) x2",
+   "rgba(244, 244, 242, 0.6) x1",
+   "rgb(226, 228, 233) x1"
+  ],
+  "cards": [
+   "r24px bg rgba(0, 0, 0, 0) border 1px shadow none x3",
+   "r12px bg rgba(0, 0, 0, 0) border 0px shadow none x2",
+   "r12px bg rgb(226, 228, 233) border 0px shadow none x1"
+  ],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgb(244, 244, 242)",
+  "h1": [
+   "16.2/1.56 w500 ls0.4464px rgb(0, 0, 0) x1"
+  ],
+  "h2": [
+   "49.9/1.30 w600 lsnormal rgb(0, 0, 0) x5",
+   "24.0/normal w400 ls0.5px rgb(0, 0, 0) x1"
+  ],
+  "h3": [
+   "85.5/1.10 w600 ls-2.6784px rgb(0, 0, 0) x2",
+   "32.4/1.30 w600 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "body": [
+   "16.0/1.40 w400 ls0.4464px rgba(0, 0, 0, 0.7) x4",
+   "13.5/1.40 w500 ls0.5px rgba(0, 0, 0, 0.7) x2",
+   "32.0/1.30 w600 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "measure": [
+   "980px x4",
+   "430px x2",
+   "970px x1"
+  ],
+  "nav": "100px absolute",
+  "surfaces": [
+   "rgb(224, 224, 222) x5",
+   "rgba(244, 244, 242, 0.6) x2",
+   "rgb(233, 233, 231) x2",
+   "rgb(255, 255, 255) x2",
+   "rgb(226, 228, 233) x1"
+  ],
+  "cards": [
+   "r24px bg rgba(0, 0, 0, 0) border 1px shadow none x4",
+   "r21.3696px bg rgb(255, 255, 255) border 0px shadow none x1"
+  ],
+  "sideways": 0
+ },
+ "url": "https://goodface.agency/case/finup",
+ "focus": "A outline 0px none rgb(0, 0, 0) shadow none"
+}

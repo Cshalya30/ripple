@@ -15,7 +15,7 @@ function reducedMotion(): boolean {
 }
 
 /**
- * The risk model, drawn. Each thin line is one simulated future: the same deterministic engine, run again with every customer's
+ * The risk model, drawn. Each thin line is one simulated future: the same forecast, run again with every customer's
  * payment delay drawn from their own history. Lines that cross zero are the futures where cash runs short.
  */
 export function Futures({ guard }: { guard: Guard }) {
@@ -96,7 +96,6 @@ export function Futures({ guard }: { guard: Guard }) {
           {at && day !== null ? (
             <>
               <strong>{dayDate(addDays(guard.as_of, day))}</strong>
-              <span className="faint mono"> D{day}</span>
               <span className="futures-kv"><i className="fk plan" /> plan {rupees(risk.series[Math.min(day, risk.series.length - 1)].net_paise, { sign: true })}</span>
               <span className="futures-kv"><i className="fk median" /> middle future {rupees(at.p50_paise, { sign: true })}</span>
               <span className="futures-kv"><i className="fk band" /> 1 in 10 worse {rupees(at.p10_paise, { sign: true })}</span>
@@ -126,9 +125,10 @@ export function Futures({ guard }: { guard: Guard }) {
           <text key={d} x={geo.x(d)} y={H - 8} textAnchor={d === 0 ? 'start' : 'middle'} className="f-tick">{shortDate(addDays(guard.as_of, d))}</text>
         ))}
         <line x1={PL} x2={W - PR} y1={geo.y(0)} y2={geo.y(0)} className="f-zero" />
-        <line x1={PL} x2={W - PR} y1={geo.y(guard.buffer_paise)} y2={geo.y(guard.buffer_paise)} className="f-buffer" />
-        <text x={W - PR} y={geo.y(guard.buffer_paise) - 4} textAnchor="end" className="f-label buffer">buffer {compact(guard.buffer_paise)}</text>
-        <text x={W - PR} y={geo.y(0) - 4} textAnchor="end" className="f-label zero">zero: cash runs short below this line</text>
+        {/* No buffer means one line and one label. The zero label sits under its line, so the two can never meet. */}
+        {guard.buffer_paise > 0 && <line x1={PL} x2={W - PR} y1={geo.y(guard.buffer_paise)} y2={geo.y(guard.buffer_paise)} className="f-buffer" />}
+        {guard.buffer_paise > 0 && <text x={W - PR} y={geo.y(guard.buffer_paise) - 5} textAnchor="end" className="f-label buffer">buffer {compact(guard.buffer_paise)}</text>}
+        <text x={W - PR} y={geo.y(0) + 14} textAnchor="end" className="f-label zero">cash runs short below this line</text>
         <g clipPath="url(#futures-reveal)">
           <path d={band} className="f-band" />
           {drawn.map((p, i) => <path key={i} d={p.d} className={`f-path${p.short ? ' short' : ''}`} style={{ animationDelay: `${i * 18}ms` }} />)}
@@ -138,7 +138,7 @@ export function Futures({ guard }: { guard: Guard }) {
         {day !== null && <line x1={geo.x(day)} x2={geo.x(day)} y1={PT} y2={H - PB} className="f-cursor" />}
       </svg>
       <figcaption className="micro faint">
-        Each thin line is one simulated future ({paths.length} of {risk.n_samples} shown, worst to best): the same engine, run again with each customer's delay drawn from their own history. Red lines run short within 30 days.
+        Each thin line is one simulated future ({paths.length} of {risk.n_samples} shown, worst to best): the same forecast, run again with each customer's delay drawn from their own history. Red lines run short within 30 days.
         The shaded band holds the middle 80% of futures; the white line is the middle one; the dashed line is the plan.
       </figcaption>
     </figure>

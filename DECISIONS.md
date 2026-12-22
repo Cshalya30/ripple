@@ -113,3 +113,91 @@ Newest phase last. Each line says what was chosen and why. Change any of them; m
   The build tools (vite, vitest) still have some. They run only on this laptop when the screens are built or tested, and fixing them needs a bigger upgrade, so they were left.
 - Your README had pictures of the old look and still said "Munim". It now has new pictures and says "Ask Ripple". The old picture files are still in the folder.
 - For Round 3: Astryx is not used on the site. It stays a possible component library for the app, to be looked at then.
+
+## Round 3: the website
+
+- **Kannada and Hindi:** the wording that existed on 22 December 2026 is accepted by the founder, not checked by an outside reader. The founder said so in another Claude session,
+  which passed it on here. Any Kannada or Hindi written after that is not covered and will be listed at the final review. Tamil, in the app only, was not mentioned, so it stays unchecked.
+- The new site is in `site/web`. The old single page, `site/site`, is still there and unused, so you can compare. It can be deleted after your final review.
+- `python start.py` now builds the website as well as the app. It still works offline after the first run.
+- The app's test reads the sample figures from the same file the site uses, so the two cannot drift apart.
+- Astro sends anonymous usage figures to its makers. `start.py` switches that off.
+- Design tools: UI UX Pro Max is a Claude plugin on this laptop, and the Vercel and extract-design-system skills are in your Claude skills folder. None of them is part of Ripple's code.
+- extract-design-system could not download its own browser, so a temporary copy of it was pointed at the Chrome already installed. The installed skill is unchanged and may hit the same problem again.
+- **Font: Anek, chosen by the founder on 22 December 2026.** The two others shown were Big Shoulders with IBM Plex Sans, and Archivo. All sizes now come from one scale that grows with the screen.
+
+### More ideas from the ten sites
+
+You asked, through the other Claude session, for every good idea to be used, not one per site. These are chosen, not built. Most belong to steps 4 and 5, after the font.
+
+| Idea | Source | Reason |
+| --- | --- | --- |
+| A sum you can edit as a sentence | blackalgo.com | An owner reads a sentence faster than two sliders |
+| Show the three Tally reports going in | ramp.com | The page never shows what a Tally export is |
+| Plain questions at the end | ramp.com, ugly.cash | They answer the doubts that stop someone |
+| Say what Ripple will not do | zerodha.com | Limits earn trust |
+| The wall stays, day 0 becomes day 12 | groww.in, fulcrumpro.com | Cause and effect stay in one view |
+| A strip of days | goodface.agency | Shows how one late payment moves an order |
+| RIPPLE painted across the last wall | ugly.cash | Ends on the wall the page began with |
+| Three facts on one ruled line | stripe.com | Rhythm without cards |
+| The marigold line shows how far down you are | tervik.in | One line does both jobs |
+| A clear focus ring everywhere | stripe.com | Keyboard users can see where they are |
+
+- **Two more skills, read and followed but not installed.** Capture Design and modern-web-design looked safe. Claude Code's permission check refused to add them to your Claude skills folder, so I left it.
+  The ten guides follow Capture Design's method by hand. They are shorter than the 600 to 1,000 words it suggests, because only public pages were seen.
+- modern-web-design also suggests glass effects and custom cursors. Both are left out: glass is on your banned list, and a custom cursor makes the page harder to use.
+- Directory pages such as uichemy and mcp.so list skills already here, so nothing was taken from them.
+
+### Honest wording
+
+- "Being built" is gone from the site for the daily sum and the stock statement. It now says "works on sample data, not yet proven with a real factory".
+- The footer adds the morning message in English, Kannada and Hindi to what works. A real factory's file, a CA's check, WhatsApp sending by itself and a live Tally link stay under "Still to prove or build".
+- Settings in the app said WhatsApp and SMS alerts were "coming soon". It now says Ripple does not send them, and that you press send for the morning message.
+- No Kannada or Hindi wording changed.
+
+### The nine fixes
+
+What was wrong, and why. Pictures of before and after are in `site/stills/nine-fixes/`.
+
+| Fix | Cause | Now |
+| --- | --- | --- |
+| 1 Bank chart | It said "if every bill is paid on time" but drew each buyer's usual habit | Two lines, each with its own label. Paid on time leaves ₹5,450 on 18 January |
+| 2 Which buyer | "Do today" and Ask Ripple looked only at overdue bills. Buyer A's bill is due on 15 January, so they missed it | Buyer A everywhere. Buyer D is "Overdue, but not enough on its own" |
+| 3 Risk | 72 or 69: the draws depended on each copy's own record numbers. 68 or 69: 68.5% was rounded down in one place and up in another | One run, one rounding rule: 69% on every screen |
+| 4 Ways to fix it | Options were never tested against the limit, and the discount went to the most overdue bill | Only those that hold are listed. The rest sit under "Helps, but not enough". No discount on an overdue bill |
+| 5 Why waiting works | It was not said | "₹2,10,000 comes in on 20 January", in the app, How it works, the Hold answer and the back of the sign |
+| 6 Today | Cash, Chase and Hold looked like table rows | They are the largest things on the screen |
+| 7 Developer words | They came from the working screens | Real dates and plain words. The overlapping labels were both at zero, so they are now one |
+| 8 Advanced | | The next 90 days and Day by day moved there. The textile sample is out of the demo; its records stay for the tests |
+| 9 Tests | | `tests/test_one_story.py` and `frontend/src/one_story.test.tsx` fail if 1 to 4 come back |
+
+Choices made on the way:
+
+- "Enough" means the account stays inside the limit for the next 30 days.
+- Selling a bill to a finance company is offered on a bill that is not overdue, when there is one.
+- Links into Day by day were removed from the everyday screens, since it is now under Advanced.
+
+### Step 5: motion and craft
+
+- **GSAP was added to the site.** It is free, and the film needs one clock for the scroll, the camera, the words and the line. It loads after the page is ready.
+- **The film is 144 pictures rendered in Blender from the same wall, 72 of them on a phone.** Each picture is slid between places, so half the number moves just as smoothly for half the data. The camera moves along it as you scroll, the sun crosses the wall from Thursday 14 to Wednesday 27 January, and the line climbs over the limit and comes back down. Day labels are real text, not part of the picture.
+- The painted words on the wall are laid out once and then moved as one picture. Laying them out on every frame held a slowed phone to 20 pictures a second. It now holds 60.
+- With less motion asked for, on a slow line, with data saving on, or in a very tall window, the still picture stays.
+- Sunlight bleached the painted line to peach in the render, so its colour is brought back to marigold when the frames are converted. Nothing else in them is retouched.
+- **Chain sound: left out.** Off by default means almost nobody would hear it, and it needs one more button in the hero.
+- The marigold line runs through every section on laptops and phones. Between 761 and 1080 px wide the sections stack differently and it had no clean path, so it is hidden there.
+- Between sections there is one move only: a dark edge is brushed across, then the heading is painted on. Nothing fades up.
+
+| Extra idea, now built | Source | Reason |
+| --- | --- | --- |
+| The sum is a sentence you can type into | blackalgo.com | An owner reads a sentence faster than two sliders |
+| Three Tally reports, as one ledger | ramp.com | It shows what goes in. The rows are the sample factory's own, and a test compares them |
+| "Ripple will not", and three plain questions | zerodha.com, ramp.com | Limits earn trust |
+| The wall stays while the days pass | groww.in, fulcrumpro.com | Cause and effect in one view |
+| The name painted across the last wall | ugly.cash | It ends where it began |
+| Three facts on one ruled line | stripe.com | Each part of the line is ruled to its own figure |
+| The line shows how far down you are | tervik.in | One line, two jobs |
+| A ring nobody can miss | stripe.com | Keyboard users |
+| The steel is back on the rack in the footer | Ripple's own | It is the end of the story |
+
+A strip of days was left out as a separate piece. The day marks along the wall in the film do that job.

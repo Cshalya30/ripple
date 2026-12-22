@@ -1,0 +1,75 @@
+{
+ "390": {
+  "canvas": "rgb(242, 242, 242)",
+  "h1": [
+   "60.0/0.88 w700 ls-1.2px rgb(0, 0, 0) x1"
+  ],
+  "h2": [],
+  "h3": [
+   "44.0/1.09 w700 ls-0.88px rgb(0, 0, 0) x5",
+   "57.0/1.05 w700 ls-1.14px rgb(0, 0, 0) x1"
+  ],
+  "body": [
+   "18.0/1.20 w500 lsnormal rgb(0, 0, 0) x4",
+   "14.0/1.20 w500 lsnormal rgb(110, 110, 110) x1",
+   "14.0/1.29 w400 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "measure": [
+   "300px x2",
+   "310px x2",
+   "330px x1"
+  ],
+  "nav": null,
+  "surfaces": [
+   "rgb(255, 255, 255) x6",
+   "rgb(227, 227, 227) x2",
+   "rgb(231, 227, 191) x2",
+   "rgb(58, 58, 58) x2",
+   "rgb(3, 3, 3) x2"
+  ],
+  "cards": [
+   "r16px bg rgba(0, 0, 0, 0) border 0px shadow none x13",
+   "r43px bg rgba(0, 0, 0, 0) border 0px shadow none x8",
+   "r16px bg rgb(255, 255, 255) border 0px shadow none x6"
+  ],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgb(242, 242, 242)",
+  "h1": [
+   "164.0/0.85 w700 ls-5.48px rgb(0, 0, 0) x1"
+  ],
+  "h2": [
+   "108.0/0.84 w700 ls-2.16px rgb(0, 0, 0) x1"
+  ],
+  "h3": [
+   "64.0/0.94 w700 ls-1.28px rgb(0, 0, 0) x5"
+  ],
+  "body": [
+   "18.0/1.20 w500 lsnormal rgb(0, 0, 0) x4",
+   "14.0/1.20 w500 lsnormal rgb(110, 110, 110) x1",
+   "14.0/1.29 w400 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "measure": [
+   "300px x1",
+   "420px x1",
+   "410px x1"
+  ],
+  "nav": null,
+  "surfaces": [
+   "rgb(255, 255, 255) x6",
+   "rgb(227, 227, 227) x2",
+   "rgb(231, 227, 191) x2",
+   "rgb(58, 58, 58) x2",
+   "rgb(3, 3, 3) x2"
+  ],
+  "cards": [
+   "r16px bg rgba(0, 0, 0, 0) border 0px shadow none x15",
+   "r43px bg rgba(0, 0, 0, 0) border 0px shadow none x8",
+   "r46px bg rgba(0, 0, 0, 0) border 0px shadow none x6"
+  ],
+  "sideways": 0
+ },
+ "url": "https://ugly.cash",
+ "focus": "DIV outline 1px auto rgb(16, 16, 16) shadow none"
+}

@@ -2,11 +2,11 @@
 (shrunk towards the pooled history) and re-runs the deterministic core once per sample.
 
 No randomness lives in the engine: this module samples dates, builds ordinary snapshots,
-and calls `simulate`. Same snapshot + scenario + seed gives the same numbers.
+and calls `simulate`. The same records give the same numbers on every screen, device and copy of the books: a draw depends on
+the bill (its number, buyer, amount and date) and the sample number, never on a database id. A percentage is rounded once, here.
 """
 from __future__ import annotations
 
-import hashlib
 import os
 import random
 import threading
@@ -39,7 +39,8 @@ def m_samples() -> int:
 
 
 def fix_samples() -> int:
-    return int(os.getenv("RISK_FIX_SAMPLES", "100"))
+    """As many as the baseline, on the same draws, so "with this change" can be read against "today"."""
+    return n_samples()
 
 
 class DelaySampler:
@@ -64,15 +65,28 @@ class DelaySampler:
         return rng.choice(source)
 
 
-def _seed(*parts: str) -> int:
-    return int(hashlib.sha256("|".join(parts).encode()).hexdigest()[:12], 16)
+SEED = 2027
+
+
+def draw_keys(snapshot: BusinessSnapshot, meta_events: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """A name for each receipt made of what is on the bill. Two copies of the same books get the same names."""
+    keys, seen = {}, {}
+    for event in snapshot.events:
+        info = meta_events.get(event.id, {})
+        if event.type != EventType.CASH_RECEIPT or info.get("direction") != "IN" or "receipt_kind" not in info:
+            continue
+        name = "|".join(str(info.get(part) or "") for part in ("receipt_kind", "party_name", "invoice_number", "order_id", "due_date", "anchor_date"))
+        seen[name] = seen.get(name, 0) + 1
+        keys[event.id] = f"{name}|{seen[name]}"
+    return keys
 
 
 def sample_snapshot(
     snapshot: BusinessSnapshot,
     meta_events: dict[str, dict[str, Any]],
     sampler: DelaySampler,
-    rng: random.Random,
+    seed: str,
+    keys: dict[str, str],
     forced_on_terms: str | None = None,
 ) -> BusinessSnapshot:
     as_of = snapshot.start_date
@@ -83,7 +97,8 @@ def sample_snapshot(
             new_events.append(event)
             continue
         customer = event.counterparty_id
-        # Every receipt consumes exactly one draw so that forcing one customer leaves the others unchanged.
+        # Every receipt has its own draw, so changing one customer or one bill leaves the others as they were.
+        rng = random.Random(f"{seed}|{keys[event.id]}")
         if info["receipt_kind"] == "FIXED_DATE":
             anchor = date.fromisoformat(info["anchor_date"])
             overdue = max(0, (as_of - anchor).days)
@@ -121,9 +136,9 @@ def run_samples(
     forced_on_terms: str | None = None,
 ) -> list[dict[str, Any]]:
     outcomes = []
+    keys = draw_keys(snapshot, built.meta["events"])
     for index in range(count):
-        rng = random.Random(seed + index)
-        sampled = sample_snapshot(snapshot, built.meta["events"], sampler, rng, forced_on_terms)
+        sampled = sample_snapshot(snapshot, built.meta["events"], sampler, f"{seed}|{index}", keys, forced_on_terms)
         result = simulate(sampled, scenario)
         derived = derive(built, result, buffer_paise, snapshot=sampled)
         summary = derived["summary"]
@@ -146,7 +161,12 @@ def expected_gap(outcomes: list[dict[str, Any]]) -> float:
 def chance(outcomes: list[dict[str, Any]], key: str, window: int) -> float:
     if not outcomes:
         return 0.0
-    return sum(1 for o in outcomes if o[key] is not None and o[key] < window) / len(outcomes)
+    return whole_percent(sum(1 for o in outcomes if o[key] is not None and o[key] < window), len(outcomes))
+
+
+def whole_percent(part: int, whole: int) -> float:
+    """A share in whole percent, halves up. Every screen shows this figure, so 68.5% cannot be 68 in one place and 69 in another."""
+    return (200 * part + whole) // (2 * whole) / 100 if whole else 0.0
 
 
 def summarise(outcomes: list[dict[str, Any]], start: date) -> dict[str, Any]:
@@ -168,8 +188,8 @@ def summarise(outcomes: list[dict[str, Any]], start: date) -> dict[str, Any]:
         return None if value is None else {"day": value, "date": (start + timedelta(days=value)).isoformat()}
 
     return {
-        "shortfall_chance": {str(w): round(chance(outcomes, "first_short_day", w), 4) for w in WINDOWS},
-        "buffer_chance": {str(w): round(chance(outcomes, "breach_day", w), 4) for w in WINDOWS},
+        "shortfall_chance": {str(w): chance(outcomes, "first_short_day", w) for w in WINDOWS},
+        "buffer_chance": {str(w): chance(outcomes, "breach_day", w) for w in WINDOWS},
         "first_shortfall": {"p10": day_info(_percentile(short_days, 0.1)), "p50": day_info(_percentile(short_days, 0.5)),
                             "p90": day_info(_percentile(short_days, 0.9)), "samples_with_shortfall": len(short_days)},
         "expected_shortfall_paise": round(sum(lows) / len(lows)) if lows else None,
@@ -232,7 +252,7 @@ def simulate_risk(
     if not model["sufficient"]:
         return {**base, "status": "INSUFFICIENT_HISTORY", "n_samples": 0, "m_samples": 0, "computed_at": now_iso()}
 
-    seed = _seed(built.snapshot_hash, scenario_key)
+    seed = SEED
     sampler = DelaySampler(model)
     outcomes = run_samples(built, snap, scenario, sampler, buffer_paise, n, seed)
     summary = summarise(outcomes, snap.start_date)
@@ -251,7 +271,7 @@ def simulate_risk(
         for customer, reduction in sorted(reductions.items(), key=lambda item: (-item[1], item[0])):
             info = model["customers"].get(customer, {})
             drivers.append({"party_id": customer, "name": info.get("name", customer),
-                            "share": round(reduction / total, 4) if total > 0 else 0.0,
+                            "share": whole_percent(round(reduction), round(total)) if total > 0 else 0.0,
                             "reduction_paise": round(reduction), "no_history": info.get("no_history", False)})
     duration = (time.perf_counter() - started) * 1000
     return {**base, **summary, "status": "READY", "n_samples": n, "m_samples": m, "seed": seed, "drivers": drivers,

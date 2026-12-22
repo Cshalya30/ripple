@@ -1,0 +1,157 @@
+{
+ "url": "https://groww.in/",
+ "height": 13738,
+ "libs": {
+  "gsap": false,
+  "scrollTrigger": false,
+  "lenis": false,
+  "canvas": 1,
+  "video": 0,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "14/1.43 435 GrowwSans",
+   12391
+  ],
+  [
+   "16/n 435 GrowwSans",
+   5435
+  ],
+  [
+   "16/1.38 435 GrowwSans",
+   1018
+  ],
+  [
+   "14/1.43 535 GrowwSans",
+   954
+  ],
+  [
+   "16/1.5 535 GrowwSans",
+   411
+  ],
+  [
+   "12/1.5 435 GrowwSans",
+   380
+  ],
+  [
+   "12/1.5 535 GrowwSans",
+   209
+  ],
+  [
+   "32/1.38 535 Soehne",
+   208
+  ],
+  [
+   "24/1.38 535 Soehne",
+   157
+  ],
+  [
+   "44/1.1 500 Soehne",
+   122
+  ],
+  [
+   "48/n 500 Soehne",
+   102
+  ],
+  [
+   "14/1.43 535 Soehne",
+   88
+  ]
+ ],
+ "heads": [
+  "H1 88/1.1 535 ls normal Soehne",
+  "H2 44/1.1 500 ls normal Soehne",
+  "H2 44/1.1 500 ls -0.88px Soehne",
+  "H2 44/NaN 500 ls normal Soehne",
+  "H3 16/1.38 535 ls normal GrowwSans"
+ ],
+ "sections": [],
+ "radius": [
+  [
+   "8px",
+   33
+  ],
+  [
+   "22px",
+   25
+  ],
+  [
+   "24px",
+   15
+  ],
+  [
+   "12px",
+   10
+  ],
+  [
+   "99px",
+   8
+  ],
+  [
+   "628px",
+   1
+  ]
+ ],
+ "shadow": [],
+ "transitions": [
+  [
+   "0.4s ease",
+   38
+  ],
+  [
+   "0.3s ease-out",
+   24
+  ],
+  [
+   "0.05s linear",
+   18
+  ],
+  [
+   "1s cubic-bezier(0.4, 0, 0.2, 1)",
+   14
+  ],
+  [
+   "0.2s ease-out",
+   5
+  ],
+  [
+   "0.5s ease-in-out",
+   4
+  ]
+ ],
+ "animations": [
+  [
+   "stocksSection_fadeUpEase__JioU2 0.5s",
+   4
+  ],
+  [
+   "homeHero_blur__2cCwk 1.5s",
+   3
+  ],
+  [
+   "infiniteScroll 200s",
+   2
+  ],
+  [
+   "homeHero_fadeInEase__1LTJW 1s",
+   1
+  ],
+  [
+   "homeHero_fadeInEase__1LTJW 0.6s",
+   1
+  ],
+  [
+   "homeHero_fadeUpEase__Qh4oU 0.7s",
+   1
+  ],
+  [
+   "channelSection_rotateCarousel__J2Y5g 30s",
+   1
+  ],
+  [
+   "sebiInitiativesTicker_tickerScroll__aWUVO 162s",
+   1
+  ]
+ ]
+}

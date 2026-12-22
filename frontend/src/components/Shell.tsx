@@ -10,8 +10,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { LANGUAGES } from '../lib/languages'
 import { homeFor, isFinance } from '../lib/roles'
-import { clock, dayDate, daysBetween, rupees, shortDate } from '../lib/format'
-import { useAlerts, useMe, useRisk, useRun } from '../lib/queries'
+import { onDay, clock, dayDate, rupees, shortDate } from '../lib/format'
+import { useAlerts, useRun } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me, Prefs } from '../lib/types'
 import { CommandPalette } from './CommandPalette'
@@ -76,7 +76,7 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
         <Link to={homeFor(me.user.role)} className="topbar-mark" aria-label={t('shell.homeAria')}><Logo compact /></Link>
         <div className="topbar-biz">
           <strong className="truncate">{me.business.name}</strong>
-          <span>{dayDate(me.today)}{engineRoute && ` · ${t('shell.day', { day: ui.day })}`}</span>
+          <span>{dayDate(me.today)}{engineRoute && ` · ${t('shell.day', { day: onDay(ui.day) })}`}</span>
         </div>
         <span className="spacer" />
         {ui.scenario && (
@@ -115,6 +115,8 @@ function More({ me }: { me: Me }) {
   }
   const links = [
     { to: '/app/import', name: t('tally.title'), why: t('go.tallyWhy') },
+  ]
+  const advanced = [
     { to: '/app/book', name: t('go.ahead'), why: t('go.aheadWhy') },
     { to: '/app/book?tab=risk', name: t('go.risk'), why: t('go.riskWhy') },
     { to: '/app/engine', name: t('go.engine'), why: t('go.engineWhy') },
@@ -127,6 +129,12 @@ function More({ me }: { me: Me }) {
           {finance && links.map((l) => <Popover.Close asChild key={l.to}><Link to={l.to}>{l.name}<span>{l.why}</span></Link></Popover.Close>)}
           {me.user.role !== 'CA' && <Popover.Close asChild><button className="more-item" onClick={() => ui.setCommandOpen(true)}>{t('go.search')}<span>{t('go.searchWhy')}</span></button></Popover.Close>}
           <Popover.Close asChild><Link to="/app/settings">{t('nav.settings')}<span>{t('go.settingsWhy')}</span></Link></Popover.Close>
+          {finance && (
+            <details className="more-adv">
+              <summary>{t('go.advanced')}</summary>
+              {advanced.map((l) => <Popover.Close asChild key={l.to}><Link to={l.to}>{l.name}<span>{l.why}</span></Link></Popover.Close>)}
+            </details>
+          )}
           <div className="more-set">
             <span className="field-label">{t('go.language')}</span>
             <Seg label={t('go.language')} value={me.prefs.language_ui} options={LANGUAGES} onChange={(language_ui) => void setPref({ language_ui })} />
@@ -207,21 +215,14 @@ function FinanceStatusBar() {
   const { t } = useTranslation()
   const scenario = useUI((s) => s.scenario)
   const run = useRun()
-  const risk = useRisk()
   const r = run.data
   return (
-    <footer className="statusbar" aria-label="Data source">
+    <footer className="statusbar">
       {r ? (
         <>
-          <span>{r.engine_version}</span><span className="sep">·</span>
-          <span>schema {r.schema_version}</span><span className="sep">·</span>
-          <span>last run {clock(r.created_at)}</span><span className="sep">·</span>
-          <span>{r.event_count} events</span><span className="sep">·</span>
-          <span>{scenario ? `scenario ${scenario.key}` : 'baseline'}</span><span className="sep">·</span>
-          <span>{risk.data?.status === 'READY' ? `risk seed ${risk.data.seed} · ${risk.data.n_samples} samples` : `risk ${(risk.data?.status ?? 'loading').toLowerCase()}`}</span>
-          <span className="sep">·</span>
-          <span className={run.isError ? 'bad' : 'ok'}>API {run.isError ? 'error' : 'ok'}</span>
-          {r.as_of && <span className="hide-mobile">· horizon {r.horizon_days}d to {shortDate(addHorizon(r.as_of, r.horizon_days))}</span>}
+          <span>{t('go.worked', { time: clock(r.created_at).slice(0, 5) })}</span>
+          {r.as_of && <><span className="sep">·</span><span>{t('go.untilDay', { date: shortDate(addHorizon(r.as_of, r.horizon_days)) })}</span></>}
+          {scenario && <><span className="sep">·</span><span>{t('shell.scenario', { label: scenario.label })}</span></>}
         </>
       ) : run.isError ? <span className="bad">{t('shell.engineUnreachable')}</span> : <span>{t('shell.engineLoading')}</span>}
     </footer>
@@ -232,9 +233,4 @@ function addHorizon(asOf: string, days: number) {
   const d = new Date(asOf + 'T00:00:00Z')
   d.setUTCDate(d.getUTCDate() + days - 1)
   return d.toISOString().slice(0, 10)
-}
-
-export function useDayLabel() {
-  const me = useMe().data
-  return (iso: string) => (me ? `D${daysBetween(me.today, iso)}` : '')
 }

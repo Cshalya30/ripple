@@ -1,8 +1,7 @@
 // Paints the four enamel boards in the browser so Kannada and Devanagari shape correctly.
-import { chromium } from 'playwright'; import path from 'path'; import { pathToFileURL } from 'url';
+import { chromium } from 'playwright'; import path from 'path'; import fs from 'fs'; import { pathToFileURL } from 'url';
 const root = path.resolve(import.meta.dirname, '..'), f = n => pathToFileURL(`${root}/site/public/fonts/${n}.ttf`).href;
-const B = [['1', 'ಪಾವತಿ ತಡ', 'भुगतान लेट', 'PAYMENT LATE', '₹1,45,000, 12 DAYS'], ['2', 'ಸ್ಟೀಲ್‌ಗೆ ಹಣ ಬೇಕು', 'स्टील का पैसा देना है', 'STEEL DUE', '₹3,20,000'],
-  ['3', 'ಕಾದರೆ: ಆರ್ಡರ್ ತಡ', 'रुके तो: ऑर्डर लेट', 'ORDER SLIPS', '2 DAYS', 'WAIT:'], ['4', 'ಕೊಂಡರೆ: ಮಿತಿ ಮೀರುತ್ತದೆ', 'खरीदा तो: लिमिट पार', 'LIMIT CROSSED', '₹1,39,550 SHORT', 'BUY:']];
+const B = JSON.parse(fs.readFileSync(`${root}/web/src/i18n/strings.json`, 'utf8')).signs.map(s => [s.n, s.kn, s.hi, s.en, s.sub, s.verb]);
 const b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 1600, height: 1040 } });
 await p.goto(pathToFileURL(`${root}/tools/blank.html`).href);
 for (const [n, kn, hi, en, sub, verb] of B) {

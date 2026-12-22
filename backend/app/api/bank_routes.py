@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field, field_validator
 
 from ..core.auth import FINANCE, Principal, not_shared_demo
-from ..services import answers, bank
+from ..services import answers, bank, runs
 from ..simulation.schemas import MAX_SAFE_INTEGER
 from .app_routes import Paise, Strict, after_write, current_run, run_meta
 
@@ -40,7 +40,8 @@ class BankBody(Strict):
 def bank_payload(principal: Principal) -> dict[str, Any]:
     run = current_run(principal)
     return {"account": bank.status(principal.business_id), "forecast": run.derived["summary"].get("bank"),
-            "days": run.derived["series"] if run.built.snapshot.bank_limit else [], "defaults": bank.DEFAULTS, "run": run_meta(run)}
+            "days": run.derived["series"] if run.built.snapshot.bank_limit else [],
+            "days_on_time": runs.on_time_series(run) if run.built.snapshot.bank_limit else None, "defaults": bank.DEFAULTS, "run": run_meta(run)}
 
 
 @router.get("/bank")

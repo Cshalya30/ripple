@@ -1,7 +1,7 @@
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Amount } from '../components/ui'
-import { dayDate, rupees } from '../lib/format'
+import { onDay, dayDate, rupees } from '../lib/format'
 import { useUI } from '../lib/store'
 import type { DecisionRow, RunPayload } from '../lib/types'
 
@@ -27,9 +27,9 @@ export function DayBrief({ run, baseline, rows, loading, playing }: { run: RunPa
   const better = basePoint && point && point.net_paise > basePoint.net_paise
 
   return (
-    <aside className={`daybrief${open ? '' : ' closed'}`} aria-label={`Day ${day}`}>
+    <aside className={`daybrief${open ? '' : ' closed'}`} aria-label={onDay(day)}>
       <button type="button" className="daybrief-head" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="mono">D{day}</span>
+        <span className="mono">{onDay(day)}</span>
         <span className="grow">{point ? dayDate(point.date) : ''}</span>
         {playing && <span className="live-dot" aria-label="Playing" />}
         {open ? <CaretUpIcon size={14} /> : <CaretDownIcon size={14} />}
@@ -42,7 +42,7 @@ export function DayBrief({ run, baseline, rows, loading, playing }: { run: RunPa
               <span className="faint"> · net </span><span className={`mono ${point.net_paise < 0 ? 'amt-out' : ''}`}>{rupees(point.net_paise)}</span>
               {basePoint && basePoint.net_paise !== point.net_paise && (
                 <span className="micro" style={{ display: 'block', color: worse ? 'var(--out)' : better ? 'var(--in)' : undefined }}>
-                  baseline net {rupees(basePoint.net_paise)} · {worse ? 'worse' : 'better'} in this what-if
+                  your plan: {rupees(basePoint.net_paise)} · {worse ? 'worse' : 'better'} in this what-if
                 </span>
               )}
             </div>
@@ -83,7 +83,7 @@ export function DayBrief({ run, baseline, rows, loading, playing }: { run: RunPa
           )}
           {ran.length === 0 && next && (
             <p className="micro" style={{ marginTop: 8 }}>
-              Next: D{next.executed_day} · <button type="button" className="linkish" onClick={() => { setPlaying(false); setDay(next.executed_day!); selectEvent(next.id) }}>{byId.get(next.id)?.label}</button>
+              Next: {onDay(next.executed_day)} · <button type="button" className="linkish" onClick={() => { setPlaying(false); setDay(next.executed_day!); selectEvent(next.id) }}>{byId.get(next.id)?.label}</button>
             </p>
           )}
         </div>

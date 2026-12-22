@@ -1,6 +1,6 @@
 import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { dayDate, rupees } from '../lib/format'
+import { onDay, dayDate, rupees } from '../lib/format'
 import { useUI, type PlaySpeed } from '../lib/store'
 import type { Risk, RunPayload } from '../lib/types'
 import { issueDays, nextStop, prevStop, stopDays } from './model'
@@ -117,12 +117,12 @@ export function Timeline({ run, fan, baseline }: { run: RunPayload; fan?: Risk['
           <label className="check micro" title="Jump straight to days where something happens"><input type="checkbox" checked={skipQuiet} onChange={(e) => setSkipQuiet(e.target.checked)} /> Skip quiet days</label>
         </div>
         <div className="grow small" style={{ textAlign: 'right' }}>
-          <div className="mono">D{day}{point ? ` · ${dayDate(point.date)}` : ''}</div>
+          <div className="mono">{point ? dayDate(point.date) : onDay(day)}</div>
           <div className="mono micro faint">{eventsToday ? `${eventsToday} event${eventsToday === 1 ? '' : 's'}` : 'quiet day'}{playing ? ' · playing' : ''}</div>
         </div>
       </div>
       <div ref={ref} className="tl-track" role="slider" tabIndex={0} aria-label="Simulated day" aria-valuemin={0} aria-valuemax={last} aria-valuenow={day}
-        aria-valuetext={point ? `Day ${day}, ${dayDate(point.date)}, net position ${rupees(point.net_paise)}${basePoint && basePoint.net_paise !== point.net_paise ? `, baseline ${rupees(basePoint.net_paise)}` : ''}` : undefined}
+        aria-valuetext={point ? `${dayDate(point.date)}, net position ${rupees(point.net_paise)}${basePoint && basePoint.net_paise !== point.net_paise ? `, your plan ${rupees(basePoint.net_paise)}` : ''}` : undefined}
         onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); setFromPointer(e.clientX) }}
         onPointerMove={(e) => e.buttons === 1 && setFromPointer(e.clientX)}>
         <svg width={width} height={h + 24} style={{ display: 'block' }}>
@@ -141,13 +141,13 @@ export function Timeline({ run, fan, baseline }: { run: RunPayload; fan?: Risk['
           })}
           {issues.map((d) => <circle key={d} cx={x(d)} cy={h + 8} r={2.5} fill="var(--out)" />)}
           {[0, 30, 60, 90, 120, 150, last].filter((d, i, all) => d <= last && all.indexOf(d) === i).map((d) => (
-            <text key={d} x={x(d)} y={h + 22} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-3)" textAnchor={d === 0 ? 'start' : d === last ? 'end' : 'middle'}>D{d}</text>
+            <text key={d} x={x(d)} y={h + 22} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-3)" textAnchor={d === 0 ? 'start' : d === last ? 'end' : 'middle'}>{onDay(d)}</text>
           ))}
           <line x1={x(day)} x2={x(day)} y1={0} y2={h + 12} stroke="var(--haldi)" strokeWidth={1.5} />
           <rect x={x(day) - 5} y={0} width={10} height={6} fill="var(--haldi)" />
           {point && <circle cx={x(day)} cy={y(point.net_paise)} r={3.5} fill="var(--haldi)" stroke="var(--ground)" strokeWidth={1.5} />}
         </svg>
-        {base && <div className="tl-legend micro"><span><i className="solid" /> this what-if</span><span><i className="dashed" /> baseline</span></div>}
+        {base && <div className="tl-legend micro"><span><i className="solid" /> this what-if</span><span><i className="dashed" /> your plan</span></div>}
       </div>
     </>
   )

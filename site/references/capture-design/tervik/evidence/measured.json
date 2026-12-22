@@ -1,0 +1,94 @@
+{
+ "390": {
+  "canvas": "rgb(0, 0, 0)",
+  "h1": [
+   "30.0/1.08 w400 ls-1.5px rgb(255, 255, 255) x1"
+  ],
+  "h2": [
+   "26.0/1.25 w400 ls-0.65px rgb(255, 255, 255) x5",
+   "16.0/normal w400 ls-0.48px rgb(237, 237, 237) x2"
+  ],
+  "h3": [
+   "17.0/normal w400 ls-0.17px rgb(237, 237, 237) x4",
+   "19.0/1.38 w600 ls-0.475px rgb(255, 255, 255) x3"
+  ],
+  "body": [
+   "16.0/1.63 w400 lsnormal rgb(138, 138, 138) x5",
+   "11.5/1.65 w400 lsnormal rgb(138, 138, 138) x4",
+   "15.0/1.63 w400 lsnormal rgb(138, 138, 138) x3"
+  ],
+  "measure": [
+   "360px x5",
+   "320px x4",
+   "310px x3"
+  ],
+  "nav": "72px sticky",
+  "surfaces": [
+   "rgba(21, 22, 26, 0.94) x7",
+   "rgb(10, 11, 14) x4",
+   "rgb(11, 11, 11) x4",
+   "rgb(13, 14, 18) x4",
+   "rgb(10, 10, 10) x2"
+  ],
+  "cards": [
+   "r8px bg rgba(21, 22, 26, 0.94) border 1px shadow rgba(0, 0, 0, 0.6) 0px 24px 60px 0px x6",
+   "r4px bg rgb(10, 11, 14) border 0px shadow none x4",
+   "r4px bg rgb(11, 11, 11) border 1px shadow none x4"
+  ],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgb(0, 0, 0)",
+  "h1": [
+   "57.6/1.08 w400 ls-3.168px rgb(255, 255, 255) x1"
+  ],
+  "h2": [
+   "36.0/1.25 w400 ls-0.9px rgb(255, 255, 255) x5",
+   "16.0/normal w400 ls-0.48px rgb(237, 237, 237) x2"
+  ],
+  "h3": [
+   "17.0/normal w400 ls-0.17px rgb(237, 237, 237) x4",
+   "19.0/1.38 w600 ls-0.475px rgb(255, 255, 255) x3"
+  ],
+  "body": [
+   "18.0/1.63 w400 lsnormal rgb(138, 138, 138) x5",
+   "11.5/1.65 w400 lsnormal rgb(138, 138, 138) x4",
+   "15.0/1.63 w400 lsnormal rgb(138, 138, 138) x3"
+  ],
+  "measure": [
+   "600px x4",
+   "270px x4",
+   "340px x3"
+  ],
+  "nav": "80px sticky",
+  "surfaces": [
+   "rgba(21, 22, 26, 0.94) x7",
+   "rgb(10, 11, 14) x4",
+   "rgb(11, 11, 11) x4",
+   "rgb(13, 14, 18) x4",
+   "rgb(10, 10, 10) x2"
+  ],
+  "cards": [
+   "r8px bg rgba(21, 22, 26, 0.94) border 1px shadow rgba(0, 0, 0, 0.6) 0px 24px 60px 0px x6",
+   "r4px bg rgb(10, 11, 14) border 0px shadow none x4",
+   "r4px bg rgb(11, 11, 11) border 1px shadow none x4"
+  ],
+  "sideways": 0
+ },
+ "url": "https://tervik.in",
+ "button": {
+  "h": 48,
+  "pad": "0px 22px",
+  "r": "6px",
+  "bg": "rgb(17, 17, 17)",
+  "ink": "rgb(228, 228, 231)",
+  "type": "14px w400",
+  "shadow": "none",
+  "move": "none",
+  "change": "all 0.15s"
+ },
+ "hover": {
+  "bg": "rgb(25, 25, 25)"
+ },
+ "focus": "A outline 2px solid rgb(229, 229, 229) shadow none"
+}

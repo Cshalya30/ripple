@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, errorText } from '../lib/api'
-import { longDate, rupees } from '../lib/format'
+import { dayMonth, longDate, rupees, shortDate } from '../lib/format'
 import { useAnswers, useMe, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Answer, AnswersData, CashAnswer, ChaseAnswer, HoldAnswer, SeriesPoint } from '../lib/types'
@@ -11,7 +11,7 @@ import { ConfirmButton, ErrorNote, Skeleton } from './ui'
 
 type Way = 'cash' | 'chase' | 'hold'
 
-/** The one-line answer, and the three ways out. Everything here comes from engine runs on the server; this only words it. */
+/** The one-line answer, and the three ways out. Everything here comes from forecast runs on the server; this only words it. */
 export function Answers() {
   const { t } = useTranslation()
   const answers = useAnswers()
@@ -66,19 +66,22 @@ function verdict(a: Answer, t: T): string {
 
 function Choice({ name, answer, data, open, onPick }: { name: string; answer: Answer; data: AnswersData; open: boolean; onPick: () => void }) {
   const { t } = useTranslation()
-  const { line, notes } = wording(answer, data, t)
+  const { figure, line, why, notes } = wording(answer, data, t)
+  const late = answer.kind === 'CHASE' && data.state === 'OVER' ? data.overdue.filter((o) => !o.enough) : []
   const possible = !!answer.series
   return (
     <section className={`way${open ? ' open' : ''}${answer.enough ? '' : ' weak'}`}>
       <button className="way-pick" aria-expanded={open} onClick={onPick} disabled={!possible}>
         <span className="way-name">{name}</span>
-        <span className="way-line">{line}</span>
+        {figure && <span className="way-figure" aria-hidden="true">{figure}</span>}
+        <span className="way-line">{line}{why && <span className="way-why"> {why}</span>}</span>
         <span className={`way-mark${answer.enough ? '' : ' no'}`}>{answer.enough ? t('answers.enough') : t('answers.notEnough')}</span>
       </button>
       {open && (
         <div className="way-more">
           {notes.map((n) => <p key={n}>{n}</p>)}
           <p>{verdict(answer, t)}</p>
+          {late.length > 0 && <p className="way-late"><b>{t('answers.overdueAlone')}:</b> {late.map((o) => `${o.party_name}, ${rupees(o.amount_paise)}`).join('; ')}.</p>}
           <Act answer={answer} />
         </div>
       )}
@@ -91,15 +94,16 @@ function goods(p: NonNullable<HoldAnswer['purchase']>, t: T): string {
   return /^[A-Z][a-z]/.test(p.what) ? p.what[0].toLowerCase() + p.what.slice(1) : p.what
 }
 
-function wording(a: Answer, data: AnswersData, t: T): { line: string; notes: string[] } {
+function wording(a: Answer, data: AnswersData, t: T): { figure?: string; line: string; why?: string; notes: string[] } {
   const by = longDate(data.state === 'OVER' ? data.over.date : null)
   if (a.kind === 'CASH') {
-    return { line: t('answers.cashDo', { amount: rupees(a.amount_paise), date: longDate(a.by) }), notes: [a.give_back ? t('answers.cashBack', { date: longDate(a.give_back) }) : t('answers.cashNoBack', { days: data.check_days })] }
+    return { figure: rupees(a.amount_paise), line: t('answers.cashDo', { amount: rupees(a.amount_paise), date: longDate(a.by) }), notes: [a.give_back ? t('answers.cashBack', { date: longDate(a.give_back) }) : t('answers.cashNoBack', { days: data.check_days })] }
   }
   if (a.kind === 'CHASE') {
     if (!a.bills.length) return { line: t('answers.chaseNone', { date: by }), notes: [] }
     const one = a.bills.length === 1
     return {
+      figure: rupees(a.amount_paise),
       line: one ? t('answers.chaseDo', { amount: rupees(a.amount_paise), party: a.bills[0].party_name, date: longDate(a.by) }) : t('answers.chaseMany', { amount: rupees(a.amount_paise), count: a.bills.length, date: longDate(a.by) }),
       notes: a.bills.map((b) => (one ? '' : `${b.party_name}, ${rupees(b.amount_paise)}. `) + (b.not_due_yet ? t('answers.chaseEarly', { bill: b.invoice_number, date: longDate(b.due_date) })
         : b.days_late ? t('answers.chaseLate', { bill: b.invoice_number, date: longDate(b.due_date), days: b.days_late }) : t('answers.chaseDue', { bill: b.invoice_number, date: longDate(b.due_date) }))),
@@ -108,6 +112,8 @@ function wording(a: Answer, data: AnswersData, t: T): { line: string; notes: str
   if (!a.purchase) return { line: t('answers.holdNone', { date: by }), notes: [] }
   const p = a.purchase
   return {
+    figure: shortDate(p.to),
+    why: p.money_in.map((m) => t('answers.moneyIn', { amount: rupees(m.amount_paise), date: dayMonth(m.date) })).join(' ') || undefined,
     line: t(p.moves === 'PAYMENT' ? 'answers.holdDo' : 'answers.holdDelivery', { what: goods(p, t), date: longDate(p.to), from: longDate(p.from) }),
     notes: p.orders.length ? p.orders.map((o) => (o.days === null ? t('answers.holdStuck', { order: o.order_id }) : t(o.days === 1 ? 'answers.holdSlipOne' : 'answers.holdSlip', { order: o.order_id, days: o.days }))) : [t('answers.holdNoSlip')],
   }
@@ -121,7 +127,7 @@ function Act({ answer }: { answer: CashAnswer | ChaseAnswer | HoldAnswer }) {
   const me = useMe().data
   const move = useWrite(({ id, to }: { id: string; to: string }) => api.post(`/purchase-orders/${encodeURIComponent(id)}/move`, { to }))
   if (!me) return null
-  if (answer.kind === 'CASH') return <button className="btn btn-secondary" onClick={() => navigate('/app/book')}>{t('answers.askWay')}</button>
+  if (answer.kind === 'CASH') return <button className="btn btn-secondary" onClick={() => navigate('/app/book#fixes')}>{t('answers.askWay')}</button>
   if (answer.kind === 'CHASE') {
     return <div className="row-wrap">{answer.bills.map((b) => (
       <button key={b.event_id} className="btn btn-primary" onClick={() => ui.openComposer({ partyId: b.party_id, intent: 'reminder', invoiceId: b.invoice_id, payBy: answer.by })}>{t('answers.writeTo', { party: b.party_name })}</button>

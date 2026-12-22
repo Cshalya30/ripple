@@ -31,6 +31,7 @@ class Story(unittest.TestCase):
         cls.env.stop()
 
     def setUp(self):
+        morning.stop()  # an earlier test may have left the app running, and its own clock would write the message during this one
         execute("DELETE FROM morning_message")
 
     def test_the_message_says_what_the_website_says(self):

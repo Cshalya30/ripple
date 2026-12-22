@@ -50,3 +50,4 @@ data/
 # Site: heavy 3D sources and renders stay on disk (the final pictures are in site/site/public/img)
 site/3d/polyhaven/
 site/3d/renders/
+.astro/

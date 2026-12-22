@@ -86,7 +86,6 @@ const FILTERS = ['ALL', 'SHORT', 'REORDER', 'SLOW', 'OK', 'UNUSED'] as const
 type Filter = (typeof FILTERS)[number]
 
 function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance: boolean; onAdjust: (item: any) => void; onEdit: (row: MaterialRow) => void; onNew: () => void }) {
-  const ui = useUI()
   const navigate = useNavigate()
   const today = useMe().data?.today ?? ''
   const { t } = useTranslation()
@@ -100,7 +99,7 @@ function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance:
     return (
       <div className="notice" style={{ textAlign: 'center', padding: '32px 16px' }}>
         <p style={{ margin: 0 }}><strong>No raw materials yet.</strong></p>
-        <p className="small muted">Add the yarn, dye, thread or packing you buy. Ripple then tracks stock, tells you when to reorder, and counts it in the forecast.</p>
+        <p className="small muted">Add the raw materials you buy. Ripple then tracks stock, tells you when to reorder, and counts it in the forecast.</p>
         {finance && <button className="btn btn-primary" onClick={onNew}><PlusIcon size={16} /> Add your first raw material</button>}
       </div>
     )
@@ -144,10 +143,7 @@ function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance:
                 <td className="wrap" data-l={t('ord.status')}>
                   <Status tone={statusTone(m.status)}>{t(`stk.${m.status as Filter}`)}</Status>
                   {m.blocked.map((b: any) => (
-                    <button key={b.event_id} className="sub linkish plain" style={{ color: 'var(--out)' }} disabled={!finance}
-                      onClick={() => { ui.selectEvent(b.event_id); ui.setEngineView('flow'); ui.setDay(b.from_day); navigate('/app/engine') }}>
-                      {t('go.waitsTo', { order: b.order_id, date: shortDate(addDays(today, b.to_day)) })}
-                    </button>
+                    <span key={b.event_id} className="sub" style={{ color: 'var(--out)' }}>{t('go.waitsTo', { order: b.order_id, date: shortDate(addDays(today, b.to_day)) })}</span>
                   ))}
                 </td>
                 {finance && <td className="money" data-l={t('stk.value')}><Amount paise={m.stock_value_paise} /></td>}
@@ -162,7 +158,7 @@ function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance:
         </table>
       </div>
       <p className="micro faint" style={{ marginTop: 8 }}>
-        Needed for orders = quantity × recipe including wastage, the same figures the engine uses; stock is taken when production starts, not reserved earlier.
+        Needed for orders = quantity × recipe including wastage, the same figures the forecast uses; stock is taken when production starts, not reserved earlier.
         Reorder point = average daily use × supplier lead time + safety days × average daily use. The bar shows stock on hand, material on the way (hatched) and the reorder point (tick).
         Class A covers the top 80% of stock value, B the next 15%, C the rest.
       </p>

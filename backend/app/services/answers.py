@@ -78,7 +78,7 @@ def _answers(run: Run) -> dict[str, Any]:
         "state": "OVER", "checked_until": series[end]["date"],
         "over": {"day": first["day"], "date": first["date"], "over_paise": -first["net_paise"]},
         "worst": {"date": base.worst["date"], "over_paise": -base.worst["net_paise"]},
-        "nothing": base.view(), "answers": found, "none_enough": not any(a["enough"] for a in found.values()),
+        "nothing": base.view(), "answers": found, "overdue": _overdue(run, found["chase"], first, end), "none_enough": not any(a["enough"] for a in found.values()),
     }
 
 
@@ -181,6 +181,26 @@ def _chase(run: Run, base: _Trial, first: dict[str, Any], end: int) -> dict[str,
     return {"kind": "CHASE", "bills": bills, "by": by.isoformat(), "amount_paise": sum(b["amount_paise"] for b in bills)} | trial.view()
 
 
+def _overdue(run: Run, chase: dict[str, Any], first: dict[str, Any], end: int) -> list[dict[str, Any]]:
+    """Bills already past their date that are not in the Chase answer, each with whether it would be enough on its own."""
+    start, chosen = run.built.snapshot.start_date, {b["event_id"] for b in chase["bills"]}
+    rows = []
+    for event in run.built.snapshot.events:
+        info = run.built.meta["events"].get(event.id, {})
+        if event.type != EventType.CASH_RECEIPT or info.get("receipt_kind") != "FIXED_DATE" or info.get("disputed") or event.id in chosen:
+            continue
+        if date.fromisoformat(info["due_date"]) < start:
+            rows.append((event, info))
+    rows.sort(key=lambda r: (-(r[0].amount_paise or 0), r[0].id))
+    out = []
+    for event, info in rows[:MAX_TRIES]:
+        enough = (event.amount_paise or 0) >= -first["net_paise"] and _Trial(run, end, [
+            {"type": "MOVE_RECEIPT_DATE", "event_id": event.id, "new_earliest_date": max(start, date.fromisoformat(first["date"])).isoformat(),
+             "assumption": f"What if: {info['party_name']} pays {info['invoice_number']} by {first['date']}."}]).enough
+        out.append({"invoice_id": info["record_id"], "party_name": info["party_name"], "amount_paise": event.amount_paise, "enough": enough})
+    return out
+
+
 # ---------------------------------------------------------------- Hold
 
 def _hold(run: Run, base: _Trial, plan: _Trial, first: dict[str, Any], end: int) -> dict[str, Any]:
@@ -233,7 +253,8 @@ def _hold(run: Run, base: _Trial, plan: _Trial, first: dict[str, Any], end: int)
             orders.sort(key=lambda o: (o["days"] is not None, -(o["days"] or 0), o["order_id"]))
             view = {"record_id": record_id, "event_id": pay.id, "number": info["po_number"], "party_id": info["party_id"], "party_name": info["party_name"],
                     "what": _what(run, entry), "amount_paise": amount, "from": original.isoformat(), "to": (original + timedelta(days=shift)).isoformat(),
-                    "moves": "PAYMENT" if moves_payment else "DELIVERY", "days": shift, "orders": orders}
+                    "moves": "PAYMENT" if moves_payment else "DELIVERY", "days": shift, "orders": orders,
+                    "money_in": _money_in(run, trial, day, new_day) if trial.enough else []}
             if trial.enough:
                 slip = sum(o["days"] if o["days"] is not None else 365 for o in orders)
                 found.append(((slip, shift, -amount, record_id), view, trial))
@@ -247,6 +268,17 @@ def _hold(run: Run, base: _Trial, plan: _Trial, first: dict[str, Any], end: int)
     else:
         return none
     return {"kind": "HOLD", "purchase": view, "by": first["date"]} | trial.view()
+
+
+def _money_in(run: Run, trial: _Trial, after: int, until: int) -> list[dict[str, Any]]:
+    """Why waiting works: the buyers' money that comes in after the old date and by the new one."""
+    start, rows = run.built.snapshot.start_date, []
+    amounts = {e.id: e.amount_paise for e in run.built.snapshot.events}
+    for r in trial.result.event_results:
+        if r.type == EventType.CASH_RECEIPT and r.actual_execution_date and after < (r.actual_execution_date - start).days <= until:
+            info = run.built.meta["events"].get(r.id, {})
+            rows.append({"party_name": info.get("party_name"), "amount_paise": amounts.get(r.id) or 0, "date": r.actual_execution_date.isoformat()})
+    return sorted(rows, key=lambda r: (-r["amount_paise"], r["date"]))
 
 
 def _what(run: Run, entry: dict[str, Any]) -> str | None:

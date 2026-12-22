@@ -113,7 +113,7 @@ def upcoming_payments(run: Run, limit: int = 8) -> list[dict[str, Any]]:
         executed_day = view["executed_day"]
         headroom = series[due_day]["net_paise"] - buffer
         if view["state"] == "BLOCKED" or (executed_day is None and view["state"] != "LATER"):
-            verdict, detail = "BLOCKED", "Not enough cash: the engine cannot pay it inside the forecast."
+            verdict, detail = "BLOCKED", "Not enough cash: it cannot be paid in the next 90 days."
         elif executed_day is None:
             continue
         elif fixed and executed_day > due_day:
@@ -418,8 +418,8 @@ def checks(business_id: str, run: Run) -> list[dict[str, Any]]:
         [f"{rs(t['amount_paise'])} dated {t['date']}" for t in future], "Cash now counts only entries up to today.")
     current = business_row(business_id)["data_version"]
     add("engine", "The forecast was built from the current books",
-        [] if run.data_version == current else [f"forecast is at data version {run.data_version}, books at {current}"],
-        f"Engine run {run.id[-8:]} matches data version {current}.")
+        [] if run.data_version == current else ["the books changed after the forecast was made"],
+        "Every figure comes from the records as they are now.")
     return out
 
 

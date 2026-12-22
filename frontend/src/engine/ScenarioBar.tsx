@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorNote } from '../components/ui'
 import { api, errorText } from '../lib/api'
-import { addDays, dayDate, rupees } from '../lib/format'
+import { onDay, addDays, dayDate, rupees } from '../lib/format'
 import { useUI } from '../lib/store'
 import type { ChanceAfter, Evaluation, RunPayload } from '../lib/types'
 import { parseMoney, parseWhole } from '../lib/validate'
@@ -164,12 +164,12 @@ export function ScenarioBar({ run, facilities }: { run: RunPayload; facilities: 
             <input className="input mono" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={touched && !money.ok} />
           </label>
         )}
-        <button className="btn btn-primary" disabled={busy || (kind === 'ADD_CREDIT_BRIDGE' && !facility)}>{busy ? 'Running the engine' : 'Run scenario'}</button>
+        <button className="btn btn-primary" disabled={busy || (kind === 'ADD_CREDIT_BRIDGE' && !facility)}>{busy ? 'Working it out' : 'Try it'}</button>
         <button type="button" className="btn btn-quiet" onClick={() => ui.setScenarioBarOpen(false)}>Close</button>
       </div>
       <div className="micro faint" style={{ marginTop: 6 }}>
         {meta.help}
-        {target && kind !== 'ADD_CREDIT_BRIDGE' && <> Now the engine has it on <span className="mono">D{target.executed_day ?? '·'}</span>{target.due_day !== null && target.executed_day !== null && target.due_day !== target.executed_day ? <>, due <span className="mono">D{target.due_day}</span></> : null}{target.executed_date ? <> ({dayDate(target.executed_date)})</> : null}.</>}
+        {target && kind !== 'ADD_CREDIT_BRIDGE' && <> Your plan has it on <span className="mono">{onDay(target.executed_day ?? '·')}</span>{target.due_day !== null && target.executed_day !== null && target.due_day !== target.executed_day ? <>, due <span className="mono">{onDay(target.due_day)}</span></> : null}.</>}
         {kind === 'ADD_CREDIT_BRIDGE' && facilities.length === 0 && <> <Link to="/app/settings">Add one in Settings</Link>.</>}
       </div>
       {showError(problem)}

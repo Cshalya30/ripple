@@ -1,0 +1,909 @@
+{
+  "url": "https://blackalgo.com/",
+  "extractedAt": "2026-12-22T12:33:36.030Z",
+  "siteName": "Blackalgo",
+  "logo": {
+    "source": "svg",
+    "url": "https://blackalgo.com/",
+    "width": 120,
+    "height": 32,
+    "safeZone": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "background": "rgb(1, 1, 13)"
+  },
+  "favicons": [
+    {
+      "type": "icon",
+      "url": "https://blackalgo.com/favicon-96x96.png",
+      "sizes": "96x96"
+    },
+    {
+      "type": "icon",
+      "url": "https://blackalgo.com/favicon.svg",
+      "sizes": null
+    },
+    {
+      "type": "shortcut icon",
+      "url": "https://blackalgo.com/favicon.ico",
+      "sizes": null
+    },
+    {
+      "type": "apple-touch-icon",
+      "url": "https://blackalgo.com/apple-touch-icon.png",
+      "sizes": "180x180"
+    },
+    {
+      "type": "apple-touch-icon",
+      "url": "https://blackalgo.com/apple-touch-icon.png",
+      "sizes": "180x180"
+    },
+    {
+      "type": "twitter:image",
+      "url": "https://blackalgo.com/og.jpg",
+      "sizes": null
+    }
+  ],
+  "colors": {
+    "semantic": {
+      "primary": "rgba(235, 234, 250, 0.04)"
+    },
+    "palette": [
+      {
+        "color": "rgb(237, 237, 250)",
+        "normalized": "#ededfa",
+        "count": 483,
+        "confidence": "high",
+        "sources": [],
+        "lch": "lch(94.09% 6.69 290.7)",
+        "oklch": "oklch(94.99% 0.017 286.06)"
+      },
+      {
+        "color": "rgba(237, 237, 248, 0.655)",
+        "normalized": "#ededf8",
+        "count": 1,
+        "confidence": "medium",
+        "sources": [
+          "hover/focus"
+        ]
+      },
+      {
+        "color": "rgba(237, 237, 248, 0.647)",
+        "normalized": "#ededf8",
+        "count": 1,
+        "confidence": "medium",
+        "sources": [
+          "hover/focus"
+        ]
+      },
+      {
+        "color": "rgba(235, 234, 250, 0.08)",
+        "normalized": "#ebeafa",
+        "count": 1,
+        "confidence": "medium",
+        "sources": [
+          "hover/focus"
+        ]
+      }
+    ],
+    "cssVariables": {
+      "--text-loud": {
+        "value": "#ededf8ff",
+        "lch": "lch(94.03% 5.66 290.62)",
+        "oklch": "oklch(94.93% 0.015 286.12)"
+      },
+      "--text-muted": {
+        "value": "#ededf8a3",
+        "lch": "lch(94.03% 5.66 290.62 / 0.6392156862745098)",
+        "oklch": "oklch(94.93% 0.015 286.12 / 0.6392156862745098)"
+      },
+      "--tw-ring-color": {
+        "value": "rgb(59 130 246 / .5)"
+      },
+      "--text-default": {
+        "value": "#ededf8b8",
+        "lch": "lch(94.03% 5.66 290.62 / 0.7215686274509804)",
+        "oklch": "oklch(94.93% 0.015 286.12 / 0.7215686274509804)"
+      },
+      "--text-disabled": {
+        "value": "#ededf852",
+        "lch": "lch(94.03% 5.66 290.62 / 0.3215686274509804)",
+        "oklch": "oklch(94.93% 0.015 286.12 / 0.3215686274509804)"
+      },
+      "--text-faint": {
+        "value": "#ededf87a",
+        "lch": "lch(94.03% 5.66 290.62 / 0.47843137254901963)",
+        "oklch": "oklch(94.93% 0.015 286.12 / 0.47843137254901963)"
+      }
+    },
+    "_raw": [
+      {
+        "color": "rgb(229, 231, 235)",
+        "normalized": "#e5e7eb",
+        "count": 1837
+      },
+      {
+        "color": "rgb(237, 237, 248)",
+        "normalized": "#ededf8",
+        "count": 1879
+      },
+      {
+        "color": "rgb(237, 237, 250)",
+        "normalized": "#ededfa",
+        "count": 483
+      },
+      {
+        "color": "rgba(235, 234, 250, 0.04)",
+        "normalized": "#ebeafa",
+        "count": 183
+      }
+    ]
+  },
+  "typography": {
+    "styles": [
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "64px (4.00rem)",
+        "weight": 500,
+        "lineHeight": "1.06",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "48px (3.00rem)",
+        "weight": 500,
+        "lineHeight": "1.08",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "36px (2.25rem)",
+        "weight": 400,
+        "lineHeight": "1.44",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "32px (2.00rem)",
+        "weight": 400,
+        "lineHeight": "1.13",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "button",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "32px (2.00rem)",
+        "weight": 400,
+        "lineHeight": "1.13",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "16px (1.00rem)",
+        "weight": 400,
+        "lineHeight": "1.50",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "link",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "16px (1.00rem)",
+        "weight": 400,
+        "lineHeight": "1.50",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "button",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "16px (1.00rem)",
+        "weight": 400,
+        "lineHeight": "1.50",
+        "spacing": null,
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "16px (1.00rem)",
+        "weight": 300,
+        "lineHeight": "1.63",
+        "spacing": "0.24px",
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "15px (0.94rem)",
+        "weight": 300,
+        "lineHeight": "1.47",
+        "spacing": "0.3px",
+        "transform": null
+      },
+      {
+        "context": "heading-1",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "15px (0.94rem)",
+        "weight": 350,
+        "lineHeight": "1.47",
+        "spacing": "0.22px",
+        "transform": null
+      },
+      {
+        "context": "link",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "15px (0.94rem)",
+        "weight": 300,
+        "lineHeight": "1.47",
+        "spacing": "0.3px",
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "14px (0.88rem)",
+        "weight": 300,
+        "lineHeight": "1.43",
+        "spacing": "0.28px",
+        "transform": null
+      },
+      {
+        "context": "link",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "14px (0.88rem)",
+        "weight": 300,
+        "lineHeight": "1.43",
+        "spacing": "0.28px",
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "13px (0.81rem)",
+        "weight": 350,
+        "lineHeight": "1.54",
+        "spacing": "0.2px",
+        "transform": null
+      },
+      {
+        "context": "link",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "13px (0.81rem)",
+        "weight": 350,
+        "lineHeight": "1.54",
+        "spacing": "0.2px",
+        "transform": null
+      },
+      {
+        "context": "button",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "13px (0.81rem)",
+        "weight": 350,
+        "lineHeight": "1.54",
+        "spacing": "0.2px",
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "TWKLausanne",
+        "fallbacks": "ui-sans-serif, system-ui, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        "size": "12px (0.75rem)",
+        "weight": 300,
+        "lineHeight": "1.67",
+        "spacing": "0.24px",
+        "transform": null
+      },
+      {
+        "context": "caption",
+        "family": "GeistMono",
+        "fallbacks": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New",
+        "size": "10px (0.63rem)",
+        "weight": 500,
+        "lineHeight": "1.60",
+        "spacing": null,
+        "transform": "uppercase"
+      }
+    ],
+    "sources": {
+      "googleFonts": [],
+      "adobeFonts": false,
+      "variableFonts": false
+    }
+  },
+  "spacing": {
+    "scaleType": "8px",
+    "commonValues": [
+      {
+        "px": "2px",
+        "rem": "0.13rem",
+        "count": 18,
+        "numericValue": 2
+      },
+      {
+        "px": "4px",
+        "rem": "0.25rem",
+        "count": 25,
+        "numericValue": 4
+      },
+      {
+        "px": "6px",
+        "rem": "0.38rem",
+        "count": 142,
+        "numericValue": 6
+      },
+      {
+        "px": "8px",
+        "rem": "0.50rem",
+        "count": 66,
+        "numericValue": 8
+      },
+      {
+        "px": "9px",
+        "rem": "0.56rem",
+        "count": 22,
+        "numericValue": 9
+      },
+      {
+        "px": "12px",
+        "rem": "0.75rem",
+        "count": 11,
+        "numericValue": 12
+      },
+      {
+        "px": "16px",
+        "rem": "1.00rem",
+        "count": 18,
+        "numericValue": 16
+      },
+      {
+        "px": "17px",
+        "rem": "1.06rem",
+        "count": 6,
+        "numericValue": 17
+      },
+      {
+        "px": "20px",
+        "rem": "1.25rem",
+        "count": 14,
+        "numericValue": 20
+      },
+      {
+        "px": "24px",
+        "rem": "1.50rem",
+        "count": 3,
+        "numericValue": 24
+      },
+      {
+        "px": "26px",
+        "rem": "1.63rem",
+        "count": 2,
+        "numericValue": 26
+      },
+      {
+        "px": "28px",
+        "rem": "1.75rem",
+        "count": 12,
+        "numericValue": 28
+      },
+      {
+        "px": "32px",
+        "rem": "2.00rem",
+        "count": 4,
+        "numericValue": 32
+      },
+      {
+        "px": "38px",
+        "rem": "2.38rem",
+        "count": 6,
+        "numericValue": 38
+      },
+      {
+        "px": "40px",
+        "rem": "2.50rem",
+        "count": 30,
+        "numericValue": 40
+      },
+      {
+        "px": "44px",
+        "rem": "2.75rem",
+        "count": 8,
+        "numericValue": 44
+      },
+      {
+        "px": "68px",
+        "rem": "4.25rem",
+        "count": 2,
+        "numericValue": 68
+      },
+      {
+        "px": "80px",
+        "rem": "5.00rem",
+        "count": 2,
+        "numericValue": 80
+      },
+      {
+        "px": "88px",
+        "rem": "5.50rem",
+        "count": 8,
+        "numericValue": 88
+      },
+      {
+        "px": "121px",
+        "rem": "7.56rem",
+        "count": 8,
+        "numericValue": 121
+      }
+    ]
+  },
+  "borderRadius": {
+    "values": [
+      {
+        "value": "999px",
+        "count": 31,
+        "elements": [
+          "div"
+        ],
+        "confidence": "high",
+        "numericValue": 999
+      }
+    ]
+  },
+  "borders": {
+    "combinations": [
+      {
+        "width": "0px 1px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 47,
+        "elements": [
+          "div",
+          "card"
+        ],
+        "confidence": "high"
+      },
+      {
+        "width": "0px 1px",
+        "style": "solid",
+        "color": "rgb(237, 237, 250)",
+        "count": 28,
+        "elements": [
+          "div"
+        ],
+        "confidence": "high"
+      },
+      {
+        "width": "1px 0px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 19,
+        "elements": [
+          "div",
+          "card"
+        ],
+        "confidence": "high"
+      },
+      {
+        "width": "0px 1px 0px 0px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 12,
+        "elements": [
+          "div",
+          "card"
+        ],
+        "confidence": "high"
+      },
+      {
+        "width": "0px 0px 0px 1px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 12,
+        "elements": [
+          "div",
+          "card"
+        ],
+        "confidence": "high"
+      },
+      {
+        "width": "1px 0px 0px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 10,
+        "elements": [
+          "div",
+          "card"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "width": "1px 0px 0px",
+        "style": "solid",
+        "color": "rgb(237, 237, 250)",
+        "count": 6,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "width": "0px 0px 1px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 5,
+        "elements": [
+          "div"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "width": "1px 0px",
+        "style": "solid",
+        "color": "rgb(237, 237, 250)",
+        "count": 2,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low"
+      },
+      {
+        "width": "0px 0px 1px",
+        "style": "solid",
+        "color": "rgb(237, 237, 250)",
+        "count": 2,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low"
+      },
+      {
+        "width": "0px 0px 0px 1px",
+        "style": "solid",
+        "color": "color(display-p3 0.3725 1 0.8431)",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low"
+      },
+      {
+        "width": "1px 1px 1px 0px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low"
+      },
+      {
+        "width": "1px 0px 1px 1px",
+        "style": "solid",
+        "color": "rgba(235, 234, 250, 0.05)",
+        "count": 1,
+        "elements": [
+          "div"
+        ],
+        "confidence": "low"
+      }
+    ]
+  },
+  "shadows": [
+    {
+      "shadow": "rgba(158, 162, 253, 0.06) 0px 12px 20px 0px inset, rgba(88, 96, 249, 0.12) 0px 0px 20px 0px inset, rgba(158, 162, 253, 0.06) 0px 0px 8px 0px inset, rgba(157, 162, 252, 0.08) 0px 0px 12px 0px inset, rgba(157, 162, 252, 0.2) 0px 1px 1px 0px inset",
+      "count": 66,
+      "confidence": "high"
+    },
+    {
+      "shadow": "rgba(238, 238, 247, 0.12) 0px 0.25px 0.25px 0px inset, rgba(221, 221, 250, 0.06) 0px 0px 8px 0px inset",
+      "count": 21,
+      "confidence": "high"
+    },
+    {
+      "shadow": "rgba(218, 214, 255, 0.12) 3px 3px 6px 0px, rgba(218, 214, 255, 0.08) 1px 1px 3px 0px",
+      "count": 19,
+      "confidence": "high"
+    },
+    {
+      "shadow": "rgba(235, 234, 251, 0.04) 0px 12px 24px 0px inset, rgba(235, 234, 251, 0.04) 0px 6px 12px 0px inset, rgba(235, 234, 251, 0.04) 0px 3px 6px 0px inset, rgba(235, 234, 251, 0.04) 0px 1.5px 3px 0px inset, rgba(235, 234, 251, 0.12) 0px 0.75px 0.75px 0px inset, rgba(235, 234, 251, 0.16) 0px 0.25px 0.25px 0px inset",
+      "count": 9,
+      "confidence": "high"
+    },
+    {
+      "shadow": "rgba(218, 214, 255, 0.12) 0px 0.25px 0.25px 0px inset, rgba(218, 214, 255, 0.06) 0px 0px 8px 0px inset",
+      "count": 6,
+      "confidence": "high"
+    },
+    {
+      "shadow": "rgba(2, 0, 28, 0.24) 0px 16px 24px -6px, rgba(208, 203, 255, 0.08) 0px 0px 32px 0px inset, rgba(184, 194, 252, 0.12) 0px 0.754px 0.5px 0px inset, rgba(184, 194, 252, 0.12) 0px 0.25px 0.25px 0px inset",
+      "count": 2,
+      "confidence": "low"
+    },
+    {
+      "shadow": "rgb(1, 1, 14) 0px 32px 56px 0px, rgba(221, 221, 250, 0.08) 0px 16px 64px 0px inset, rgba(238, 238, 247, 0.12) 0px 0.5px 0.5px 0px inset, rgba(238, 238, 247, 0.12) 0px 0.25px 0.25px 0px inset",
+      "count": 2,
+      "confidence": "low"
+    },
+    {
+      "shadow": "color(display-p3 0.2627 1 0.914 / 0.12) 0px 6px 32px 0px inset, color(display-p3 0.2627 1 0.914 / 0.12) 0px -6px 24px 0px inset",
+      "count": 1,
+      "confidence": "low"
+    },
+    {
+      "shadow": "rgba(253, 137, 26, 0.12) 0px 6px 32px 0px inset, rgba(252, 137, 28, 0.12) 0px -6px 24px 0px inset",
+      "count": 1,
+      "confidence": "low"
+    },
+    {
+      "shadow": "color(display-p3 0.7137 0.3843 1 / 0.12) 0px 6px 32px 0px inset, color(display-p3 0.7137 0.3843 1 / 0.12) 0px -6px 24px 0px inset",
+      "count": 1,
+      "confidence": "low"
+    },
+    {
+      "shadow": "rgb(235, 234, 251) -1px 0px 0px 0px inset, rgb(235, 234, 251) 1px 0px 0px 0px inset, rgba(235, 234, 251, 0.24) 0px 0px 12px 0px inset",
+      "count": 1,
+      "confidence": "low"
+    },
+    {
+      "shadow": "rgba(240, 240, 244, 0.32) 0px 0px 1px 0px, rgba(240, 240, 244, 0.06) 0px 0px 4px 1px",
+      "count": 1,
+      "confidence": "low"
+    },
+    {
+      "shadow": "rgba(2, 2, 18, 0.72) 0px 32px 56px 0px, rgba(238, 238, 247, 0.12) 0px 0.25px 0.25px 0px inset, rgba(221, 221, 250, 0.06) 0px 0px 8px 0px inset",
+      "count": 1,
+      "confidence": "low"
+    },
+    {
+      "shadow": "rgba(2, 2, 18, 0.72) 0px 24.615px 43.077px 0px, rgba(238, 238, 247, 0.06) 0px 0.385px 0.385px 0px inset, rgba(238, 238, 247, 0.12) 0px 0.192px 0.192px 0px inset, rgba(221, 221, 250, 0.08) 0px 12.308px 73.846px 0px inset",
+      "count": 1,
+      "confidence": "low"
+    }
+  ],
+  "components": {
+    "buttons": [
+      {
+        "states": {
+          "default": {
+            "backgroundColor": "rgba(235, 234, 250, 0.04)",
+            "color": "rgb(237, 237, 248)",
+            "padding": "6px 16px",
+            "borderRadius": "0px",
+            "border": "0px solid rgb(229, 231, 235)",
+            "boxShadow": "rgba(158, 162, 253, 0.06) 0px 12px 20px 0px inset, rgba(88, 96, 249, 0.12) 0px 0px 20px 0px inset, rgba(158, 162, 253, 0.06) 0px 0px 8px 0px inset, rgba(157, 162, 252, 0.08) 0px 0px 12px 0px inset, rgba(157, 162, 252, 0.2) 0px 1px 1px 0px inset",
+            "outline": "3px none rgb(237, 237, 248)",
+            "transform": "none",
+            "opacity": "1"
+          },
+          "hover": {
+            "color": "var(--text-loud)",
+            "opacity": "0",
+            "transform": "translate(var(--x-animation-size),var(--y-animation-size))"
+          },
+          "active": {
+            "opacity": "0",
+            "transform": "scaleY(var(--pressed-scale-y))"
+          },
+          "focus": {
+            "color": "var(--text-faint)",
+            "opacity": "0",
+            "transform": "scaleX(0)"
+          }
+        },
+        "fontWeight": "350",
+        "fontSize": "13px",
+        "classes": "!px-16 !h-32 text-label-xsmall lg-max:!leading-[20",
+        "confidence": "high"
+      },
+      {
+        "states": {
+          "default": {
+            "backgroundColor": "rgba(235, 234, 250, 0.01)",
+            "color": "rgb(237, 237, 248)",
+            "padding": "8px 0px",
+            "borderRadius": "0px",
+            "border": "0px solid rgb(229, 231, 235)",
+            "boxShadow": "rgba(235, 234, 251, 0.04) 0px 12px 24px 0px inset, rgba(235, 234, 251, 0.04) 0px 6px 12px 0px inset, rgba(235, 234, 251, 0.04) 0px 3px 6px 0px inset, rgba(235, 234, 251, 0.04) 0px 1.5px 3px 0px inset, rgba(235, 234, 251, 0.12) 0px 0.75px 0.75px 0px inset, rgba(235, 234, 251, 0.16) 0px 0.25px 0.25px 0px inset",
+            "outline": "3px none rgb(237, 237, 248)",
+            "transform": "none",
+            "opacity": "1"
+          },
+          "hover": {
+            "color": "var(--text-loud)",
+            "opacity": "0",
+            "transform": "translate(var(--x-animation-size),var(--y-animation-size))"
+          },
+          "active": {
+            "opacity": "0",
+            "transform": "scaleY(var(--pressed-scale-y))"
+          },
+          "focus": {
+            "color": "var(--text-faint)",
+            "opacity": "0",
+            "transform": "scaleX(0)"
+          }
+        },
+        "fontWeight": "350",
+        "fontSize": "13px",
+        "classes": "text-label-xsmall relative group flex justify-cent",
+        "confidence": "high"
+      }
+    ],
+    "inputs": {
+      "text": [],
+      "checkbox": [],
+      "radio": [],
+      "select": []
+    },
+    "links": [
+      {
+        "color": "rgb(237, 237, 248)",
+        "textDecoration": "none",
+        "fontWeight": "400",
+        "states": {
+          "default": {
+            "color": "rgb(237, 237, 248)",
+            "textDecoration": "underline"
+          },
+          "hover": null
+        }
+      }
+    ],
+    "badges": {
+      "all": [
+        {
+          "backgroundColor": "rgba(235, 234, 250, 0.04)",
+          "color": "rgb(237, 237, 248)",
+          "padding": "6px 16px",
+          "borderRadius": "0px",
+          "border": "0px solid rgb(229, 231, 235)",
+          "fontSize": "13px",
+          "fontWeight": "350",
+          "lineHeight": "20px",
+          "textTransform": "none",
+          "letterSpacing": "0.2px",
+          "variant": "neutral",
+          "styleType": "filled",
+          "isRounded": false,
+          "classes": "!px-16 !h-32 text-label-xsmall lg-max:!leading-[20",
+          "confidence": "high"
+        },
+        {
+          "backgroundColor": "rgba(235, 234, 250, 0.01)",
+          "color": "rgb(237, 237, 248)",
+          "padding": "8px 0px",
+          "borderRadius": "0px",
+          "border": "0px solid rgb(229, 231, 235)",
+          "fontSize": "13px",
+          "fontWeight": "350",
+          "lineHeight": "20px",
+          "textTransform": "none",
+          "letterSpacing": "0.2px",
+          "variant": "neutral",
+          "styleType": "filled",
+          "isRounded": false,
+          "classes": "text-label-xsmall relative group flex justify-cent",
+          "confidence": "high"
+        }
+      ],
+      "byVariant": {
+        "error": [],
+        "warning": [],
+        "success": [],
+        "info": [],
+        "neutral": [
+          {
+            "backgroundColor": "rgba(235, 234, 250, 0.04)",
+            "color": "rgb(237, 237, 248)",
+            "padding": "6px 16px",
+            "borderRadius": "0px",
+            "border": "0px solid rgb(229, 231, 235)",
+            "fontSize": "13px",
+            "fontWeight": "350",
+            "lineHeight": "20px",
+            "textTransform": "none",
+            "letterSpacing": "0.2px",
+            "variant": "neutral",
+            "styleType": "filled",
+            "isRounded": false,
+            "classes": "!px-16 !h-32 text-label-xsmall lg-max:!leading-[20",
+            "confidence": "high"
+          },
+          {
+            "backgroundColor": "rgba(235, 234, 250, 0.01)",
+            "color": "rgb(237, 237, 248)",
+            "padding": "8px 0px",
+            "borderRadius": "0px",
+            "border": "0px solid rgb(229, 231, 235)",
+            "fontSize": "13px",
+            "fontWeight": "350",
+            "lineHeight": "20px",
+            "textTransform": "none",
+            "letterSpacing": "0.2px",
+            "variant": "neutral",
+            "styleType": "filled",
+            "isRounded": false,
+            "classes": "text-label-xsmall relative group flex justify-cent",
+            "confidence": "high"
+          }
+        ]
+      }
+    }
+  },
+  "breakpoints": [
+    {
+      "px": "399px"
+    },
+    {
+      "px": "575px"
+    },
+    {
+      "px": "576px"
+    },
+    {
+      "px": "995px"
+    },
+    {
+      "px": "996px"
+    },
+    {
+      "px": "1199px"
+    },
+    {
+      "px": "1240px"
+    }
+  ],
+  "iconSystem": [],
+  "frameworks": [
+    {
+      "name": "Tailwind CSS",
+      "confidence": "high",
+      "evidence": "arbitrary values (e.g., top-[117px]), responsive/state modifiers"
+    },
+    {
+      "name": "PrimeReact/Vue/NG",
+      "confidence": "high",
+      "evidence": "2463 Prime components"
+    },
+    {
+      "name": "Fluent UI",
+      "confidence": "high",
+      "evidence": "169 Fluent components"
+    },
+    {
+      "name": "Element Plus/UI",
+      "confidence": "high",
+      "evidence": "79 el- components"
+    }
+  ]
+}

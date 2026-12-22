@@ -1,0 +1,21 @@
+---
+// What Ripple will not do, then the questions the page has not answered yet. Each line is true of the app today (STATUS.md).
+const never = [
+  ['Move your money', 'It works out the gap. Your bank account stays with you.'],
+  ['Message a buyer by itself', 'It writes the words. WhatsApp still needs you to press send.'],
+  ['Change anything in Tally', 'It reads files you export. Nothing goes back.'],
+]
+const asks = [
+  ['What if a report does not read properly?', 'Ripple shows a preview and lists each row it did not understand. You decide whether to save.'],
+  ['My buyer always says “next week”. What date is used?', 'How late they have usually paid, from their past bills. You can put in your own date.'],
+  ['What will it cost?', 'Owners will use it free. CA firms will pay for each client. The price is not set yet.'],
+]
+---
+<section class="limits" id="limits" aria-labelledby="h8">
+  <i class="edge" aria-hidden="true"></i>
+  <div class="never">
+    <h2 id="h8" data-brush>Ripple will not:</h2>
+    <ul>{never.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
+  </div>
+  <dl class="asks">{asks.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+</section>

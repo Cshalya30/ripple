@@ -1,0 +1,78 @@
+{
+ "390": {
+  "canvas": "rgb(255, 255, 255)",
+  "h1": [
+   "88.0/1.10 w535 lsnormal rgb(53, 56, 57) x1"
+  ],
+  "h2": [
+   "44.0/1.10 w500 lsnormal rgb(53, 56, 57) x2",
+   "44.0/1.10 w500 lsnormal rgb(242, 245, 247) x1",
+   "44.0/1.10 w500 ls-0.88px rgb(242, 245, 247) x1"
+  ],
+  "h3": [
+   "16.0/1.38 w535 lsnormal rgb(53, 56, 57) x1"
+  ],
+  "body": [],
+  "measure": [],
+  "nav": null,
+  "surfaces": [
+   "rgb(255, 255, 255) x27",
+   "rgb(242, 245, 247) x3",
+   "rgb(4, 180, 136) x2",
+   "rgb(6, 8, 9) x2",
+   "rgb(239, 240, 241) x2"
+  ],
+  "cards": [
+   "r22px bg rgb(255, 255, 255) border 1px shadow none x13",
+   "r15px bg rgba(0, 0, 0, 0) border 0px shadow none x3",
+   "r22px bg rgb(255, 255, 255) border 0px shadow none x1"
+  ],
+  "sideways": 6675
+ },
+ "1440": {
+  "canvas": "rgb(255, 255, 255)",
+  "h1": [
+   "88.0/1.10 w535 lsnormal rgb(53, 56, 57) x1"
+  ],
+  "h2": [
+   "44.0/1.10 w500 lsnormal rgb(53, 56, 57) x2",
+   "44.0/1.10 w500 lsnormal rgb(242, 245, 247) x1",
+   "44.0/1.10 w500 ls-0.88px rgb(242, 245, 247) x1"
+  ],
+  "h3": [
+   "16.0/1.38 w535 lsnormal rgb(53, 56, 57) x1"
+  ],
+  "body": [],
+  "measure": [],
+  "nav": null,
+  "surfaces": [
+   "rgb(255, 255, 255) x27",
+   "rgb(242, 245, 247) x3",
+   "rgb(4, 180, 136) x2",
+   "rgb(6, 8, 9) x2",
+   "rgb(239, 240, 241) x2"
+  ],
+  "cards": [
+   "r22px bg rgb(255, 255, 255) border 1px shadow none x13",
+   "r24px bg rgba(0, 0, 0, 0) border 0px shadow none x12",
+   "r12px bg rgba(0, 0, 0, 0) border 0px shadow none x6"
+  ],
+  "sideways": 0
+ },
+ "url": "https://groww.in",
+ "button": {
+  "h": 40,
+  "pad": "12px 16px",
+  "r": "8px",
+  "bg": "rgb(4, 180, 136)",
+  "ink": "rgb(255, 255, 255)",
+  "type": "14px w535",
+  "shadow": "none",
+  "move": "none",
+  "change": "all 0s"
+ },
+ "hover": {
+  "bg": "rgb(0, 168, 125)"
+ },
+ "focus": "DIV outline 3px none rgb(53, 56, 57) shadow none"
+}

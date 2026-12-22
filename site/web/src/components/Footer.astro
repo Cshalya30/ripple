@@ -1,0 +1,30 @@
+---
+import Logo from './Logo.astro'
+import Picture from './Picture.tsx'
+import { joinLink } from '../config.ts'
+const owner = joinLink('owner'), ca = joinLink('ca')
+const works = ['Reads a Tally export', 'Finds the day the limit breaks', 'Tests Cash, Chase and Hold', 'Writes the message in English, Kannada and Hindi', 'Drafts the stock statement']
+const open = ['A real factory’s Tally export', 'A CA’s check of the statement', 'Sending WhatsApp by itself', 'A live link to Tally']
+---
+<footer id="pilot" aria-labelledby="h5">
+  <i class="edge" aria-hidden="true"></i>
+  <div class="shop">
+    <Picture wide="h_on" phone="hp_on" />
+    <div class="say">
+      <h2 id="h5" data-brush>The pilot starts with one Tally export.</h2>
+      {owner && ca ? <div class="join"><a class="gold" data-join="owner" href={owner} target="_blank" rel="noopener">I run a factory</a><a class="gold" data-join="ca" href={ca} target="_blank" rel="noopener">I’m a CA</a><p>Opens a WhatsApp chat with us. You press send.</p></div>
+        : <div class="join"><a class="gold" href="#how" data-try>Try your own numbers</a></div>}
+      <div class="state">
+        <div><h3>Works on sample data, not yet proven with a real factory</h3><ul>{works.map((t) => <li>{t}</li>)}</ul></div>
+        <div><h3>Still to prove or build</h3><ul>{open.map((t) => <li>{t}</li>)}</ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="sign-off" aria-hidden="true">
+    <svg class="dt" viewBox="0 0 1440 330"><defs><pattern id="fcream" patternUnits="userSpaceOnUse" width="1440" height="330"><image href="/img/mark.avif" width="1440" height="330" preserveAspectRatio="none" /></pattern></defs>
+      <text x="44" y="262" font-size="372" font-weight="760" textLength="1352" lengthAdjust="spacingAndGlyphs" fill="url(#fcream)">Ripple</text><path d="M0 306H470C560 306 575 292 640 292S735 306 810 306H1440" fill="none" stroke="#F2A93B" stroke-width="13" /></svg>
+    <svg class="ph" viewBox="0 0 390 132"><defs><pattern id="pfcream" patternUnits="userSpaceOnUse" width="390" height="132"><image href="/img/mark.avif" width="390" height="132" preserveAspectRatio="none" /></pattern></defs>
+      <text x="17" y="98" font-size="122" font-weight="760" textLength="356" lengthAdjust="spacingAndGlyphs" fill="url(#pfcream)">Ripple</text><path d="M0 118H128C152 118 156 112 174 112S200 118 220 118H390" fill="none" stroke="#F2A93B" stroke-width="6.5" /></svg>
+  </div>
+  <nav class="base" aria-label="Footer"><Logo /><a href="#how">How it works</a><a href="#reports">What goes in</a><a href="#message">The morning message</a><a href="#ca">For CAs</a><a href="#facts">Why the day matters</a></nav>
+</footer>

@@ -105,13 +105,13 @@ Scene: `3d/scripts/scene_desk.py`. Clipboard, paper, pencil, cup and saucer are 
 | Phone: Kannada message ran past the picture | Picture made 60 px taller |
 | Nothing on phone said to tap | Sheet starts with "Tap an answer." |
 
-To do: a native reader must check the Kannada and Hindi (`SAY` in `site/index.html`).
+The Kannada and Hindi were accepted by the founder on 22 December 2026, not checked by an outside reader. They are in `web/src/i18n/strings.json`.
 
 ## Fix round: fork, bank limit, honest wording
 
 | Asked | Done |
 |---|---|
-| Signs 3 and 4 are a choice | Backs, floor tags and the answer now say wait or buy. The forked signs were rendered on 22 December with the words as they stood, not yet checked by a fluent reader |
+| Signs 3 and 4 are a choice | Backs, floor tags and the answer now say wait or buy. The forked signs were rendered on 22 December with the words as they stood, accepted by the founder that day, not checked by an outside reader |
 | Bank limit on the edge | Label is painted on the green edge in the hero, How it works and the clipboard chart |
 | Daily run and WhatsApp not proven in the repo | "Ripple is being built to..." everywhere; button is "Join the pilot" |
 | Dead links | Pricing, Kannada, Hindi and "Get it on WhatsApp" links removed. Every link left lands on a section |
@@ -130,3 +130,69 @@ The CA's desk from above. The stock statement is live: change stock, unpaid supp
 ## Footer
 
 Says plainly that pilot sign-up is not open and that the page shows samples. First version used the wall photo and showed ghost shadows of the signs, so it is plain green with the money line staying calm.
+
+## Round 3, step 0: moved to Astro
+
+The site is now an Astro project in `web/`, with three React parts: How it works, the morning message and the stock statement. The signs are a fourth, small one. Nothing visible changed. `tools/states.mjs` photographs 17 states at 1440×900, 1365×630 and 390×844, and `tools/states_diff.py` compares them pixel by pixel. What is left is drawing noise that the old page also shows against itself: at most 0.0054% of a picture, and no pixel off by more than 18 of 255. Stills are in `stills/r3-step0/`.
+
+| Seen | Changed |
+|---|---|
+| If the screen changed width while the page was loading, the headline could keep the paint made for the other size. The old page had this too | The late picture is now ignored |
+| A key pressed right after jumping to a section did nothing, because that section was still asleep | Every section wakes as soon as the page is idle |
+| Hidden "Join the pilot" links were in the page | They are left out until there is a number |
+
+The figures are in `web/src/data/factory.json`, the sum in `web/src/lib/model.ts` and every Kannada and Hindi word in `web/src/i18n/strings.json`.
+
+## Round 3, steps 2 and 3: references and type
+
+`REFERENCE_PATTERNS.md` has the ten sites. Type pictures are in `stills/type/`: open the five `compare-` files first.
+
+44 font families were checked by reading the font files. The ₹ sign ruled out Barlow Condensed, Antonio, League Gothic, Mohave, Saira Condensed and Sofia Sans Condensed. Twelve were then set in the real headline.
+
+| | Headline and body | ₹ | Figures line up in columns | Beside Kannada and Hindi |
+|---|---|---|---|---|
+| 1 | Anek, narrow and normal (now) | Yes | Yes | Same family, nothing to adjust |
+| 2 | Big Shoulders, IBM Plex Sans | Yes | Body yes, headline no | Scaled to 85% and 94% to match letter height |
+| 3 | Archivo, narrow and normal | Yes | Yes | Scaled to 93% and 93.5% |
+
+| Seen | Changed |
+|---|---|
+| Option 2's headline took three lines and pushed the button onto the limit label | Scaled to 85%, heaviest weight |
+| Option 2 ran off the side of the phone | Same fix. No heading is cut off in any option now |
+| The word for Kannada broke apart in options 2 and 3 | A fault in the test, not the fonts. Fixed, and Chrome confirms Anek draws those letters |
+| Option 3's words ran together | A little more space between words |
+
+### Step 2 again, and the honest wording
+
+Pictures: `stills/r3-wording/`.
+
+| Seen | Changed |
+|---|---|
+| Four places said "being built" for things that now work on sample data | New wording in the hero, How it works, the CA section and the footer |
+| The longer line in How it works ran onto the painted floor, contrast 4.1 | Shortened to one line. Lowest is now 4.7 |
+| The longer hero text pushed the button onto the limit label on tablets | Tablets get the short sentence, as phones do |
+| That first fix also hid the factory wall on tablets | Narrowed to the sentence only, and checked at 768, 800 and 900 |
+
+Checks after the change: 96 of 96 in the browser proof, contrast, message, CA sums and keyboard all pass.
+
+### Step 4: the flaw list
+
+Pictures: `stills/r3-audit/before/` and `after/`. The full list is in `AUDIT.md`.
+
+| Seen | Changed |
+|---|---|
+| The page took 12 seconds to show its largest picture on a slow phone | Smaller fonts and pictures, styles inside the page. Now 1.4 s |
+| In How it works, "Paid Sun 31 Jan" touched the line and the line ran through "Bank limit" | On the first try the day labels went above the edge, which looked worse. A taller phone picture with labels under the line works |
+| The signs swung for more than 5 seconds | More damping |
+| On tablets the stamp covered ₹1,45,000 and the footer list ran onto the floor | Room made for both |
+
+### Step 5: motion and craft
+
+Pictures and video: `stills/r3-step5/`. The number at the front is the part of step 5 it shows.
+
+| Seen | Changed |
+|---|---|
+| Sunlight turned the painted line peach | Its colour is brought back when the frames are converted |
+| Frames that had not arrived yet left a blank | The bare wall and green paint are drawn until they do |
+| The film ran at 20 pictures a second on a slowed phone | The wall words were laid out again on every frame. They now move as one picture, and it holds 60 |
+| Phone frames were 40 minutes from done and half were already enough | The phone uses every second frame. Checked in motion and in stills |

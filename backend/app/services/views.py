@@ -18,6 +18,12 @@ GROUP = {
 }
 
 
+def _day(run, day: int) -> str:
+    """The date of a forecast day, as an owner would say it: 18 Jan."""
+    when = run.built.snapshot.start_date + timedelta(days=day)
+    return f"{when.day} {when.strftime('%b')}"
+
+
 def event_views(built: BuiltSnapshot, result: SimulationResult, snapshot: BusinessSnapshot | None = None) -> list[dict[str, Any]]:
     snap = snapshot or built.snapshot
     start = snap.start_date
@@ -271,7 +277,7 @@ def why_the_dip(run) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for blocker in (summary["first_shortfall"] or {}).get("blockers", []):
         event = evs[blocker["event_id"]]
-        items.append({"kind": "BLOCKED_PAYMENT", "event_id": event["id"], "title": f"{event['party_name'] or event['label']} due D{day}",
+        items.append({"kind": "BLOCKED_PAYMENT", "event_id": event["id"], "title": f"{event['party_name'] or event['label']} due {_day(run, day)}",
                       "label": event["label"], "amount_paise": event["amount_paise"], "day": event["due_day"], "party_id": event["party_id"],
                       "shortfall_paise": blocker["shortfall_paise"], "executed_day": event["executed_day"], "lateness_days": event["lateness_days"]})
     for event in evs.values():
@@ -293,17 +299,33 @@ def why_the_dip(run) -> list[dict[str, Any]]:
 
 
 def do_today(business_id: str, run, risk: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """Ranked actions: overdue receivables by risk, dues within 3 days, stock blocking an order, reorders (PRD 8.3)."""
+    """Ranked actions: the bill that fixes the bad day, other overdue bills, dues within 3 days, stock blocking an order (PRD 8.3).
+
+    The buyer to chase for the limit is the one in the Chase answer, so this list, the answer and Ask Ripple always name the same one."""
+    from .answers import answers  # answers builds on runs, which this module also serves
     actions: list[dict[str, Any]] = []
+    found = answers(run)
+    chase = found["answers"]["chase"] if found["state"] == "OVER" else {"enough": False, "bills": []}
+    alone = {row["invoice_id"]: row["enough"] for row in found.get("overdue", [])}
+    first = [b["invoice_id"] for b in chase["bills"]] if chase["enough"] else []
     drivers = {d["party_id"]: d["share"] for d in (risk or {}).get("drivers", [])}
     receivables = open_invoices(business_id, "RECEIVABLE")
     parties = {p["id"]: p for p in query("SELECT id, name, phone, kind FROM party WHERE business_id = ?", (business_id,))}
     overdue = [inv for inv in receivables if inv["days_overdue"] > 0]
     overdue.sort(key=lambda inv: (-drivers.get(inv["party_id"], 0), -inv["outstanding_paise"]))
+    for bill in (chase["bills"] if first else []):
+        inv = next((i for i in receivables if i["id"] == bill["invoice_id"]), None)
+        if inv is not None:
+            actions.append({"kind": "CHASE", "for_limit": True, "need_by": chase["by"], "party_id": inv["party_id"], "party_name": parties[inv["party_id"]]["name"],
+                            "invoice_id": inv["id"], "invoice_number": inv["number"], "amount_paise": inv["outstanding_paise"], "due_date": inv["due_date"],
+                            "days_overdue": inv["days_overdue"], "risk_share": drivers.get(inv["party_id"]), "enough": True, "action": "REMIND"})
     for inv in overdue:
+        if inv["id"] in first:
+            continue
         actions.append({"kind": "CHASE", "party_id": inv["party_id"], "party_name": parties[inv["party_id"]]["name"],
                         "invoice_id": inv["id"], "invoice_number": inv["number"], "amount_paise": inv["outstanding_paise"],
-                        "days_overdue": inv["days_overdue"], "risk_share": drivers.get(inv["party_id"]), "action": "REMIND"})
+                        "days_overdue": inv["days_overdue"], "risk_share": drivers.get(inv["party_id"]), "action": "REMIND",
+                        "for_limit": False, "need_by": None, "due_date": inv["due_date"], "enough": alone.get(inv["id"])})
     soon = today() + timedelta(days=3)
     for inv in open_invoices(business_id, "PAYABLE"):
         if inv["due_date"] <= soon.isoformat():

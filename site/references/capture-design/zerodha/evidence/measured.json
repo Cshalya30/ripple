@@ -1,0 +1,76 @@
+{
+ "390": {
+  "canvas": "rgba(0, 0, 0, 0)",
+  "h1": [
+   "24.0/1.25 w500 lsnormal rgb(66, 66, 66) x1"
+  ],
+  "h2": [
+   "20.0/1.50 w500 lsnormal rgb(66, 66, 66) x4",
+   "18.0/2.00 w500 lsnormal rgb(66, 66, 66) x4"
+  ],
+  "h3": [
+   "20.0/1.60 w500 lsnormal rgb(66, 66, 66) x4"
+  ],
+  "body": [
+   "10.4/1.80 w400 lsnormal rgb(155, 155, 155) x8",
+   "16.0/1.80 w400 lsnormal rgb(102, 102, 102) x5",
+   "16.0/1.80 w400 lsnormal rgb(66, 66, 66) x3"
+  ],
+  "measure": [
+   "350px x17"
+  ],
+  "nav": "60px fixed",
+  "surfaces": [
+   "rgb(56, 126, 209) x3",
+   "rgb(246, 251, 255) x1"
+  ],
+  "cards": [],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgba(0, 0, 0, 0)",
+  "h1": [
+   "28.0/1.25 w500 lsnormal rgb(66, 66, 66) x1"
+  ],
+  "h2": [
+   "24.0/1.50 w500 lsnormal rgb(66, 66, 66) x4",
+   "18.0/2.00 w500 lsnormal rgb(66, 66, 66) x4"
+  ],
+  "h3": [
+   "20.0/1.60 w500 lsnormal rgb(66, 66, 66) x4"
+  ],
+  "body": [
+   "10.4/1.80 w400 lsnormal rgb(155, 155, 155) x8",
+   "16.0/1.80 w400 lsnormal rgb(102, 102, 102) x5",
+   "16.0/1.80 w400 lsnormal rgb(66, 66, 66) x3"
+  ],
+  "measure": [
+   "1100px x9",
+   "430px x5",
+   "530px x2"
+  ],
+  "nav": "64px fixed",
+  "surfaces": [
+   "rgb(56, 126, 209) x3",
+   "rgb(246, 251, 255) x1"
+  ],
+  "cards": [],
+  "sideways": 0
+ },
+ "url": "https://zerodha.com",
+ "button": {
+  "h": 45,
+  "pad": "10px 30px",
+  "r": "3px",
+  "bg": "rgb(56, 126, 209)",
+  "ink": "rgb(255, 255, 255)",
+  "type": "19.2px w500",
+  "shadow": "none",
+  "move": "none",
+  "change": "all 0s"
+ },
+ "hover": {
+  "bg": "rgb(34, 34, 34)"
+ },
+ "focus": "A outline 1px auto rgb(16, 16, 16) shadow none"
+}

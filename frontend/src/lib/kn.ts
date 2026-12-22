@@ -2,7 +2,7 @@
 import type { Dict } from './i18n'
 
 export const kn: Dict = {
-  nav: { today: 'ಇಂದು', engine: 'ಎಂಜಿನ್', book: 'ಪುಸ್ತಕ', khata: 'ಖಾತೆ', orders: 'ಆರ್ಡರ್‌ಗಳು', inventory: 'ಸ್ಟಾಕ್', settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು' },
+  nav: { today: 'ಇಂದು', engine: 'ದಿನದಿಂದ ದಿನಕ್ಕೆ', book: 'ಪುಸ್ತಕ', khata: 'ಖಾತೆ', orders: 'ಆರ್ಡರ್‌ಗಳು', inventory: 'ಸ್ಟಾಕ್', settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು' },
   common: {
     cashNow: 'ಈಗಿನ ನಗದು', toReceive: 'ಬರಬೇಕಾದದ್ದು', toPay: 'ಕೊಡಬೇಕಾದದ್ದು', runway: 'ಹಣ ಸಾಕಾಗುವ ದಿನ', net: 'ನಿವ್ವಳ', days: '{{count}} ದಿನ',
     customers: '{{count}} ಗ್ರಾಹಕರು', suppliers: '{{count}} ಪೂರೈಕೆದಾರರು', bufferBreach: '{{date}} ರಂದು ಮೀಸಲಿಗಿಂತ ಕಡಿಮೆ', noShortfall: '{{days}} ದಿನಗಳಲ್ಲಿ ಕೊರತೆ ಇಲ್ಲ',
@@ -30,15 +30,15 @@ export const kn: Dict = {
     expandMenu: 'ಮೆನು ದೊಡ್ಡದಾಗಿಸಿ',
     collapseMenu: 'ಮೆನು ಚಿಕ್ಕದಾಗಿಸಿ',
     commandAria: 'ಹುಡುಕಿ',
-    day: 'ದಿನ {{day}}',
+    day: '{{day}} ತೋರಿಸಲಾಗುತ್ತಿದೆ',
     scenario: 'ಪ್ರಯೋಗ: {{label}}',
     exit: 'ಹೊರಬನ್ನಿ',
     supervisorFooter: 'ಮೇಲ್ವಿಚಾರಕರ ನೋಟ · ಮೊತ್ತಗಳನ್ನು ಸರ್ವರ್ ಮರೆಮಾಡುತ್ತದೆ',
     alerts: 'ಎಚ್ಚರಿಕೆಗಳು',
     alertsAria: '{{count}} ಎಚ್ಚರಿಕೆಗಳು',
     noAlerts: 'ಗಮನ ಬೇಕಾದದ್ದು ಏನೂ ಇಲ್ಲ.',
-    engineUnreachable: 'ಎಂಜಿನ್ ಸಿಗುತ್ತಿಲ್ಲ.',
-    engineLoading: 'ಎಂಜಿನ್ ತೆರೆಯುತ್ತಿದೆ',
+    engineUnreachable: 'ಮುನ್ನೋಟ ತೆರೆಯಲಾಗಲಿಲ್ಲ.',
+    engineLoading: 'ಮುನ್ನೋಟ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ',
   },
   alerts: {
     shortfall: 'ಕೊರತೆ',
@@ -57,7 +57,7 @@ export const kn: Dict = {
   todayPage: {
     setUp: 'ಇಂದಿನ ಸ್ಥಿತಿ ನೋಡಲು ನಿಮ್ಮ ಖಾತೆ ಸಿದ್ಧಪಡಿಸಿ.',
     describe: 'ನಿಮ್ಮ ವ್ಯವಹಾರದ ಬಗ್ಗೆ ಹೇಳಿ',
-    openEngine: 'ಎಂಜಿನ್ ತೆರೆಯಿರಿ',
+    openEngine: 'ದಿನದಿಂದ ದಿನಕ್ಕೆ ತೆರೆಯಿರಿ',
     callCustomer: 'ಗ್ರಾಹಕರಿಗೆ ಕರೆ ಮಾಡಿ',
     blockedTitle: 'ಕೊಡಬೇಕು, ಆದರೆ ಕೊಡಲಾಗದು',
     abbreviated: 'ಇಲ್ಲಿ ಮಾತ್ರ ಮೊತ್ತಗಳನ್ನು ಚಿಕ್ಕದಾಗಿ ಬರೆದಿದೆ; ಪೂರ್ಣ ಮೊತ್ತಕ್ಕೆ ದಿನದ ಮೇಲೆ ಇಡಿ.',
@@ -72,7 +72,7 @@ export const kn: Dict = {
     verdictAct: 'ಈ ವಾರ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ',
     riskFinance: 'ಅಪಾಯ ಮತ್ತು ಹಣಕಾಸು: {{word}}.',
     openRiskAria: 'ಅಪಾಯ ಮತ್ತು ಹಣಕಾಸು ತೆರೆಯಿರಿ',
-    dayOf: '{{total}} ರಲ್ಲಿ ದಿನ {{day}}',
+    dayOf: '{{total}} ರಲ್ಲಿ {{day}} ತೋರಿಸಲಾಗುತ್ತಿದೆ',
   },
   bookPage: {
     tabLedger: 'ಲೆಡ್ಜರ್',
@@ -81,9 +81,9 @@ export const kn: Dict = {
     window: 'ಅವಧಿ',
     viewChart: 'ಚಾರ್ಟ್ ಆಗಿ ನೋಡಿ',
     viewTable: 'ಪಟ್ಟಿಯಾಗಿ ನೋಡಿ',
-    firstShortfall: 'ಮೊದಲ ಕೊರತೆ <b>{{amount}}</b>, {{date}} ರಂದು (D{{day}}).',
+    firstShortfall: 'ಮೊದಲ ಕೊರತೆ <b>{{amount}}</b>, {{date}} ರಂದು.',
     noShortfall: '{{days}} ದಿನಗಳಲ್ಲಿ ಕೊರತೆ ಇಲ್ಲ.',
-    riskUnavailable: 'ಅಪಾಯದ ಲೆಕ್ಕ ಸಿಗುತ್ತಿಲ್ಲ. ಮೇಲಿನ ಯೋಜನೆ ಎಂಜಿನ್‌ನ ನಿಖರ ಮುನ್ನೋಟವೇ ಆಗಿದೆ.',
+    riskUnavailable: 'ಅಪಾಯದ ಲೆಕ್ಕ ಈಗ ಸಿಗುತ್ತಿಲ್ಲ. ಮೇಲಿನ ಯೋಜನೆ ಹಾಗೆಯೇ ಇದೆ.',
     riskRecalculating: 'ಅಪಾಯವನ್ನು ಮತ್ತೆ ಲೆಕ್ಕ ಹಾಕುತ್ತಿದೆ…',
     riskInsufficient: 'ಅಪಾಯ ಅಂದಾಜಿಸಲು ಪಾವತಿ ಇತಿಹಾಸ ಸಾಲದು ({{payments}} ಪಾವತಿ; 20 ಬೇಕು). ಯೋಜನೆ ಮಾತ್ರ ತೋರಿಸುತ್ತಿದೆ.',
     chanceShortfall: 'ಕೊರತೆಯ ಸಾಧ್ಯತೆ',
@@ -98,7 +98,7 @@ export const kn: Dict = {
     costNone: 'ಇಲ್ಲ',
     none: 'ಇಲ್ಲ',
     running: 'ನಡೆಯುತ್ತಿದೆ',
-    tryInEngine: 'ಎಂಜಿನ್‌ನಲ್ಲಿ ಪ್ರಯತ್ನಿಸಿ',
+    tryInEngine: 'ದಿನದಿಂದ ದಿನಕ್ಕೆ ನೋಡಿ',
     directionAria: 'ದಿಕ್ಕು',
     all: 'ಎಲ್ಲ',
     only: '{{label}} ಮಾತ್ರ',

@@ -1,0 +1,76 @@
+{
+ "390": {
+  "canvas": "rgb(255, 255, 255)",
+  "h1": [
+   "22.4/1.40 w300 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "h2": [
+   "40.0/1.00 w600 ls-0.75px rgb(61, 201, 117) x1",
+   "40.0/1.00 w600 ls-0.75px rgb(255, 92, 22) x1",
+   "40.0/1.00 w600 ls-0.75px rgb(56, 64, 234) x1"
+  ],
+  "h3": [
+   "40.0/1.00 w600 ls-0.2px rgb(0, 0, 0) x1",
+   "24.0/1.50 w500 ls-0.2px rgb(0, 0, 0) x1"
+  ],
+  "body": [
+   "19.2/1.50 w500 ls-0.2px rgb(0, 0, 0) x3",
+   "22.4/1.50 w500 ls-0.2px rgb(0, 0, 0) x1"
+  ],
+  "measure": [
+   "350px x4"
+  ],
+  "nav": "76px relative",
+  "surfaces": [
+   "rgb(255, 255, 255) x21",
+   "rgb(227, 227, 227) x1",
+   "rgb(250, 250, 250) x1",
+   "rgb(215, 217, 251) x1"
+  ],
+  "cards": [
+   "r20px bg rgba(0, 0, 0, 0) border 0px shadow none x10",
+   "r20px bg rgb(255, 255, 255) border 1px shadow none x10",
+   "r4px bg rgba(0, 0, 0, 0) border 6px shadow rgba(0, 0, 0, 0.01) 0px 631.347px 252.539px 0px, rgba(0, 0,  x1"
+  ],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgb(255, 255, 255)",
+  "h1": [
+   "19.2/1.40 w300 lsnormal rgb(0, 0, 0) x1"
+  ],
+  "h2": [
+   "51.8/1.00 w600 ls-0.75px rgb(61, 201, 117) x1",
+   "51.8/1.00 w600 ls-0.75px rgb(255, 92, 22) x1",
+   "51.8/1.00 w600 ls-0.75px rgb(56, 64, 234) x1"
+  ],
+  "h3": [
+   "64.0/1.07 w600 ls-0.2px rgb(0, 0, 0) x1",
+   "28.0/1.50 w500 ls-0.2px rgb(0, 0, 0) x1"
+  ],
+  "body": [
+   "20.2/1.50 w500 ls-0.2px rgb(0, 0, 0) x3",
+   "28.0/1.50 w500 ls-0.2px rgb(0, 0, 0) x1"
+  ],
+  "measure": [
+   "390px x3",
+   "630px x1"
+  ],
+  "nav": "76px relative",
+  "surfaces": [
+   "rgb(255, 255, 255) x22",
+   "rgb(215, 217, 251) x2",
+   "rgb(216, 244, 227) x1",
+   "rgb(255, 222, 208) x1",
+   "rgb(227, 227, 227) x1"
+  ],
+  "cards": [
+   "r20px bg rgba(0, 0, 0, 0) border 0px shadow none x10",
+   "r20px bg rgb(255, 255, 255) border 1px shadow none x10",
+   "r4px bg rgba(0, 0, 0, 0) border 6px shadow rgba(0, 0, 0, 0.01) 0px 631.347px 252.539px 0px, rgba(0, 0,  x1"
+  ],
+  "sideways": 0
+ },
+ "url": "https://fulcrumpro.com",
+ "focus": "A outline 1px auto rgb(16, 16, 16) shadow none"
+}

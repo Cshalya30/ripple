@@ -1,0 +1,93 @@
+{
+ "390": {
+  "canvas": "rgb(255, 255, 255)",
+  "h1": [
+   "32.0/1.20 w600 ls-1.5px rgb(255, 255, 255) x1"
+  ],
+  "h2": [
+   "16.0/1.33 w700 lsnormal rgb(216, 254, 243) x4",
+   "24.0/1.25 w600 ls-1px rgb(255, 255, 255) x1",
+   "32.0/1.10 w600 ls-2px rgb(255, 255, 255) x1"
+  ],
+  "h3": [
+   "20.0/1.30 w600 ls-1px rgb(0, 23, 46) x4",
+   "36.0/1.00 w300 lsnormal rgb(0, 23, 46) x4"
+  ],
+  "body": [
+   "18.0/1.44 w400 ls-0.2px rgb(0, 23, 46) x5",
+   "14.0/1.36 w400 lsnormal rgb(255, 255, 255) x3",
+   "20.0/1.40 w400 lsnormal rgb(255, 255, 255) x1"
+  ],
+  "measure": [
+   "320px x4",
+   "280px x3",
+   "360px x1"
+  ],
+  "nav": "80px fixed",
+  "surfaces": [
+   "rgb(255, 255, 255) x5",
+   "rgb(249, 249, 255) x3",
+   "rgba(255, 255, 255, 0.7) x1",
+   "rgb(177, 238, 252) x1",
+   "rgb(17, 17, 17) x1"
+  ],
+  "cards": [
+   "r18px bg rgba(0, 0, 0, 0) border 0px shadow rgba(243, 49, 247, 0.43) 0px 0px 36px 5px x1",
+   "r17px bg rgb(255, 255, 255) border 0px shadow none x1",
+   "r20px bg rgb(3, 64, 73) border 0px shadow rgba(0, 0, 0, 0.2) 0px 0px 18px 0px x1"
+  ],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgb(255, 255, 255)",
+  "h1": [
+   "64.0/1.08 w600 ls-2px rgb(255, 255, 255) x1"
+  ],
+  "h2": [
+   "16.0/1.33 w700 lsnormal rgb(216, 254, 243) x4",
+   "48.0/1.17 w600 ls-2px rgb(255, 255, 255) x1",
+   "60.0/1.10 w600 ls-2px rgb(255, 255, 255) x1"
+  ],
+  "h3": [
+   "28.0/1.29 w600 ls-1.5px rgb(0, 23, 46) x4",
+   "80.0/0.90 w300 ls-2.5px rgb(0, 23, 46) x4"
+  ],
+  "body": [
+   "20.0/1.50 w400 ls-0.2px rgb(0, 23, 46) x5",
+   "14.0/1.36 w400 lsnormal rgb(255, 255, 255) x3",
+   "24.0/1.40 w400 lsnormal rgb(255, 255, 255) x1"
+  ],
+  "measure": [
+   "540px x4",
+   "1060px x3",
+   "500px x2"
+  ],
+  "nav": "95px fixed",
+  "surfaces": [
+   "rgb(255, 255, 255) x5",
+   "rgb(249, 249, 255) x3",
+   "rgba(255, 255, 255, 0.7) x1",
+   "rgba(12, 17, 22, 0.2) x1",
+   "rgb(249, 250, 251) x1"
+  ],
+  "cards": [
+   "r40px bg rgba(0, 0, 0, 0) border 0px shadow rgba(243, 49, 247, 0.43) 0px 0px 36px 5px x1",
+   "r35px bg rgb(255, 255, 255) border 0px shadow none x1"
+  ],
+  "sideways": 0
+ },
+ "url": "https://plaid.com/en-gb",
+ "button": {
+  "h": 40,
+  "pad": "12px 24px",
+  "r": "1000px",
+  "bg": "rgb(5, 86, 92)",
+  "ink": "rgb(255, 255, 255)",
+  "type": "13.008px w600",
+  "shadow": "none",
+  "move": "none",
+  "change": "all 0s"
+ },
+ "hover": {},
+ "focus": "BUTTON outline 2px solid rgb(255, 255, 255) shadow none"
+}

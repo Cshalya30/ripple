@@ -7,7 +7,7 @@ import { Transactions } from '../components/Transactions'
 import { Amount, ErrorNote, Section, Seg, Skeleton, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { isFinance } from '../lib/roles'
-import { dayDate, percent, rupees, shortDate } from '../lib/format'
+import { onDay, dayDate, percent, rupees, shortDate } from '../lib/format'
 import { useBook, useFixes, useRisk } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { ChanceAfter, DipItem, Evaluation, Me, Risk, RunPayload } from '../lib/types'
@@ -27,7 +27,7 @@ export function Book({ me }: { me: Me }) {
   }, [location.hash, book.data, tab])
 
   if (book.isLoading) return <div className="page"><Skeleton h={84} /><Skeleton h={240} style={{ marginTop: 24 }} /><div style={{ marginTop: 24 }}><SkeletonRows /></div></div>
-  if (book.isError || !book.data) return <div className="page"><ErrorNote text={`Couldn't reach the engine. ${errorText(book.error)}`} retry={() => book.refetch()} /></div>
+  if (book.isError || !book.data) return <div className="page"><ErrorNote text={`${t('shell.engineUnreachable')} ${errorText(book.error)}`} retry={() => book.refetch()} /></div>
   const { position: pos, series, summary, why, run } = book.data
   const fan = risk.data?.status === 'READY' && risk.data.snapshot_hash === run.snapshot_hash ? risk.data.fan : undefined
 
@@ -62,8 +62,8 @@ export function Book({ me }: { me: Me }) {
               </div>
             }>
               <p className="small muted" style={{ margin: '6px 0 10px' }}>
-                Net position = engine cash balance minus payments due but not yet made. {summary.first_shortfall
-                  ? <Trans i18nKey="bookPage.firstShortfall" values={{ amount: rupees(-summary.first_shortfall.shortfall_paise), date: dayDate(summary.first_shortfall.date), day: summary.first_shortfall.day }} components={{ b: <strong className="amt-out" /> }} />
+                Net position = cash balance minus payments due but not yet made. {summary.first_shortfall
+                  ? <Trans i18nKey="bookPage.firstShortfall" values={{ amount: rupees(-summary.first_shortfall.shortfall_paise), date: dayDate(summary.first_shortfall.date) }} components={{ b: <strong className="amt-out" /> }} />
                   : <>{t('bookPage.noShortfall', { days: summary.horizon_days })}</>}
               </p>
               {asTable ? <RunwayTable series={series} fan={fan} window={window} /> : <RunwayChart series={series} fan={fan} buffer={summary.buffer_paise} window={window} />}
@@ -133,10 +133,10 @@ function Why({ items }: { items: DipItem[] }) {
           onClick={() => { ui.selectEvent(item.event_id); ui.setEngineView('flow'); navigate('/app/engine') }}>
           <span className="list-index">{i + 1}</span>
           <div className="grow">
-            <div>{item.kind === 'BLOCKED_PAYMENT' ? `${item.label}, due D${item.day}` : item.kind === 'LATE_RECEIPT' ? `${item.title} is late` : `${item.label}, paid D${item.day}`}</div>
+            <div>{item.kind === 'BLOCKED_PAYMENT' ? `${item.label}, due ${onDay(item.day)}` : item.kind === 'LATE_RECEIPT' ? `${item.title} ${item.days_overdue ? 'is late' : 'usually pays late'}` : `${item.label}, paid ${onDay(item.day)}`}</div>
             <span className="sub">
-              {item.kind === 'BLOCKED_PAYMENT' && <>cannot be paid on the due day, short {rupees(item.shortfall_paise ?? 0)}{item.executed_day !== null && item.executed_day !== undefined ? `; paid D${item.executed_day}, ${item.lateness_days} days late` : '; not paid within the forecast'}</>}
-              {item.kind === 'LATE_RECEIPT' && <>{item.days_overdue ? `${item.days_overdue} days overdue, ` : ''}expected {item.executed_day !== null && item.executed_day !== undefined ? `D${item.executed_day}` : 'after the forecast window'}</>}
+              {item.kind === 'BLOCKED_PAYMENT' && <>cannot be paid on the due day, short {rupees(item.shortfall_paise ?? 0)}{item.executed_day !== null && item.executed_day !== undefined ? `; paid ${onDay(item.executed_day)}, ${item.lateness_days} days late` : '; not paid within the forecast'}</>}
+              {item.kind === 'LATE_RECEIPT' && <>{item.days_overdue ? `${item.days_overdue} days overdue, ` : ''}expected {item.executed_day !== null && item.executed_day !== undefined ? `${onDay(item.executed_day)}` : 'after the forecast window'}</>}
               {item.kind === 'RECENT_OUTFLOW' && <>{item.days_before} days before the dip</>}
             </span>
           </div>
@@ -182,8 +182,9 @@ function Fixes({ me }: { me: Me }) {
 
   const chosen = fixes.data.fixes.find((f) => f.fix.id === selected)
   const base = fixes.data.baseline_risk
-  return (
-    <>
+  const work = fixes.data.fixes.filter((f) => f.enough)
+  const help = fixes.data.fixes.filter((f) => !f.enough)
+  const table = (rows: Evaluation[]) => (
       <div className="table-wrap">
         <table className="table">
           <thead>
@@ -198,36 +199,41 @@ function Fixes({ me }: { me: Me }) {
             </tr>
           </thead>
           <tbody>
-            {fixes.data.fixes.map((f) => (
+            {rows.map((f) => (
               <tr key={f.fix.id} className={`clickable${selected === f.fix.id ? ' selected' : ''}`} onClick={() => setSelected(f.fix.id)}>
                 <td><input type="radio" name="fix" checked={selected === f.fix.id} onChange={() => setSelected(f.fix.id)} aria-label={f.fix.title} /></td>
                 <td className="wrap" style={{ minWidth: 220 }}>{f.fix.title}<span className="sub">{f.fix.summary}</span></td>
                 <td className="money"><span className={f.dip_after_paise !== null && f.dip_after_paise < 0 ? 'amt-out' : ''}>{rupees(f.dip_after_paise, { sign: true })}</span></td>
                 <td className="money">
                   {f.chance_after?.status === 'READY'
-                    ? <span title={`${f.chance_after.n_samples} samples`}>{percent(f.chance_after.shortfall_chance?.['30'])} · {percent(f.chance_after.shortfall_chance?.['60'])}</span>
+                    ? <span title={`${f.chance_after.n_samples} simulated futures`}>{percent(f.chance_after.shortfall_chance?.['30'])} · {percent(f.chance_after.shortfall_chance?.['60'])}</span>
                     : <span className="faint small">{f.chance_after?.status === 'INSUFFICIENT_HISTORY' ? 'no history' : 'calculating'}</span>}
                 </td>
                 <td className="money">{f.fix.cost_paise ? <span>{rupees(-f.fix.cost_paise)}</span> : <span className="faint">{t('bookPage.costNone')}</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
-                <td>{f.first_shortfall_after ? <Status tone="out">D{f.first_shortfall_after.day}</Status> : <Status tone="in">{t('bookPage.none')}</Status>}</td>
+                <td>{f.first_shortfall_after ? <Status tone="out">{onDay(f.first_shortfall_after.day)}</Status> : <Status tone="in">{t('bookPage.none')}</Status>}</td>
                 <td className="right"><button className="btn btn-sm btn-secondary" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void tryInEngine(f) }}>{busy === f.fix.id ? t('bookPage.running') : t('bookPage.tryInEngine')}</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+  )
+  return (
+    <>
+      {work.length ? <><h3 className="fix-head good">{t('answers.fixesWork')}</h3>{table(work)}</> : <p className="fix-head">{t('answers.fixesNone')}</p>}
+      {help.length > 0 && <><h3 className="fix-head">{t('answers.fixesHelp')}</h3>{table(help)}</>}
       <p className="micro faint" style={{ marginTop: 8 }}>
-        Lowest point after: the engine's lowest net position with the fix applied. Chance after: the risk engine re-run with the fix
+        Enough means no day goes over up to {dayDate(fixes.data.fixes[0].checked_until)}. Lowest point after: the lowest net position with the fix applied. Chance after: the simulated futures run again with the fix
         {base?.status === 'READY' ? ` (today, without a fix: ${percent(base.shortfall_chance['30'])} · ${percent(base.shortfall_chance['60'])})` : ''}. There is no single score.
       </p>
       {chosen && (
         <div className="notice row-wrap" style={{ marginTop: 12 }}>
           <span className="grow">
-            <strong>{chosen.fix.title}.</strong> {chosen.changed_events.length} events move. {chosen.snapshot_edits.length ? chosen.snapshot_edits.join(' ') : ''}
+            <strong>{chosen.fix.title}.</strong> {chosen.changed_events.length} dates move. {chosen.snapshot_edits.length ? chosen.snapshot_edits.join(' ') : ''}
             {chosen.late_orders_after.length ? ` Late orders after: ${chosen.late_orders_after.map((o) => `${o.order_id} +${o.lateness_days}d`).join(', ')}.` : ' No late orders after.'}
           </span>
           {chosen.fix.message && isFinance(me.user.role) && (
-            <button className="btn btn-primary" onClick={() => ui.openComposer({ partyId: chosen.fix.message!.party_id, intent: chosen.fix.message!.intent as any, fixId: chosen.fix.id })}>
+            <button className="btn btn-primary" onClick={() => ui.openComposer({ partyId: chosen.fix.message!.party_id, intent: chosen.fix.message!.intent as any, fixId: chosen.fix.id, invoiceId: chosen.fix.message!.invoice_id })}>
               Draft the message
             </button>
           )}

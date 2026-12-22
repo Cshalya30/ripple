@@ -1,0 +1,76 @@
+{
+ "390": {
+  "canvas": "rgb(1, 1, 13)",
+  "h1": [
+   "44.0/1.09 w500 lsnormal rgb(237, 237, 248) x3"
+  ],
+  "h2": [
+   "40.0/1.10 w500 lsnormal rgba(0, 0, 0, 0) x4",
+   "40.0/1.10 w500 lsnormal rgb(237, 237, 248) x1"
+  ],
+  "h3": [],
+  "body": [
+   "14.0/1.43 w300 ls0.28px rgba(237, 237, 248, 0.64) x3",
+   "15.0/1.47 w300 ls0.3px rgba(237, 237, 248, 0.64) x1",
+   "16.0/1.63 w300 ls0.24px rgba(237, 237, 248, 0.64) x1"
+  ],
+  "measure": [
+   "340px x2",
+   "310px x2",
+   "290px x1"
+  ],
+  "nav": "88px absolute",
+  "surfaces": [
+   "rgba(235, 234, 250, 0.02) x10",
+   "rgb(237, 237, 250) x9",
+   "rgba(199, 201, 249, 0.08) x6",
+   "rgb(1, 1, 13) x4",
+   "rgba(235, 234, 250, 0.01) x4"
+  ],
+  "cards": [],
+  "sideways": 0
+ },
+ "1440": {
+  "canvas": "rgb(1, 1, 13)",
+  "h1": [
+   "64.0/1.06 w500 lsnormal rgb(237, 237, 248) x1"
+  ],
+  "h2": [
+   "48.0/1.08 w500 lsnormal rgba(0, 0, 0, 0) x4",
+   "48.0/1.08 w500 lsnormal rgb(237, 237, 248) x1"
+  ],
+  "h3": [],
+  "body": [
+   "16.0/1.63 w300 ls0.24px rgba(237, 237, 248, 0.64) x5"
+  ],
+  "measure": [
+   "700px x5"
+  ],
+  "nav": "88px absolute",
+  "surfaces": [
+   "rgba(235, 234, 250, 0.02) x10",
+   "rgb(237, 237, 250) x9",
+   "rgba(199, 201, 249, 0.08) x6",
+   "rgb(1, 1, 13) x4",
+   "rgba(235, 234, 250, 0.01) x4"
+  ],
+  "cards": [],
+  "sideways": 0
+ },
+ "url": "https://blackalgo.com",
+ "button": {
+  "h": 35,
+  "pad": "6px",
+  "r": "0px",
+  "bg": "rgba(235, 234, 250, 0.04)",
+  "ink": "rgb(237, 237, 248)",
+  "type": "13px w350",
+  "shadow": "rgba(158, 162, 253, 0.06) 0px 12px 20px 0px inset, rgba(88, ",
+  "move": "none",
+  "change": "all 0s"
+ },
+ "hover": {
+  "bg": "rgba(235, 234, 250, 0.08)"
+ },
+ "focus": "BUTTON outline 0px none rgb(237, 237, 248) shadow none"
+}

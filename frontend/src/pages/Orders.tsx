@@ -75,7 +75,7 @@ function Sales({ finance }: { finance: boolean }) {
                   <td className="small wrap" data-l={t('ord.materials')}>
                     {o.materials?.status === 'SHORT'
                       ? <button className="linkish plain" disabled={!finance}
-                        onClick={() => { ui.selectEvent(o.materials.event_id); ui.setEngineView('flow'); ui.setDay(o.materials.waits_from_day); navigate('/app/engine') }}>
+                        onClick={() => navigate('/app/inventory')}>
                         <Status tone="out">{t('ord.short', { what: o.materials.short_label })}</Status>
                         <span className="sub">{o.materials.material}</span>
                       </button>

@@ -1,4 +1,4 @@
-import { rupees } from '../lib/format'
+import { onDay, rupees } from '../lib/format'
 import type { EngineEvent, StockSeries } from '../lib/types'
 import type { Tone } from '../components/ui'
 
@@ -26,7 +26,7 @@ export function stateTone(e: EngineEvent): Tone {
 /** Footer line: the state, written out. */
 export function stateText(e: EngineEvent, byId: Map<string, EngineEvent>): string {
   if (e.state === 'EXECUTED') {
-    return e.lateness_days ? `Executed D${e.executed_day}, ${e.lateness_days}d late` : `Executed D${e.executed_day}`
+    return e.lateness_days ? `Happens ${onDay(e.executed_day)}, ${e.lateness_days}d late` : `Happens ${onDay(e.executed_day)}`
   }
   if (e.state === 'BLOCKED') {
     const last = e.waits.filter((w) => w.code === 'INSUFFICIENT_CASH' || w.code === 'INSUFFICIENT_INVENTORY').at(-1)

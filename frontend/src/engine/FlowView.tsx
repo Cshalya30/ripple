@@ -1,7 +1,7 @@
 import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, useReactFlow, useStore, useViewport, type Node, type NodeProps } from '@xyflow/react'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { Glyph, type GlyphName } from '../components/Glyph'
-import { compact, rupees, shortDate } from '../lib/format'
+import { onDay, compact, rupees, shortDate } from '../lib/format'
 import { useDayLog } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { DecisionRow, EngineEvent, RunPayload } from '../lib/types'
@@ -37,7 +37,7 @@ const EventNode = memo(({ data }: NodeProps<Node<EventData>>) => {
       <div className="en-head">
         <Glyph name={e.type as GlyphName} size={12} style={{ color: e.direction === 'IN' ? 'var(--in)' : e.direction === 'OUT' ? 'var(--out)' : 'var(--text-2)', flex: 'none' }} />
         <span className="en-label">{e.label}</span>
-        <span className="en-day">D{day}</span>
+        <span className="en-day">{onDay(day)}</span>
       </div>
       <div className={`en-body ${e.direction === 'IN' ? 'amt-in' : e.direction === 'OUT' ? 'amt-pay' : ''}`}>{data.amount}</div>
       <div className="en-foot">{data.foot}</div>
@@ -59,12 +59,12 @@ const LaneBand = memo(({ data }: NodeProps<Node<{ width: number; height: number;
 const Ghost = memo(({ data }: NodeProps<Node<{ label: string; was: number | null; removed: boolean }>>) => (
   <div className={`ghost${data.removed ? ' removed' : ''}`}>
     <span className="ghost-label">{data.label}</span>
-    <span className="ghost-was">{data.removed ? 'baseline, replaced' : `baseline${data.was !== null ? ` D${data.was}` : ''}`}</span>
+    <span className="ghost-was">{data.removed ? 'in your plan, replaced' : `your plan${data.was !== null ? ` ${onDay(data.was)}` : ''}`}</span>
   </div>
 ))
 
 const DayBand = memo(({ data }: NodeProps<Node<{ height: number; day: number }>>) => (
-  <div className="dayband" style={{ height: data.height, width: PX_PER_DAY }} aria-label={`Day ${data.day}`}><span>D{data.day}</span></div>
+  <div className="dayband" style={{ height: data.height, width: PX_PER_DAY }} aria-label={onDay(data.day)}><span>{onDay(data.day)}</span></div>
 ))
 
 const Links = memo(({ data }: NodeProps<Node<{ paths: LinkPath[]; width: number; height: number; shifts: Shift[] }>>) => (
@@ -115,7 +115,7 @@ const Rails = memo(({ data }: NodeProps<Node<RailsData>>) => {
       <line x1={x(0)} x2={x(n - 1)} y1={y(0)} y2={y(0)} stroke="var(--rule-strong)" />
       <line x1={x(0)} x2={x(n - 1)} y1={y(run.summary.buffer_paise)} y2={y(run.summary.buffer_paise)} stroke="var(--haldi)" strokeDasharray="4 4" />
       {Array.from({ length: Math.ceil(n / 7) }, (_, i) => i * 7).map((dd) => (
-        <text key={dd} x={x(dd)} y={-4} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-3)">D{dd} {shortDate(run.series[dd].date)}</text>
+        <text key={dd} x={x(dd)} y={-4} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-3)">{shortDate(run.series[dd].date)}</text>
       ))}
       <circle cx={x(d) + PX_PER_DAY / 2} cy={y(cash[d])} r={4} fill="var(--haldi)" stroke="var(--ground)" strokeWidth={1.5} />
       <text x={x(d) + PX_PER_DAY / 2 + 8} y={y(cash[d]) + 3} fontSize="10" fontFamily="var(--font-mono)" fill="var(--haldi)">{compact(cash[d])}</text>
@@ -217,13 +217,13 @@ function FocusSelected({ positions }: { positions: Map<string, { x: number; y: n
 
 function footText(e: EngineEvent, phase: Phase, day: number, byId: Map<string, EngineEvent>): string {
   if (phase === 'active') return e.lateness_days ? `Happens today, ${e.lateness_days}d late` : 'Happens today'
-  if (phase === 'done') return e.lateness_days ? `Done D${e.executed_day}, ${e.lateness_days}d late` : `Done D${e.executed_day}`
+  if (phase === 'done') return e.lateness_days ? `Done ${onDay(e.executed_day)}, ${e.lateness_days}d late` : `Done ${onDay(e.executed_day)}`
   if (phase === 'waiting') {
     const w = waitOn(e, day)
     const reason = w?.code === 'INSUFFICIENT_INVENTORY' ? 'not enough material' : 'not enough cash'
     return `Held ${w ? day - w.from_day + 1 : 1}d: ${reason}`
   }
-  if (e.executed_day !== null) return `Will happen D${e.executed_day}${e.lateness_days ? `, ${e.lateness_days}d late` : ''}`
+  if (e.executed_day !== null) return `Will happen ${onDay(e.executed_day)}${e.lateness_days ? `, ${e.lateness_days}d late` : ''}`
   return stateText(e, byId)
 }
 
@@ -395,7 +395,7 @@ export function FlowView({ run, baseline }: { run: RunPayload; baseline?: RunPay
         onNodeMouseLeave={() => setHover(null)}
         onPaneClick={() => selectEvent(null)}
         proOptions={{ hideAttribution: true }}
-        aria-label="Flow: the events the engine runs, by day"
+        aria-label="Flow: what happens, by day"
       >
         <LaneRail labels={layout.labels} />
         <FocusSelected positions={layout.positions} />

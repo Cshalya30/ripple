@@ -1,15 +1,15 @@
 """Every Kannada and Hindi line on the site, in one Word file for native readers. Args: say.json (from ca_check.mjs) out.docx"""
-import json, re, sys
+import json, sys
 from docx import Document; from docx.shared import Pt, Cm, RGBColor; from docx.enum.section import WD_ORIENT; from docx.oxml.ns import qn; from docx.oxml import OxmlElement
 say = json.load(open(sys.argv[1], encoding='utf-8')); clean = lambda t: t.replace('\u2060', '')
-js = open(__file__.replace('readers.py', 'boards.mjs'), encoding='utf-8').read(); B = [re.findall(r"'([^']*)'", r) for r in re.findall(r"\[('[1-4]',[^\]]*)\]", js)]
+B = [(s['n'], s['kn'], s['hi']) for s in json.load(open(__file__.replace('tools\\readers.py', 'web/src/i18n/strings.json').replace('tools/readers.py', 'web/src/i18n/strings.json'), encoding='utf-8'))['signs']]
 en_sign = {'1': 'Payment late', '2': 'Steel due (money is needed for the steel)', '3': 'If you wait: the order is late', '4': 'If you buy: the bank limit is crossed'}
 rows = {'kn': [], 'hi': []}
 for n, kn, hi, *_ in B:
     for l, t in (('kn', kn), ('hi', hi)): rows[l].append((f'Sign {n}', en_sign[n], t))
 for l in rows:
     e, m = say['en'], say[l]; rows[l].append(('Message, first line', clean(e['lead']), clean(m['lead'])))
-    for k in ('cash', 'chase', 'hold'): rows[l] += [(f'{e[k][0]}, heading', e[k][0], clean(m[k][0])), (f'{e[k][0]}, message', clean(e[k][1]), clean(m[k][1]))]
+    for k in ('cash', 'chase', 'hold'): rows[l] += [(f'{e[k]['name']}, heading', e[k]['name'], clean(m[k]['name'])), (f'{e[k]['name']}, message', clean(e[k]['text']), clean(m[k]['text']))]
     rows[l].append(('Message, last line', e['end'], clean(m['end'])))
 d = Document(); s = d.sections[0]; s.orientation = WD_ORIENT.LANDSCAPE; s.page_width, s.page_height = Cm(29.7), Cm(21); s.left_margin = s.right_margin = Cm(1.6); s.top_margin = s.bottom_margin = Cm(1.4)
 def font(r, size, bold=False, color=None):

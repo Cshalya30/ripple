@@ -41,25 +41,41 @@
 .answers .answer { max-width: 22ch; margin-bottom: 8px; }
 .answer.good { color: var(--in); }
 .answer-sub { margin: 0 0 18px; color: var(--text-2); font-size: var(--t-lead); line-height: var(--lh-lead); }
-.ways { border-bottom: 1px solid var(--rule-strong); }
-.way { border-top: 1px solid var(--rule-strong); }
-.way-pick { display: grid; grid-template-columns: 92px 1fr auto; align-items: baseline; gap: 4px 16px; width: 100%; min-height: 64px; padding: 16px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.way-pick:disabled { cursor: default; color: var(--text-2); }
-.way-name { font-size: 21px; font-weight: 750; font-stretch: 78%; letter-spacing: -0.015em; }
-.way-line { font-size: var(--t-lead); line-height: 1.35; }
-.way-mark { font-weight: 640; color: var(--in); white-space: nowrap; }
-.way-mark.no { color: var(--text-2); }
-.way.open { background: var(--surface); }
-.way-more { padding: 0 4px 18px 112px; display: grid; gap: 8px; justify-items: start; }
-.way-more p { margin: 0; max-width: 60ch; }
+/* Cash, Chase, Hold: the three painted signs from the website, and the biggest thing on the screen after the day itself. */
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.way { display: contents; }
+.way-pick { grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 268px; padding: 18px 20px 16px; border: 3px solid var(--sign); border-radius: var(--r-2); background: var(--sign); color: var(--on-sign); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.way-name { font-size: clamp(46px, 5.2vw, 76px); line-height: .92; font-weight: 750; font-stretch: 78%; letter-spacing: -0.025em; }
+:root:not([lang^="en"]) .way-name { line-height: 1.18; letter-spacing: 0; }
+.way-figure { font-size: clamp(25px, 2.3vw, 34px); line-height: 1.15; font-weight: 680; color: var(--sign-figure); font-variant-numeric: tabular-nums; }
+.way-line { font-size: var(--t-lead); line-height: 1.35; margin-bottom: 8px; }
+.way-why { font-weight: 640; }
+.way-mark { margin-top: auto; padding-top: 10px; width: 100%; border-top: 1px solid color-mix(in srgb, var(--on-sign) 40%, transparent); font-weight: 640; }
+.way.weak .way-pick { background: none; border-color: var(--rule-strong); color: var(--text); }
+.way.weak .way-figure { color: var(--text); }
+.way.weak .way-mark { border-color: var(--rule); color: var(--text-2); }
+.way-pick:disabled { cursor: default; }
+.way.open .way-pick { box-shadow: 0 7px 0 var(--sign-pick); }
+.way-more { grid-column: 1 / -1; grid-row: 2; margin-top: 22px; display: grid; gap: 8px; justify-items: start; }
+.way-more p { margin: 0; max-width: 62ch; }
 .ways-chart { margin-top: 18px; }
 .limit-chart .ghost-line { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
-@media (hover: hover) { .way-pick:not(:disabled):hover { background: var(--hover); } }
-@media (max-width: 640px) {
-  .way-pick { grid-template-columns: 1fr auto; padding: 14px 8px; }
-  .way-line { grid-column: 1 / -1; }
-  .way-more { padding: 0 8px 16px; }
+@media (hover: hover) { .way-pick:not(:disabled):hover { border-color: var(--sign-pick); } }
+.way-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .ways { grid-template-columns: 1fr; gap: 12px; }
+  .way-pick, .way-more { grid-row: auto; }
+  .way-pick { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 14px; min-height: 0; padding: 14px 16px; }
+  .way-name { font-size: 50px; }
+  .way-figure { font-size: 26px; text-align: right; }
+  .way-line, .way-mark { grid-column: 1 / -1; }
+  .way-line { margin: 0 0 4px; }
+  .way-mark { margin: 0; }
+  .way-more { margin: 6px 4px 12px; }
 }
+.chart-pick { margin: 6px 0 8px; }
+.fix-head { margin: 18px 0 6px; font-size: var(--t-lead); font-weight: 680; }
+.fix-head.good { color: var(--in); }
 
 /* Tally export */
 .lead { font-size: var(--t-lead); line-height: var(--lh-lead); }

@@ -12,6 +12,7 @@ import { ScenarioBar } from '../engine/ScenarioBar'
 import { ScenarioImpact } from '../engine/ScenarioImpact'
 import { Timeline } from '../engine/Timeline'
 import { errorText } from '../lib/api'
+import { onDay } from '../lib/format'
 import { useMe, useNetwork, useRisk, useRun } from '../lib/queries'
 import { useUI, type EngineView } from '../lib/store'
 
@@ -44,7 +45,7 @@ export default function Engine() {
   const fan = risk.data?.status === 'READY' && !ui.scenario && risk.data.snapshot_hash === baseline.data?.snapshot_hash ? risk.data.fan : undefined
 
   if (baseline.isLoading || !me) return <div className="page"><SkeletonRows rows={12} /></div>
-  if (baseline.isError || !run) return <div className="page"><ErrorNote text={`Couldn't reach the engine. ${errorText(baseline.error)}`} retry={() => baseline.refetch()} /></div>
+  if (baseline.isError || !run) return <div className="page"><ErrorNote text={`Could not load the forecast. ${errorText(baseline.error)}`} retry={() => baseline.refetch()} /></div>
 
   const parties = network.data ? network.data.parties : []
   const q = filter.toLowerCase()
@@ -89,7 +90,7 @@ export default function Engine() {
                     <button key={e.id} className={`palette-item${ui.selectedEventId === e.id ? ' active' : ''}`} style={{ paddingLeft: 30 }}
                       onClick={() => { ui.selectEvent(e.id); if (ui.engineView === 'network') ui.setEngineView('flow') }}>
                       <span className="grow truncate">{e.label}</span>
-                      <span className="mono micro">{e.executed_day !== null ? `D${e.executed_day}` : '·'}</span>
+                      <span className="mono micro">{e.executed_day !== null ? `${onDay(e.executed_day)}` : '·'}</span>
                     </button>
                   ))}
                 </div>
@@ -109,10 +110,10 @@ export default function Engine() {
             <>
               <span className="small truncate" style={{ maxWidth: 320 }}><span className="faint">What-if:</span> {ui.scenario.label}</span>
               <label className="check small" title="Mark everything this what-if moves, and where it was"><input type="checkbox" checked={ui.diff} onChange={(e) => ui.setDiff(e.target.checked)} /> Show changes</label>
-              <button className="btn btn-sm btn-secondary" onClick={() => { ui.setPlaying(false); ui.setScenario(null) }}>Back to baseline</button>
+              <button className="btn btn-sm btn-secondary" onClick={() => { ui.setPlaying(false); ui.setScenario(null) }}>Back to the plan</button>
             </>
           ) : (
-            <span className="small faint">Baseline</span>
+            <span className="small faint">Your plan</span>
           )}
           {ui.engineView === 'network' && (
             <select className="select" style={{ width: 'auto', height: 28 }} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort parties">

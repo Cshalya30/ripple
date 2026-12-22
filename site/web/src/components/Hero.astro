@@ -1,0 +1,42 @@
+---
+import Wall from './Wall.astro'
+import Film from './Film.astro'
+import Logo from './Logo.astro'
+import Signs from './Signs.tsx'
+import { joinLink } from '../config.ts'
+const join = joinLink('owner')
+---
+<div class="take" id="take">
+<header class="hero" id="hero">
+  <div class="still" data-still><Wall /><Wall phone /><div id="signs"><Signs client:idle /></div></div>
+  <canvas id="reel" aria-hidden="true"></canvas>
+  <Film /><Film phone />
+  <nav aria-label="Main">
+    <Logo ink="#0B2E22" />
+    <a class="x" href="#how">How it works</a><a class="x" href="#ca">For CAs</a>
+  </nav>
+  <div class="copy" data-still>
+    <h1 id="h1">One late payment can stop your factory.</h1>
+    <p>Ripple sees it days early from your Tally export<span class="dt"> and gives you three ways out: cash to arrange, a buyer to chase, a purchase to hold</span><span class="ph">, with three ways out: cash, chase or hold</span>. It works on sample data, not yet proven with a real factory.</p>
+    <div class="act">{join ? <a class="btn" data-join="owner" href={join} target="_blank" rel="noopener">Join the pilot</a> : <a class="btn" href="#how">See how it works</a>}<a href="#ca">I’m a CA</a></div>
+  </div>
+</header>
+</div>
+<script>
+  import { PHONE } from '../lib/useMedia.ts'
+  // Fill the headline with a photo of the same wall painted green, lined up so the real light falls across the letters.
+  const hero = document.getElementById('hero')!, h1 = document.getElementById('h1')!, phone = matchMedia(PHONE)
+  function fit() { // offsets, not boxes on screen: the wall may already have moved with the camera
+    const copy = h1.offsetParent as HTMLElement
+    for (const [k, v] of [['--ww', hero.offsetWidth], ['--wh', hero.offsetHeight], ['--px', -copy.offsetLeft - h1.offsetLeft], ['--py', -copy.offsetTop - h1.offsetTop]] as const) h1.style.setProperty(k, `${v}px`)
+  }
+  function paint() {
+    const im = new Image(), small = phone.matches, src = `/img/${small ? 'p' : ''}paint_green.avif`
+    im.onload = () => {
+      if (small !== phone.matches) return // the screen changed while this was loading; the other picture is on its way
+      h1.style.backgroundImage = `url(${src})`; fit(); document.body.classList.add('painted')
+    }
+    im.src = src
+  }
+  paint(); phone.addEventListener('change', paint); addEventListener('resize', fit); document.fonts.ready.then(fit)
+</script>

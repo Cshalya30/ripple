@@ -1,0 +1,5 @@
+---
+interface Props { ink?: string }
+const { ink = 'currentColor' } = Astro.props
+---
+<a class="logo" href="#hero"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M1 19h9c3.6 0 4.6-11 9.200-11S24 13 29 13M1 25.500h28" fill="none" stroke={ink} stroke-width="3.6"/></svg>Ripple</a>

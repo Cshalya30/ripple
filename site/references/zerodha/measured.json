@@ -1,0 +1,111 @@
+{
+ "url": "https://zerodha.com/",
+ "height": 3856,
+ "libs": {
+  "gsap": false,
+  "scrollTrigger": false,
+  "lenis": false,
+  "canvas": 0,
+  "video": 0,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "10.4/1.8 400 Inter",
+   3361
+  ],
+  [
+   "16/1.8 400 Inter",
+   1019
+  ],
+  [
+   "14/2 400 Inter",
+   415
+  ],
+  [
+   "10.4/1.8 500 Inter",
+   183
+  ],
+  [
+   "14/1.7 400 Inter",
+   162
+  ],
+  [
+   "14.4/1.7 400 Inter",
+   158
+  ],
+  [
+   "12/4 500 Inter",
+   123
+  ],
+  [
+   "16/1.8 500 Inter",
+   102
+  ],
+  [
+   "20/1.8 400 Inter",
+   92
+  ],
+  [
+   "24/1.5 500 Inter",
+   91
+  ],
+  [
+   "20/1.6 500 Inter",
+   80
+  ],
+  [
+   "10/1.6 400 Inter",
+   77
+  ]
+ ],
+ "heads": [
+  "H2 16/1.8 500 ls normal Inter",
+  "H1 28/1.25 500 ls normal Inter",
+  "H2 24/1.5 500 ls normal Inter",
+  "H3 20/1.6 500 ls normal Inter",
+  "H2 18/2 500 ls normal Inter"
+ ],
+ "sections": [
+  "0/120 m90",
+  "0/60 m30",
+  "0/120 m0",
+  "0/100 m0",
+  "40/80 m0"
+ ],
+ "radius": [
+  [
+   "3px",
+   2
+  ],
+  [
+   "1px",
+   1
+  ]
+ ],
+ "shadow": [
+  [
+   "rgb(238, 238, 238) 2px 1px 2px 0px",
+   1
+  ],
+  [
+   "rgba(0, 0, 0, 0.1) 0px 1px 10px 0px",
+   1
+  ]
+ ],
+ "transitions": [
+  [
+   "0.3s ease",
+   19
+  ],
+  [
+   "0.25s ease-in-out",
+   4
+  ],
+  [
+   "0.15s ease",
+   1
+  ]
+ ],
+ "animations": []
+}

@@ -5,7 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { Shell } from './components/Shell'
 import { SkeletonRows } from './components/ui'
 import { onUnauthorized } from './lib/api'
-import { setDateLanguage, setNumberFormat } from './lib/format'
+import { setDateLanguage, setNumberFormat, setToday } from './lib/format'
 import i18n from './lib/i18n'
 import { useMe } from './lib/queries'
 import { homeFor, isFinance } from './lib/roles'
@@ -39,6 +39,7 @@ function applyPrefs(me: Me) {
   try { localStorage.setItem('ripple-theme', me.prefs.theme) } catch { /* private mode */ }
   setNumberFormat(me.prefs.number_format)
   setDateLanguage(me.prefs.language_ui)
+  setToday(me.today)
   if (i18n.language !== me.prefs.language_ui) void i18n.changeLanguage(me.prefs.language_ui)
 }
 

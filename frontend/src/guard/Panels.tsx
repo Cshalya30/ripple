@@ -192,7 +192,7 @@ export function Checks({ guard }: { guard: Guard }) {
           </li>
         ))}
       </ul>
-      <p className="micro faint">Run every time this page loads, over the same records the engine reads. A failed check names the entries that disagree.</p>
+      <p className="micro faint">Run every time this page loads, over the same records the forecast uses. A failed check names the entries that disagree.</p>
     </div>
   )
 }

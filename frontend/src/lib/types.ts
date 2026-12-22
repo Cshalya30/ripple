@@ -121,7 +121,8 @@ export interface ClientRow {
 export interface BankData {
   account: BankAccount | null
   forecast: BankForecast | null
-  days: SeriesPoint[]
+  /** buyers' usual habit */ days: SeriesPoint[]
+  /** the same days if every bill is paid on its due date; null when `days` already assumes that */ days_on_time: SeriesPoint[] | null
   defaults: Pick<BankAccount, 'stock_margin_bps' | 'debtor_margin_bps' | 'debtor_age_days' | 'statement_max_age_months'>
   run: RunMeta
 }
@@ -143,6 +144,7 @@ export interface HoldAnswer extends Trial {
   purchase: null | {
     record_id: string; event_id: string; number: string; party_id: string; party_name: string; what: string | null; amount_paise: number
     from: string; to: string; moves: 'PAYMENT' | 'DELIVERY'; days: number; orders: { order_id: string; days: number | null }[]
+    money_in: { party_name: string; amount_paise: number; date: string }[]
   }
 }
 export type Answer = CashAnswer | ChaseAnswer | HoldAnswer
@@ -151,6 +153,7 @@ export type AnswersData = { has_bank: boolean; usable_limit_paise: number | null
   | {
     state: 'OVER'; over: { day: number; date: string; over_paise: number }; worst: { date: string; over_paise: number }; none_enough: boolean
     nothing: Required<Trial>; answers: { cash: CashAnswer; chase: ChaseAnswer; hold: HoldAnswer }
+    /** overdue bills that are not the Chase answer */ overdue: { invoice_id: string; party_name: string; amount_paise: number; enough: boolean }[]
   })
 
 export interface Blocker {
@@ -339,13 +342,15 @@ export interface Fix {
   cost_paise: number | null
   cost_label?: string
   params: Record<string, any>
-  message: { intent: string; party_id: string } | null
+  message: { intent: string; party_id: string; invoice_id?: string } | null
 }
 
 export interface Evaluation {
   fix: Fix
   scenario: any
   snapshot_edits: string[]
+  /** keeps every day up to `checked_until` inside the limit */ enough: boolean
+  checked_until: string
   dip_after_paise: number | null
   dip_after_day: number | null
   dip_before_paise: number | null

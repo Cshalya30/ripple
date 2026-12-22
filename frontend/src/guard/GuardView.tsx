@@ -33,14 +33,14 @@ export function GuardView() {
   const guard = useGuard(bp)
 
   if (guard.isLoading) return <div><Skeleton h={120} /><Skeleton h={300} style={{ marginTop: 16 }} /><div style={{ marginTop: 16 }}><SkeletonRows rows={5} /></div></div>
-  if (guard.isError || !guard.data) return <ErrorNote text={`Couldn't reach the engine. ${errorText(guard.error)}`} retry={() => guard.refetch()} />
+  if (guard.isError || !guard.data) return <ErrorNote text={`Could not load the forecast. ${errorText(guard.error)}`} retry={() => guard.refetch()} />
   const g = guard.data
 
   return (
     <div className="guard">
       <Hero g={g} />
       <Pipeline guard={g} />
-      <Section title="The futures the risk engine simulated" id="guard-futures">
+      <Section title={g.risk.n_samples ? `${g.risk.n_samples} ways the next 90 days could go` : 'Ways the next 90 days could go'} id="guard-futures">
         <Futures guard={g} />
       </Section>
 
@@ -91,7 +91,7 @@ function Hero({ g }: { g: Guard }) {
         <StripCell label="Safe to spend, 30 days" sub={thirty?.cautious_paise === null || !thirty ? 'plan only; risk is running' : `plan ${rupees(thirty.plan_paise)}`}>{thirty ? rupees(thirty.cautious_paise ?? thirty.plan_paise) : '·'}</StripCell>
         <StripCell label="Shortfall chance, 30 days" sub={g.risk.n_samples ? `${g.risk.n_samples} simulated futures` : 'calculating'}>{chance === undefined ? '…' : percent(chance)}</StripCell>
         <StripCell label="To review" sub="suspicious entries">{g.finance.flags.open_count}</StripCell>
-        <StripCell label="Books check" sub="reconciliation">{g.finance.checks_passed}/{g.finance.checks.length}</StripCell>
+        <StripCell label="Books check" sub="totals that agree">{g.finance.checks_passed}/{g.finance.checks.length}</StripCell>
         <StripCell label="Position trend" sub="across forecast horizon"><span className={`trend-${trend}`}>{TREND_LABEL[trend]}</span></StripCell>
       </div>
     </div>
@@ -104,7 +104,7 @@ function Trust({ g }: { g: Guard }) {
     <Section title="How far to trust it" id="guard-trust">
       <div className="trust">
         <div>
-          <div className="label">Back-test</div>
+          <div className="label">How past guesses did</div>
           {c.status === 'READY' && c.coverage !== undefined ? (
             <>
               <div className="trust-gauge" role="img" aria-label={`${Math.round(c.coverage * 100)} percent of past payments fell inside the predicted range; target 80 percent`}>
@@ -120,7 +120,7 @@ function Trust({ g }: { g: Guard }) {
           <div className="label">What it learned from</div>
           <p className="small">{g.risk.payments_used ?? 0} past customer payments from {g.risk.customers_with_history ?? 0} customers.
             {g.risk.customers_without_history.length ? ` ${g.risk.customers_without_history.join(', ')} ${g.risk.customers_without_history.length === 1 ? 'has' : 'have'} no history yet, so the average of all customers is used.` : ''}</p>
-          <p className="micro faint">Payment history in the demo is synthetic. Guard reads records and runs the engine; it never writes to your books.</p>
+          <p className="micro faint">Payment history in the sample is made up. This page only reads your records. It never changes your books.</p>
         </div>
       </div>
     </Section>

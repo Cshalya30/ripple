@@ -80,6 +80,16 @@ def baseline(business_id: str) -> Run:
     return run
 
 
+def on_time_series(run: Run) -> list[dict[str, Any]] | None:
+    """The same days if every buyer pays on the due date. None when the forecast already assumes that."""
+    records = load_records(run.business_id)
+    if records["business"].get("receipt_timing") != "HABIT":
+        return None
+    records["business"] = {**records["business"], "receipt_timing": "DUE"}
+    built = build_from_records(records, run.as_of)
+    return derive(built, simulate(built.snapshot), 0)["series"]
+
+
 def run_variant(built: BuiltSnapshot, snapshot: BusinessSnapshot, scenario: Scenario | None, buffer_paise: int) -> tuple[SimulationResult, dict[str, Any]]:
     result = simulate(snapshot, scenario, include_execution_log=True)
     return result, derive(built, result, buffer_paise, snapshot=snapshot)

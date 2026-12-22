@@ -427,12 +427,13 @@ def list_fixes(principal: Principal = Depends(FINANCE)):
     return {"fixes": out, "run": run_meta(run), "baseline_risk": _risk_brief(risk_for(run))}
 
 
-def _fix_priority(fix: dict[str, Any]) -> tuple[float, float, float, str]:
-    """Sort fixes by best lowest point, then lowest available shortfall chance."""
+def _fix_priority(fix: dict[str, Any]) -> tuple[bool, float, float, float, str]:
+    """Sort fixes that are enough on their own first, then by best lowest point, then lowest available shortfall chance."""
     lowest_point = fix.get("dip_after_paise")
     chance = fix.get("chance_after", {})
     chances = chance.get("shortfall_chance", {}) if chance.get("status") == "READY" else {}
     return (
+        not fix.get("enough", False),
         -float(lowest_point) if lowest_point is not None else float("inf"),
         float(chances.get("30", float("inf"))),
         float(chances.get("60", float("inf"))),
@@ -1293,6 +1294,10 @@ def draft_message(body: DraftBody, principal: Principal = Depends(FINANCE)):
     business = query_one("SELECT * FROM business WHERE id = ?", (bid,))
     lang = body.language
     items = [i for i in open_invoices(bid, "RECEIVABLE" if is_customer else "PAYABLE") if i["party_id"] == party["id"]]
+    if body.intent == "early_discount" and items:
+        items = [i for i in items if i["due_date"] > today().isoformat()]  # a discount is for paying early, never for a bill already due
+        if not items or (body.invoice_id and all(i["id"] != body.invoice_id for i in items)):
+            raise HTTPException(status_code=422, detail={"code": "BILL_ALREADY_DUE", "message": "This bill is already due, so there is no early payment to reward. Send a reminder instead."})
     invoice = next((i for i in items if i["id"] == body.invoice_id), None) if body.invoice_id else (max(items, key=lambda i: (i["days_overdue"], i["outstanding_paise"])) if items else None)
     run = current_run(principal)
     fix = next((f for f in fixes_service.candidates(run) if f["id"] == body.fix_id), None) if body.fix_id else None

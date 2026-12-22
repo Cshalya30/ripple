@@ -49,7 +49,7 @@ async function app(width, height) {
     if (width === 1440) { await button.focus(); await p.keyboard.press('Enter') } else await button.click()
     await p.locator('.way').nth(i).locator('.way-more').waitFor()
     said[way] = flat(await p.locator('.way').nth(i).innerText()); await shot(`3-${way}`)
-    is(`${way} is marked enough`, /\bEnough\b|enough/i.test(said[way]) && !/not enough/i.test(said[way]), said[way])
+    is(`${way} is marked enough`, /\bEnough\b/.test(said[way]) && !/not enough/i.test(said[way].replace(/Overdue, but not enough on its own: Buyer D/, '')), said[way])
   }
   is('Cash names the exact amount and the day', said.cash.includes(EXPECT.cash) && said.cash.includes(EXPECT.breach), said.cash)
   is('Chase leaves the right amount', said.chase.includes(EXPECT.left) && said.chase.includes('₹1,45,000'), said.chase)

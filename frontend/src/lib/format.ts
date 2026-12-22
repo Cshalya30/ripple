@@ -98,18 +98,40 @@ export function daysBetween(fromISO: string, toISOValue: string): number {
   return Math.round((parseISO(toISOValue).getTime() - parseISO(fromISO).getTime()) / 86_400_000)
 }
 
+// A date never breaks across two lines.
+const NB = '\u00a0'
+
 /** 17 Nov */
 export function shortDate(iso: string | null | undefined): string {
   if (!iso) return '·'
   const d = parseISO(iso)
-  return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`
+  return `${d.getUTCDate()}${NB}${MONTHS[lang][d.getUTCMonth()]}`
+}
+
+let today = ''
+export function setToday(iso: string) {
+  today = iso
+}
+
+/** The date of a forecast day. Screens never show day numbers: day 4 is 18 Jan. */
+export function onDay(day: number | string | null | undefined): string {
+  if (typeof day !== 'number' || !today) return typeof day === 'string' ? day : '·'
+  return shortDate(addDays(today, day))
+}
+
+/** 20 January. No weekday, for the reason under an answer. */
+export function dayMonth(iso: string | null | undefined): string {
+  if (!iso) return '·'
+  const d = parseISO(iso)
+  const [day, month] = [d.getUTCDate(), LONG_MONTHS[lang][d.getUTCMonth()]]
+  return lang === 'kn' ? `${month}${NB}${day}` : `${day}${NB}${month}`
 }
 
 /** Tue 17 Nov */
 export function dayDate(iso: string | null | undefined): string {
   if (!iso) return '·'
   const d = parseISO(iso)
-  return `${WEEKDAYS[lang][d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`
+  return `${WEEKDAYS[lang][d.getUTCDay()]} ${d.getUTCDate()}${NB}${MONTHS[lang][d.getUTCMonth()]}`
 }
 
 /** Monday 18 January. The wording the website uses; Kannada puts the month first. */
@@ -117,7 +139,7 @@ export function longDate(iso: string | null | undefined): string {
   if (!iso) return '·'
   const d = parseISO(iso)
   const [day, month, name] = [d.getUTCDate(), LONG_MONTHS[lang][d.getUTCMonth()], LONG_WEEKDAYS[lang][d.getUTCDay()]]
-  return lang === 'kn' ? `${month} ${day}, ${name}` : `${name} ${day} ${month}`
+  return lang === 'kn' ? `${month}${NB}${day}, ${name}` : `${name} ${day}${NB}${month}`
 }
 
 /** January 2027, from 2027-01 */

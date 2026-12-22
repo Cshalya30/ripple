@@ -1,0 +1,166 @@
+{
+ "url": "https://fulcrumpro.com/",
+ "height": 900,
+ "libs": {
+  "gsap": true,
+  "scrollTrigger": true,
+  "lenis": false,
+  "canvas": 0,
+  "video": 0,
+  "lottie": false
+ },
+ "sizes": [
+  [
+   "16/1.4 500 Gilroy",
+   614
+  ],
+  [
+   "19.2/1.25 500 Gilroy",
+   504
+  ],
+  [
+   "15/1.33 500 Gilroy",
+   414
+  ],
+  [
+   "20/1.4 700 Gilroy",
+   369
+  ],
+  [
+   "20.2/1.5 500 Gilroy",
+   361
+  ],
+  [
+   "28/1.5 500 Gilroy",
+   244
+  ],
+  [
+   "19.2/0.83 500 Gilroy",
+   170
+  ],
+  [
+   "28.8/1.17 600 Gilroy",
+   151
+  ],
+  [
+   "28.8/1.22 400 Gilroy",
+   113
+  ],
+  [
+   "20/1.2 500 gilroy",
+   94
+  ],
+  [
+   "16/1 300 gilroy",
+   92
+  ],
+  [
+   "19.2/1.4 300 Gilroy",
+   77
+  ]
+ ],
+ "heads": [
+  "H3 32/1.05 700 ls -0.2px Gilroy",
+  "H1 19.2/1.4 300 ls normal Gilroy",
+  "H2 51.8/1 600 ls -0.75px Gilroy",
+  "H3 64/1.08 600 ls -0.2px Gilroy",
+  "H3 28/1.5 500 ls -0.2px Gilroy",
+  "H3 72/1 600 ls -0.2px Gilroy",
+  "H3 76.8/1.08 400 ls -1px Gilroy"
+ ],
+ "sections": [
+  "90/0 m0",
+  "0/900 m0",
+  "150/150 m0",
+  "160/160 m0",
+  "100/100 m0"
+ ],
+ "radius": [
+  [
+   "4px",
+   32
+  ],
+  [
+   "20px",
+   31
+  ],
+  [
+   "30px",
+   10
+  ],
+  [
+   "24px",
+   8
+  ],
+  [
+   "6px",
+   6
+  ],
+  [
+   "12px",
+   3
+  ],
+  [
+   "8px",
+   3
+  ]
+ ],
+ "shadow": [
+  [
+   "rgba(0, 0, 0, 0.16) 4px 4px 17px 0px",
+   2
+  ],
+  [
+   "rgba(0, 0, 0, 0.2) 2px 2px 3px 0px",
+   2
+  ],
+  [
+   "rgba(0, 0, 0, 0.01) 0px 631.347px 252.539px 0px, rgba(0, 0, 0, 0.05) 0px 355.548px 212.664px 0px, rgba(0, 0, 0",
+   1
+  ],
+  [
+   "rgb(112, 112, 112) 1px 4px 10px 0px",
+   1
+  ]
+ ],
+ "transitions": [
+  [
+   "0.2s ease",
+   113
+  ],
+  [
+   "0.4s ease",
+   23
+  ],
+  [
+   "0.1s ease",
+   6
+  ],
+  [
+   "0.05s ease",
+   4
+  ],
+  [
+   "0.3s ease",
+   4
+  ],
+  [
+   "0.12s ease",
+   3
+  ]
+ ],
+ "animations": [
+  [
+   "pillStoryJob 2.4s",
+   1
+  ],
+  [
+   "pillStoryLeft 2.4s",
+   1
+  ],
+  [
+   "pillStoryright 2.4s",
+   1
+  ]
+ ]
+}

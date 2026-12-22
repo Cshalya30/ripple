@@ -18,9 +18,9 @@ function nodes(g: Guard): NodeInfo[] {
       tone: chance === undefined ? 'idle' : chance >= 0.5 ? 'act' : chance >= 0.25 ? 'watch' : 'ok', anchor: 'guard-futures' },
     { id: 'calculate', group: 'risk', name: 'Calculate', metric: safe === null ? '…' : compact(safe), sub: g.risk.ladder[0]?.cautious_paise === null ? 'safe to spend, 30 days (plan)' : 'safe to spend, 30 days',
       tone: safe === null ? 'idle' : safe <= 0 ? 'watch' : 'ok', anchor: 'guard-safe' },
-    { id: 'whatif', group: 'risk', name: 'If I pay this', metric: 'Check', sub: 'engine re-run per option', tone: 'idle', anchor: 'guard-check' },
+    { id: 'whatif', group: 'risk', name: 'If I pay this', metric: 'Check', sub: 'each option worked out', tone: 'idle', anchor: 'guard-check' },
     { id: 'flag', group: 'finance', name: 'Flag', metric: String(flags.open_count), sub: flags.open_count === 1 ? 'entry to review' : 'entries to review', tone: high ? 'act' : flags.open_count ? 'watch' : 'ok', anchor: 'guard-flags' },
-    { id: 'verify', group: 'finance', name: 'Verify', metric: `${g.finance.checks_passed}/${g.finance.checks.length}`, sub: 'reconciliation checks pass', tone: g.finance.checks_passed === g.finance.checks.length ? 'ok' : 'act', anchor: 'guard-checks' },
+    { id: 'verify', group: 'finance', name: 'Verify', metric: `${g.finance.checks_passed}/${g.finance.checks.length}`, sub: 'totals agree', tone: g.finance.checks_passed === g.finance.checks.length ? 'ok' : 'act', anchor: 'guard-checks' },
     { id: 'grow', group: 'finance', name: 'Grow', metric: String(g.finance.opportunities.items.length), sub: g.finance.opportunities.items.length ? 'offers inside the safe amount' : 'none safe right now', tone: g.finance.opportunities.items.length ? 'ok' : 'idle', anchor: 'guard-grow' },
   ]
 }
@@ -33,7 +33,7 @@ function reduced(): boolean {
   }
 }
 
-/** How the engine thinks, left to right: it reads the books, Risk looks forward, Finance checks the past and the cash, and the two agree on a verdict. */
+/** How the check works, left to right: it reads the books, Risk looks forward, Finance checks the past and the cash, and the two agree on a verdict. */
 export function Pipeline({ guard }: { guard: Guard }) {
   const list = nodes(guard)
   const total = list.length + 1
@@ -85,7 +85,7 @@ export function Pipeline({ guard }: { guard: Guard }) {
           <span className="gp-sub">{guard.verdict.reasons[0]}</span>
         </div>
       </div>
-      <p className="gp-note micro faint">Finance proposes, Risk disposes: every offer from Finance is checked against the amount Risk says is safe before it is shown. Nothing here changes your books; you decide.</p>
+      <p className="gp-note micro faint">Every offer from Finance is checked against the amount Risk says is safe before it is shown. Nothing here changes your books; you decide.</p>
     </div>
   )
 }

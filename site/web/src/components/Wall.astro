@@ -1,0 +1,24 @@
+---
+// The picture is painted in layers: wall, then this line and lettering, then the objects standing in front of it. The signs hang on top (Signs.tsx).
+import { edge, line } from '../lib/draw.ts'
+interface Props { phone?: boolean }
+const { phone = false } = Astro.props
+const w = phone
+  ? { k: 'p', w: 390, h: 844, sw: 7, calm: [[0, 727], [80, 721], [160, 714], [205, 701], [260, 690], [318, 668]], over: [[318, 668], [338, 648], [390, 641]], note: { x: 20, y: 826, size: 15, weight: 560, fill: '#061a13' }, limit: [16, 668.5, 15] as const }
+  : { k: 'a', w: 1440, h: 900, sw: 13, calm: [[0, 712], [150, 700], [330, 690], [470, 664], [640, 650], [800, 628], [960, 618], [1085, 600], [1160, 586]], over: [[1160, 586], [1215, 532], [1440, 508]], note: { x: 56, y: 636, size: 18, weight: 500, fill: 'url(#acream)' }, limit: [56, 586, 27] as const }
+const paints = [['gold', '#F2A93B'], ['red', '#B92A14'], ['cream', '#F6EFDF']], only = phone ? '(max-width:760px)' : '(min-width:761px)', blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+const img = (n: string) => (phone ? `/img/p_${n}.avif` : `/img/a_${n}.avif 1440w, /img/a_${n}@2.avif 2160w`)
+---
+<div class:list={['wall', phone ? 'ph' : 'dt']} aria-hidden="true">
+  <picture><source media={only} srcset={img('bg')} sizes="100vw" /><img src={blank} alt="" width={w.w} height={w.h} fetchpriority="high" /></picture>
+  <svg viewBox={`0 0 ${w.w} ${w.h}`}>
+    <defs>{paints.map(([c, flat]) => <pattern id={w.k + c} patternUnits="userSpaceOnUse" width={w.w} height={w.h}><rect width={w.w} height={w.h} fill={flat} /><image data-only={only} data-href={`/img/${phone ? 'p' : ''}paint_${c}.avif`} width={w.w} height={w.h} /></pattern>)}</defs>
+    <path d={line(w.calm)} fill="none" stroke={`url(#${w.k}gold)`} stroke-width={w.sw} stroke-linejoin="round" />
+    <path class="over" d={line(w.over)} fill="none" stroke={`url(#${w.k}red)`} stroke-width={w.sw} stroke-linejoin="round" />
+    <Fragment set:html={edge(w.limit[0], w.limit[1], w.limit[2], `url(#${w.k}cream)`)} />
+    {!phone && <text x={w.note.x} y={w.note.y} font-size={w.note.size} font-weight={w.note.weight} fill={w.note.fill}>Sample figures. Tap a sign to turn it over.</text>}
+  </svg>
+  <picture><source media={only} srcset={img('fg')} sizes="100vw" /><img src={blank} alt="" width={w.w} height={w.h} fetchpriority="high" /></picture>
+  {phone && <svg viewBox="0 0 390 844"><text x={w.note.x} y={w.note.y} font-size={w.note.size} font-weight={w.note.weight} fill={w.note.fill}>Sample figures. Tap a sign to turn it over.</text></svg>}
+</div>
+{phone && <script is:inline>document.querySelectorAll('image[data-only]').forEach((e) => { const m = matchMedia(e.dataset.only), f = () => m.matches && e.setAttribute('href', e.dataset.href); f(); m.addEventListener('change', f) })</script>}
