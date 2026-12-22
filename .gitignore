@@ -51,3 +51,5 @@ data/
 site/3d/polyhaven/
 site/3d/renders/
 .astro/
+# but the website's own data files are source
+!site/web/src/data/

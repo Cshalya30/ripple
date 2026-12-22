@@ -1,0 +1,46 @@
+{
+  "note": "The sample factory, January 2027. Rupees. The app test tests/test_sample_factory.py compares these with the app every run.",
+  "start": 3520000,
+  "limit": 4000000,
+  "lot": 320000,
+  "due": 15,
+  "buy": 18,
+  "late": 12,
+  "amount": 145000,
+  "other": {
+    "12": 62000,
+    "13": 48000,
+    "14": 36000,
+    "16": 4550,
+    "18": 4000,
+    "20": -210000,
+    "21": 30000,
+    "22": 26000,
+    "25": -260000,
+    "27": 40000,
+    "29": -60000
+  },
+  "reports": [
+    {
+      "name": "Bills Receivable",
+      "tells": "Who owes you, and since when",
+      "row": "Buyer A, bill INV-0231",
+      "day": 15,
+      "amount": 145000
+    },
+    {
+      "name": "Bills Payable",
+      "tells": "Whom you owe, and by when",
+      "row": "Fasteners supplier, bill FS/0871",
+      "day": 21,
+      "amount": 30000
+    },
+    {
+      "name": "Stock Summary",
+      "tells": "What is on your racks",
+      "row": "Steel sheet 2 mm, 18,000 kg",
+      "day": 0,
+      "amount": 1116000
+    }
+  ]
+}
