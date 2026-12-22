@@ -415,8 +415,7 @@ there is nothing to install or build by hand. These steps are for [Railway](http
 
 1. **Make the project.** Sign in to Railway with GitHub, choose **New project**, then the GitHub repo `Cshalya30/ripple`. The owner may have to add you
    as a collaborator on GitHub first.
-2. **Pick the branch.** In the service's settings, set the branch to `finish/v5`. `main` is still the older version, without the website.
-   Leave the root directory empty. Railway finds `railway.json` and the `Dockerfile` by itself.
+2. **Leave the branch as `main`** and the root directory empty. Railway finds `railway.json` and the `Dockerfile` by itself.
 3. **Add a volume** to the service and set its mount path to `/data`. Without it, every new deploy wipes the accounts and records.
 4. **Add these variables:**
 
