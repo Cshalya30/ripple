@@ -281,6 +281,31 @@ class N_TransportAndPageHeaders(unittest.TestCase):
                     self.assertIn("content='https://ripple.example/og-image.png'", c.get("/login").text)
                     self.assertIn("https://ripple.example/privacy", c.get("/sitemap.xml").text)
 
+    def test_one_server_gives_the_website_at_the_root_and_the_app_under_app(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as app_folder, tempfile.TemporaryDirectory() as site_folder:
+            (Path(app_folder) / "index.html").write_text("the app", encoding="utf-8")
+            (Path(site_folder) / "index.html").write_text("the website<script>go()</script><script src='/_astro/a.js'></script>", encoding="utf-8")
+            (Path(site_folder) / "_astro").mkdir()
+            (Path(site_folder) / "_astro" / "a.js").write_text("1", encoding="utf-8")
+            with mock.patch("backend.app.main.DIST", Path(app_folder)), mock.patch("backend.app.main.SITE_DIST", Path(site_folder)):
+                c = client()
+                home = c.get("/")
+                self.assertIn("the website", home.text)
+                policy = home.headers["content-security-policy"]
+                self.assertEqual(policy.count("'sha256-"), 1)  # only the inline script is allowed, and only by its hash
+                self.assertNotIn("script-src 'self' 'unsafe-inline'", policy)
+                self.assertIn("immutable", c.get("/_astro/a.js").headers["cache-control"])
+                for page in ("/login", "/app", "/app/today", "/privacy"):
+                    reply = c.get(page)
+                    self.assertEqual((reply.status_code, reply.text), (200, "the app"), page)
+                    self.assertNotIn("sha256-", reply.headers["content-security-policy"])
+                self.assertEqual(c.get("/nope").status_code, 404)
+                self.assertEqual(c.get("/%2e%2e/%2e%2e/requirements.txt").status_code, 404)
+                self.assertEqual(c.get("/api/nope").json()["error"]["code"], "NOT_FOUND")
+
     def test_every_screen_in_the_app_is_a_known_page(self):
         import re
         from pathlib import Path

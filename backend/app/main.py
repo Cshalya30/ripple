@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import base64
 import json
 import logging
 import os
@@ -82,6 +84,10 @@ def body_limit(path: str) -> int:
 
 APP_TITLE = "Ripple API"
 DIST = Path(os.getenv("FRONTEND_DIST", str(Path(__file__).resolve().parents[2] / "frontend" / "dist")))
+# The public website (site/web, built). When set, it is served at / and the app stays at /app. The Docker image sets it; unset, / opens the app.
+SITE_DIST = Path(os.environ["SITE_DIST"]) if os.getenv("SITE_DIST") else None
+CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'{scripts}; "
+       "font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
 @asynccontextmanager
@@ -189,10 +195,7 @@ async def guard(request: Request, call_next):
     if request_is_https(request):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"  # only ever sent over HTTPS
     if not path.startswith("/api/"):
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
-            "font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-        )
+        response.headers.setdefault("Content-Security-Policy", CSP.format(scripts=""))  # the website's page sets its own
     else:
         response.headers["Cache-Control"] = "no-store"
         log.info("%s %s %s %.0fms", request.method, path, response.status_code, (time.perf_counter() - started) * 1000)
@@ -324,7 +327,7 @@ async def robots(request: Request):
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap(request: Request):
     base = _public_base(request)
-    urls = "".join(f"<url><loc>{base}/{page}</loc></url>" for page in PUBLIC_PAGES)
+    urls = "".join(f"<url><loc>{base}/{page}</loc></url>" for page in (("",) if SITE_DIST else ()) + PUBLIC_PAGES)
     body = NEWLINE.join(['<?xml version="1.0" encoding="UTF-8"?>', f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', ""])
     return Response(body, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
@@ -339,8 +342,29 @@ def _page_status(path: str) -> int:
     return 404
 
 
+def _site_page() -> HTMLResponse:
+    """The website's page. Its few inline scripts are allowed by their hash, so no other inline script can run."""
+    html = (SITE_DIST / "index.html").read_text(encoding="utf-8")
+    hashes = {base64.b64encode(hashlib.sha256(code.encode()).digest()).decode() for code in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)}
+    scripts = "".join(f" 'sha256-{h}'" for h in sorted(hashes))
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache", "Content-Security-Policy": CSP.format(scripts=scripts)})
+
+
+def _site_file(path: str) -> FileResponse | None:
+    candidate = (SITE_DIST / path).resolve()
+    if not candidate.is_file() or SITE_DIST.resolve() not in candidate.parents:
+        return None
+    age = "max-age=31536000, immutable" if path.startswith("_astro/") else "max-age=86400"  # only _astro names change with the content
+    return FileResponse(candidate, headers={"Cache-Control": f"public, {age}"})
+
+
 @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
 async def spa(path: str, request: Request):
+    if SITE_DIST and (SITE_DIST / "index.html").is_file():
+        if not path:
+            return _site_page()
+        if (found := _site_file(path)) is not None:
+            return found
     if not DIST.exists():
         return JSONResponse({"status": "API running. Build the frontend (npm run build) to serve the app here."})
     candidate = (DIST / path).resolve()

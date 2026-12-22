@@ -6,3 +6,8 @@ data
 e2e
 *.db
 .env
+.venv
+docs
+# Only the website's source is needed, not its stills, references or 3D files.
+site/*
+!site/web

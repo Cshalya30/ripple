@@ -6,7 +6,7 @@
 
 **A Tally export goes in. Ripple shows the day the bank limit breaks, gives three ways out (Cash, Chase, Hold), and drafts the CA's stock statement with drawing power.**
 
-To run it on a laptop: `python start.py`. To show it to somebody: [START_HERE.md](START_HERE.md).
+To run it on a laptop: `python start.py`. To show it to somebody: [START_HERE.md](START_HERE.md). To put it online: [Put it online](#put-it-online).
 
 [![CI](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cshalya30/ripple/actions/workflows/ci.yml?query=branch%3Amain)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
@@ -301,7 +301,7 @@ and `voice_call`. Every table and column: [docs/DATA_MODEL.md](docs/DATA_MODEL.m
 | Charts | Hand-drawn SVG | A few chart types with exact control over the runway, fan and markers; no extra dependency | More code to maintain than a library |
 | LLM | Groq: `openai/gpt-oss-20b` for intake, `openai/gpt-oss-120b` for Ask Ripple | Low latency and cost for short, tool-using answers | A hosted dependency; both features fall back to reviewed facts and templates without a key |
 | Voice calls | Bolna | Hindi voice agent with webhooks | **Experimental**, never run against a live account |
-| Deployment | One Docker container, Railway | One origin, a volume for SQLite | Single replica |
+| Deployment | One Docker container, Railway | Website, app and API on one address, a volume for SQLite | Single replica |
 
 ## API overview
 
@@ -405,16 +405,48 @@ Live variables only; see [.env.example](.env.example).
 | `MAX_SANDBOXES` | `400` | Cap on live demo copies |
 | `RIPPLE_TODAY` | real date | Pin "today" (the screenshots use `2026-10-14`) |
 | `FRONTEND_DIST` | `frontend/dist` | Built frontend to serve |
+| `SITE_DIST` | none (`/app/site/dist` in the Docker image) | Built website to serve at `/`. Unset: `/` opens the app |
 | `BOLNA_API_KEY`, `BOLNA_AGENT_ID`, `BOLNA_WEBHOOK_SECRET`, `BOLNA_AUTH_SCHEME`, `BOLNA_IP_ALLOWLIST`, `DEMO_PHONE_OVERRIDE`, `CALL_WINDOW_START`, `CALL_WINDOW_END` | | Ripple Voice (experimental); demo businesses can only dial `DEMO_PHONE_OVERRIDE` |
 
-### Deployment
+## Put it online
 
-The repo ships a `Dockerfile` and `railway.json` for [Railway](https://railway.app): create a service from the repo, attach a
-persistent volume at `/data`, set `TRUST_PROXY=1` and `TRUSTED_PROXY_HOPS=1` (Railway and Render put one proxy in front), leave
-`DEMO_PASSWORD` unset, and keep **one replica** (rate limits, the run cache, risk jobs and intake drafts live in process
-memory). Optionally set `GROQ_API_KEY`. The health check is `GET /api/health`. Render, Fly.io or any VM
-with Docker works the same way. Set `PUBLIC_BASE_URL` to the public URL, or link previews on WhatsApp and LinkedIn show no image
-(the app logs a warning at startup when it looks deployed and the variable is missing). No public instance is running right now.
+One service gives you everything at one address: the website at `/`, the app at `/app` and the API at `/api`. The `Dockerfile` builds all of it, so
+there is nothing to install or build by hand. These steps are for [Railway](https://railway.com); no public copy is running yet.
+
+1. **Make the project.** Sign in to Railway with GitHub, choose **New project**, then the GitHub repo `Cshalya30/ripple`. The owner may have to add you
+   as a collaborator on GitHub first.
+2. **Pick the branch.** In the service's settings, set the branch to `finish/v5`. `main` is still the older version, without the website.
+   Leave the root directory empty. Railway finds `railway.json` and the `Dockerfile` by itself.
+3. **Add a volume** to the service and set its mount path to `/data`. Without it, every new deploy wipes the accounts and records.
+4. **Add these variables:**
+
+   | Variable | Value | Why |
+   | --- | --- | --- |
+   | `TRUST_PROXY` | `1` | Railway puts one proxy in front of the app |
+   | `TRUSTED_PROXY_HOPS` | `1` | The same |
+   | `RIPPLE_TODAY` | `2027-01-14` | **For a demo only.** Keeps the app on the same day as the website's story. Remove it before a real factory uses Ripple, or every date will be wrong |
+   | `ASSISTANT_PROVIDER` | `none` | Ask Ripple answers from its own templates, with no key and no cost. To use AI, remove this and set `GROQ_API_KEY` |
+
+   Do not set `DEMO_PASSWORD`. Visitors use **Open the sample factory**, which gives each one a private copy, deleted after 24 hours.
+5. **Get the address.** Under Networking, choose **Generate domain**. Add one more variable, `PUBLIC_BASE_URL`, with that full address
+   (`https://...`, no slash at the end), and let it deploy again.
+6. **Check it:**
+   - `/api/health` says `{"status":"ok"}`
+   - `/` shows the factory wall, and it moves as you scroll
+   - `/app`, then **Open the sample factory**, says "On Monday 18 January you will be ₹1,39,550 over your bank limit."
+   - Make an account, deploy again, and sign in. If the account is gone, the volume is not at `/data`.
+
+**Keep one replica.** Rate limits, saved runs and half-finished imports live in the memory of one process, and SQLite is one file.
+
+**What it costs:** see [Railway's plans](https://docs.railway.com/pricing/plans). Paid plans start at $5 a month when this was written (December 2026).
+
+**Vercel and Netlify will not run the app.** They have no permanent disk for SQLite and no process that stays on. Render, Fly.io or a server with Docker
+will do, with the same volume and variables. With no proxy in front, set `TRUST_PROXY=0`.
+
+**Before real customers use it:** there is no automatic backup of `/data/ripple.db`, no password reset by email, and the privacy page and terms have not been
+checked by a lawyer. Read [Known issues](docs/KNOWN_ISSUES.md) first.
+
+The website has no link to the app yet, so share the `/app` address with anyone who should try it.
 
 ## Testing
 
