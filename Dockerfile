@@ -1,13 +1,13 @@
 # Ripple: one service. FastAPI serves the website at /, the app at /app and the API at /api, from the same address.
 
-FROM node:22.24.0-slim AS web
+FROM node:26.15.1-slim AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM node:22.24.0-slim AS site
+FROM node:26.15.1-slim AS site
 WORKDIR /site
 ENV ASTRO_TELEMETRY_DISABLED=1
 COPY site/web/package.json site/web/package-lock.json ./
