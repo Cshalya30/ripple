@@ -14,7 +14,7 @@ const noDevTools = {
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), noDevTools],
   server: {
     proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } },
@@ -30,5 +30,7 @@ export default defineConfig({
       },
     },
   },
+  // One test reads the website's sums. Without this it would need the website's packages installed, only for its tsconfig.
+  ...(mode === 'test' ? { esbuild: { tsconfigRaw: '{"compilerOptions":{"target":"ES2022","useDefineForClassFields":true,"jsx":"react-jsx"}}' } } : {}),
   test: { environment: 'node' },
-} as never)
+}) as never)

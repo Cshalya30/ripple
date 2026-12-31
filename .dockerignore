@@ -11,3 +11,6 @@ docs
 # Only the website's source is needed, not its stills, references or 3D files.
 site/*
 !site/web
+# Tests do not run in the image, and one of them reads files outside frontend/.
+**/*.test.ts
+**/*.test.tsx
