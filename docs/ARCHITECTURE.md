@@ -17,6 +17,7 @@ flowchart LR
     MW["Middleware<br/>CSRF header · 256 KB body limit<br/>error envelope"]
     AUTH["api/auth_routes<br/>login · sessions · demo sandboxes"]
     APP["api/app_routes<br/>Today · Engine · Book · Khata · Orders<br/>Inventory · Settings · Setup · Guard"]
+    BANK["api/bank · morning · ca · tally<br/>limit · message · statements · Tally export"]
     VOICE["api/voice_routes<br/>Ripple Voice (experimental)"]
     SVC["services/<br/>runs · views · risk · fixes<br/>position · guard · munim · messages"]
     SIM["simulation/<br/>engine · validation<br/>transformations · comparison"]
@@ -26,13 +27,14 @@ flowchart LR
     RISKW["Risk worker process<br/>(RISK_PROCESSES)"]
   end
 
-  DB[("SQLite<br/>20 tables")]
+  DB[("SQLite<br/>24 tables")]
   GROQ["Groq API<br/>(optional)"]
   BOLNA["Bolna API<br/>(optional, experimental)"]
 
   SPA -->|"/api, X-Ripple: 1, session cookie"| MW
   SPEECH -.-> SPA
-  MW --> AUTH & APP & VOICE
+  MW --> AUTH & APP & BANK & VOICE
+  BANK --> SVC
   APP --> SVC
   SVC --> SNAP --> REC --> DB
   SVC --> SIM
@@ -52,7 +54,7 @@ The same FastAPI app also serves `frontend/dist` (the built SPA), `robots.txt` a
 | Folder | Responsibility | Key files |
 | --- | --- | --- |
 | `backend/app/main.py` | App factory, middleware (CSRF header, body limit, gzip), error envelope, router mounting, static SPA, startup seeding | `main.py` |
-| `backend/app/api/` | HTTP routes. Three routers are mounted: auth, application, voice. | `app_routes.py`, `auth_routes.py`, `voice_routes.py` |
+| `backend/app/api/` | HTTP routes. Seven routers are mounted: auth, application, bank, morning message, CA, Tally export, voice. | `app_routes.py`, `auth_routes.py`, `bank_routes.py`, `morning_routes.py`, `ca_routes.py`, `tally_routes.py`, `voice_routes.py` |
 | `backend/app/core/` | SQLite schema and helpers, sessions, roles, rate limiting | `db.py`, `auth.py` |
 | `backend/app/records/` | All writes to business records; CSV import; demo seed | `repo.py`, `importer.py`, `csv_importer.py`, `seed.py` |
 | `backend/app/snapshot/` | Turns records into a `BusinessSnapshot` (events, dependencies, stable IDs, hash) plus UI metadata | `builder.py` |
