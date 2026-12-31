@@ -6,6 +6,7 @@ import { onDay, dayDate, percent, rupees, shortDate } from '../lib/format'
 import { useUI } from '../lib/store'
 import type { EngineEvent, Network, RunPayload } from '../lib/types'
 import { alsoDelays, downstreamChain, REASON_TEXT, stateText, stateTone } from './model'
+import { ASSISTANT } from '../lib/words'
 
 export function Inspector({ run, network, drivers }: { run: RunPayload; network?: Network; drivers: Record<string, number> }) {
   const ui = useUI()
@@ -39,7 +40,7 @@ export function Inspector({ run, network, drivers }: { run: RunPayload; network?
         ))}
         <div className="stack" style={{ marginTop: 16 }}>
           <button className="btn btn-secondary" onClick={() => ui.openParty(party.id)}>Open in Collect and Pay</button>
-          <button className="btn btn-quiet" onClick={() => ui.askMunim(`Tell me about ${party.name}`, { party_id: party.id })}>Ask Ripple about {party.name.split(' ')[0]}</button>
+          <button className="btn btn-quiet" onClick={() => ui.askMunim(`Tell me about ${party.name}`, { party_id: party.id })}>{ASSISTANT} about {party.name.split(' ')[0]}</button>
         </div>
       </div>
     )
@@ -185,12 +186,16 @@ export function EventTable({ run }: { run: RunPayload }) {
   const byId = new Map(run.events.map((e) => [e.id, e]))
   const rows = [...run.events].sort((a, b) => (a.executed_day ?? 999) - (b.executed_day ?? 999) || a.id.localeCompare(b.id))
   // Playing in the table: the rows for the chosen day light up and scroll into view.
-  useEffect(() => { box.current?.querySelector('.enode-row-now')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [day])
+  useEffect(() => { 
+    const row = box.current?.querySelector<HTMLElement>('.enode-row-now')
+    // Scroll the list only, never the page around it.
+    if (row && box.current) box.current.scrollTo({ top: row.offsetTop - box.current.clientHeight / 2, behavior: 'smooth' })
+   }, [day])
   return (
     <div ref={box} className="table-wrap" style={{ height: '100%', overflow: 'auto', padding: '0 12px' }}>
-      <table className="table dense">
+      <table className="table dense cards event-table">
         <thead style={{ position: 'sticky', top: 0, background: 'var(--ground)' }}>
-          <tr><th>Event</th><th>Type</th><th>Party</th><th>Order</th><th>Earliest</th><th>Due</th><th>Executed</th><th>Lateness</th><th>Status</th><th>Reason</th><th className="money">Amount</th></tr>
+          <tr><th>Event</th><th>Type</th><th>Name</th><th>Order</th><th>Earliest</th><th>Due</th><th>Happens</th><th>Days late</th><th>Status</th><th>Reason</th><th className="money">Amount</th></tr>
         </thead>
         <tbody>
           {rows.map((e) => {
@@ -198,17 +203,17 @@ export function EventTable({ run }: { run: RunPayload }) {
             return (
               <tr key={e.id} className={`clickable${ui.selectedEventId === e.id ? ' selected' : ''}${e.executed_day === day ? ' enode-row-now' : ''}${e.executed_day !== null && e.executed_day < day ? ' faint' : ''}`} onClick={() => ui.selectEvent(e.id)} tabIndex={0}
                 onKeyDown={(k) => k.key === 'Enter' && ui.selectEvent(e.id)}>
-                <td className="small">{e.label}</td>
-                <td className="micro faint">{e.type.replace(/_/g, ' ').toLowerCase()}</td>
-                <td className="small">{e.party_name ?? '·'}</td>
-                <td className="mono small">{e.order_id ?? '·'}</td>
-                <td className="mono small">{e.earliest_day !== null ? `${onDay(e.earliest_day)}` : '·'}</td>
-                <td className="mono small">{e.due_date ? shortDate(e.due_date) : '·'}</td>
-                <td className="mono small">{e.executed_day !== null ? `${onDay(e.executed_day)}` : '·'}</td>
-                <td className="mono small">{e.lateness_days ? `+${e.lateness_days}d` : '·'}</td>
+                <td className="c-main">{e.label}</td>
+                <td className="c-hide micro faint">{e.type.replace(/_/g, ' ').toLowerCase()}</td>
+                <td className="c-hide small">{e.party_name ?? '·'}</td>
+                <td className="c-hide mono small">{e.order_id ?? '·'}</td>
+                <td className="c-hide mono small">{e.earliest_day !== null ? `${onDay(e.earliest_day)}` : '·'}</td>
+                <td className="mono small" data-l="Due">{e.due_date ? shortDate(e.due_date) : '·'}</td>
+                <td className="mono small" data-l="Happens">{e.executed_day !== null ? `${onDay(e.executed_day)}` : '·'}</td>
+                <td className="c-hide mono small">{e.lateness_days ? `+${e.lateness_days}d` : '·'}</td>
                 <td><Status tone={stateTone(e)}>{stateText(e, byId).split(':')[0]}</Status></td>
-                <td className="small">{reason ? REASON_TEXT[reason.code] : '·'}</td>
-                <td className="money"><Amount paise={e.amount_paise} direction={e.direction} /></td>
+                <td className={reason ? "small c-note" : "small c-hide"}>{reason ? REASON_TEXT[reason.code] : '·'}</td>
+                <td className="money c-amt"><Amount paise={e.amount_paise} direction={e.direction} /></td>
               </tr>
             )
           })}

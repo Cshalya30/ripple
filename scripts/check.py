@@ -26,6 +26,7 @@ def main() -> int:
         "backend, the rest": (pytest + ["-n", "4", "--dist", "loadscope", "tests", f"--deselect={SLOW[0]}", f"--ignore={SLOW[1]}"], ROOT),
         "frontend tests": ([npx, "vitest", "run"], web),
         "frontend types": ([npx, "tsc", "-b"], web),
+        "brand files": ([sys.executable, "brand/build.py", "--check"], ROOT),
     }
     started = time.time()
     running = {}

@@ -1,42 +1,43 @@
 ---
-import Wall from './Wall.astro'
-import Film from './Film.astro'
-import Logo from './Logo.astro'
-import Signs from './Signs.tsx'
-import { joinLink } from '../config.ts'
-const join = joinLink('owner')
+// The opening: one flight over the valley, tied to the scroll. Without the film (less motion asked for, slow line, no script) the same words stand under one still picture.
+import { APP, joinLink } from '../config.ts'
+import { AMOUNT, BUY, DUE, GAP, LATE, LIMIT, LOT, ORDER, date, inr, weekday } from '../lib/model.ts'
+const join = joinLink(), short = (d: number) => `${weekday(d).slice(0, 3)} ${d} Jan`
+const pins = [
+  { k: 'buyer', name: 'Buyer A', on: 'open buyer', big: inr(AMOUNT), sub: `due ${short(DUE)}, likely ${short(DUE + LATE)}` },
+  { k: 'steel', name: 'Steel supplier', on: 'make', big: inr(LOT), sub: `to pay on ${short(BUY)}` },
+  { k: 'bank', name: 'Your bank', on: 'open bank', big: `${inr(GAP.over)} over`, sub: `limit ${inr(LIMIT)}`, bad: true },
+  { k: 'steel', name: 'Steel supplier', on: 'ways', big: `${inr(LOT)} paid`, sub: `on ${short(BUY)}, if Buyer A pays`, good: true },
+  { k: 'factory', name: 'Your factory', on: 'make', big: `${inr(LOT)} of steel`, sub: `to pay on ${short(BUY)}` },
+  // inside the factory, one after another; "stay" is how long each is kept
+  { k: 'bar', name: 'Round bar not paid for', on: 'in1', stay: 'in2 in3', big: inr(LOT), sub: `due ${short(BUY)}` },
+  { k: 'machine', name: 'Machine waiting', on: 'in2', stay: 'in3', big: '', sub: `for Order ${ORDER}`, wait: true },
+  { k: 'late', name: `Order ${ORDER}`, on: 'in3', stay: '', big: `${GAP.slip} days late`, sub: `if the steel comes ${short(GAP.buy)}`, bad: true },
+]
 ---
 <div class="take" id="take">
-<header class="hero" id="hero">
-  <div class="still" data-still><Wall /><Wall phone /><div id="signs"><Signs client:idle /></div></div>
-  <canvas id="reel" aria-hidden="true"></canvas>
-  <Film /><Film phone />
-  <nav aria-label="Main">
-    <Logo ink="#0B2E22" />
-    <a class="x" href="#how">How it works</a><a class="x" href="#ca">For CAs</a>
-  </nav>
-  <div class="copy" data-still>
-    <h1 id="h1">One late payment can stop your factory.</h1>
-    <p>Ripple sees it days early from your Tally export<span class="dt"> and gives you three ways out: cash to arrange, a buyer to chase, a purchase to hold</span><span class="ph">, with three ways out: cash, chase or hold</span>. It works on sample data, not yet proven with a real factory.</p>
-    <div class="act">{join ? <a class="btn" data-join="owner" href={join} target="_blank" rel="noopener">Join the pilot</a> : <a class="btn" href="#how">See how it works</a>}<a href="#ca">I’m a CA</a></div>
-  </div>
-</header>
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <picture class="land still"><source media="(max-width:760px)" srcset="/img/v/tall-1000.avif" /><img src="/img/v/wide-2000.avif" alt="An illustration of an Indian valley in the morning sun: a factory among fields and houses, a highway, wind turbines and solar panels." width="2000" height="1125" fetchpriority="high" /></picture>
+    <canvas id="reel" aria-hidden="true"></canvas>
+    <i class="shade" aria-hidden="true"></i><i class="shade side" aria-hidden="true"></i>
+    <div class="map" aria-hidden="true">
+      <svg id="ways">{['buyer', 'steel', 'bank', 'order'].map((k) => <g data-route={k}><path class="halo" /><path class="base" /><path class="flow" /></g>)}</svg>
+      {pins.map((p) => <div class:list={['pin', p.bad && 'bad', p.good && 'good', p.wait && 'wait']} data-pin={p.k} data-on={p.on} data-stay={p.stay}><i></i><div><span>{p.name}</span>{p.big && <b>{p.big}</b>}{p.sub && <small>{p.sub}</small>}</div></div>)}
+    </div>
+    <div class="head" data-beat="open">
+      <h1 id="h1">One late payment can stop your factory.</h1>
+      <div class="lead"><p>Ripple reads the records you already keep, sees the short day early and gives you three ways out. It works on sample data, not yet proven with a real factory.</p>
+        <div class="act">{join ? <a class="btn" data-join href={join} target="_blank" rel="noopener">Join the pilot</a> : <a class="btn" href="#how">See how it works</a>}{APP && <a class="btn line" href={APP}>Open the sample factory</a>}</div></div>
+    </div>
+    <ol class="beats">
+      <li data-beat="buyer"><span>{date(DUE)}</span><p>Buyer A does not pay.</p><small>{inr(AMOUNT)} is due. They usually pay about {LATE} days late.</small></li>
+      <li data-beat="make"><span>Order {ORDER}</span><p>Your factory still needs steel.</p><small>{inr(LOT)} of round bar is due on {date(BUY)}, for an order you promised by Saturday 23.</small></li>
+      <li class="told" data-beat="in1 in2 in3"><span>Inside your factory</span><p>Without the steel, a machine waits.</p><small>The round bar is not paid for. If it comes on {date(GAP.buy)}, Order {ORDER} leaves {GAP.slip} days late.</small>
+        <img src="/img/v/roof-1400.avif" alt="An illustration of the same factory with its roof off: steel bars in the store, machines in rows, people at work and orders waiting to leave." width="1400" height="788" loading="lazy" decoding="async" /></li>
+      <li data-beat="bank"><span>{date(BUY)}</span><p>The bank limit breaks.</p><small>{inr(LOT)} of round bar falls due. You are {inr(GAP.over)} over.</small></li>
+      <li data-beat="ways"><span>Four days earlier, 6:58 AM</span><p>Ripple gives you three ways out.</p>
+        <dl><div><dt>Chase</dt><dd>Get Buyer A to pay by Monday</dd></div><div><dt>Cash</dt><dd>Arrange {inr(GAP.over)} for two days</dd></div><div><dt>Hold</dt><dd>Buy on {weekday(GAP.buy)}. The order leaves {GAP.slip} days late</dd></div></dl></li>
+    </ol>
+    <p class="fine">Sample figures. An illustration, not a real map or factory.</p>
+  </section>
 </div>
-<script>
-  import { PHONE } from '../lib/useMedia.ts'
-  // Fill the headline with a photo of the same wall painted green, lined up so the real light falls across the letters.
-  const hero = document.getElementById('hero')!, h1 = document.getElementById('h1')!, phone = matchMedia(PHONE)
-  function fit() { // offsets, not boxes on screen: the wall may already have moved with the camera
-    const copy = h1.offsetParent as HTMLElement
-    for (const [k, v] of [['--ww', hero.offsetWidth], ['--wh', hero.offsetHeight], ['--px', -copy.offsetLeft - h1.offsetLeft], ['--py', -copy.offsetTop - h1.offsetTop]] as const) h1.style.setProperty(k, `${v}px`)
-  }
-  function paint() {
-    const im = new Image(), small = phone.matches, src = `/img/${small ? 'p' : ''}paint_green.avif`
-    im.onload = () => {
-      if (small !== phone.matches) return // the screen changed while this was loading; the other picture is on its way
-      h1.style.backgroundImage = `url(${src})`; fit(); document.body.classList.add('painted')
-    }
-    im.src = src
-  }
-  paint(); phone.addEventListener('change', paint); addEventListener('resize', fit); document.fonts.ready.then(fit)
-</script>

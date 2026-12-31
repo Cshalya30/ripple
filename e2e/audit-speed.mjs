@@ -1,6 +1,6 @@
 // Page speed on a throttled phone profile (4x CPU slowdown, 1.6 Mbps down, 150 ms latency): FCP, LCP, CLS, transferred bytes.
 // Usage: RIPPLE_URL=http://localhost:8769 node audit-speed.mjs <outDir>.  Lighthouse itself was not available, so these are the same metrics read from the browser.
-import { launchBrowser } from './browser.mjs'
+import { launchBrowser, openSample } from './browser.mjs'
 import fs from 'node:fs'
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
 const OUT = process.argv[2] || 'audit-out'
@@ -21,17 +21,17 @@ const measure = async (path, label) => {
   let bytes = 0
   page.removeAllListeners('requestfinished')
   page.on('requestfinished', async (rq) => { try { const z = await rq.sizes(); bytes += z.responseBodySize + z.responseHeadersSize } catch {} })
-  await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' })
+  await page.goto(`${BASE}${path}`, { waitUntil: 'load' }); await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(1500)
   const m = await page.evaluate(() => ({ ...window.__m, fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime || 0 }))
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
   return { page: label, path, fcp_ms: Math.round(m.fcp), lcp_ms: Math.round(m.lcp), cls: Number(m.cls.toFixed(4)), transferred_kb_on_the_wire: Math.round(bytes / 1024) }
 }
-const rows = [await measure('/login', 'Login (not signed in)')]
+const rows = [await measure('/', 'The first address: the website when it is served here'), await measure('/login', 'Login (not signed in)')]
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
-await page.goto(`${BASE}/login`); await page.getByRole('button', { name: /Open demo business/ }).click(); await page.waitForSelector('text=Do today', { timeout: 20000 })
+await openSample(ctx, BASE)
 rows.push(await measure('/app/today', 'Today (signed in, cold cache)'))
-rows.push(await measure('/app/khata', 'Khata (signed in, cold cache)'))
+rows.push(await measure('/app/khata', 'Money (signed in, cold cache)'))
 rows.push(await measure('/app/settings', 'Settings (signed in, cold cache)'))
 rows.push(await measure('/app/orders', 'Orders (signed in, cold cache)'))
 fs.writeFileSync(`${OUT}/page-speed.json`, JSON.stringify({ profile: '390x844 phone, 4x CPU slowdown, 1.6 Mbps, 150 ms latency, cold cache, localhost server', targets: { lcp_ms: 2500, cls: 0.1 }, rows }, null, 1))

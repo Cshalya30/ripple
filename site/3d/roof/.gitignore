@@ -1,0 +1,4 @@
+# Built by hall.sh and people.py. Too big for GitHub (over 100 MB).
+*.blend
+*.blend1
+__pycache__/

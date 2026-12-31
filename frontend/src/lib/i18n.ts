@@ -5,15 +5,15 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { kn } from './kn'
-import { pick } from './words'
+import { ASSISTANT, pick } from './words'
 
 const en = {
   nav: { today: 'Today', engine: 'Day by day', book: 'Book', khata: 'Khata', orders: 'Orders', inventory: 'Inventory', settings: 'Settings' },
   common: {
-    cashNow: 'Cash now', toReceive: 'To receive', toPay: 'To pay', runway: 'Runway', net: 'Net', days: '{{count}} days',
+    cashNow: 'Cash now', toReceive: 'To receive', toPay: 'To pay', runway: 'Your cash ahead', net: 'Net', days: '{{count}} days',
     customers: '{{count}} customers', suppliers: '{{count}} suppliers', bufferBreach: 'buffer breach {{date}}', noShortfall: 'no shortfall in {{days}} days',
     remind: 'Remind', recordPayment: 'Record payment', markPaid: 'Mark paid', received: 'Received', createPO: 'Create PO', showInEngine: 'See it day by day',
-    seeWhy: 'See why', tryFix: 'Try a fix', explain: 'Ask Ripple why', close: 'Close', cancel: 'Cancel', save: 'Save', loading: 'Loading',
+    seeWhy: 'See why', tryFix: 'Try a fix', explain: `${ASSISTANT} why`, close: 'Close', cancel: 'Cancel', save: 'Save', loading: 'Loading',
     in: 'In', out: 'Out', balance: 'Balance', date: 'Date', party: 'Party', details: 'Details', medium: 'Medium', ref: 'Ref',
   },
   today: {
@@ -76,13 +76,13 @@ const en = {
     verdictOk: 'All clear',
     verdictWatch: 'Keep an eye on it',
     verdictAct: 'Act this week',
-    riskFinance: 'Risk & Finance: {{word}}.',
+    riskFinance: 'What could go wrong: {{word}}.',
     openRiskAria: 'Open Risk and Finance',
     dayOf: 'Day {{day}} of {{total}}',
   },
   bookPage: {
     tabLedger: 'Ledger',
-    tabRisk: 'Risk & Finance',
+    tabRisk: 'What could go wrong',
     netToday: 'Net today {{amount}}',
     window: 'Window',
     viewChart: 'View as chart',
@@ -92,8 +92,8 @@ const en = {
     riskUnavailable: 'Risk is not available right now. The plan above still stands.',
     riskRecalculating: 'Risk is being recalculated…',
     riskInsufficient: 'Not enough payment history to estimate risk ({{payments}} payments; 20 needed). Showing the plan only.',
-    chanceShortfall: 'Chance of a shortfall',
-    openRisk: 'Open Risk & Finance',
+    chanceShortfall: 'Chance of a short day',
+    openRisk: 'See what could go wrong',
     whyEmpty: 'Nothing dips below your buffer in the forecast.',
     fixesEmpty: 'Nothing to fix: the forecast stays above your buffer.',
     colOption: 'Option',

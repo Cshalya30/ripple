@@ -143,6 +143,11 @@ export function longDate(iso: string | null | undefined): string {
 }
 
 /** January 2027, from 2027-01 */
+/** "2027-05" to "May". */
+export function shortMonth(period: string): string {
+  return MONTHS[lang][Number(period.slice(5, 7)) - 1]
+}
+
 export function longMonth(period: string): string {
   const [year, month] = period.split('-').map(Number)
   return `${LONG_MONTHS[lang][month - 1]} ${year}`
@@ -150,6 +155,11 @@ export function longMonth(period: string): string {
 
 export function weekday(iso: string): string {
   return WEEKDAYS[lang][parseISO(iso).getUTCDay()]
+}
+
+/** Monday */
+export function weekdayLong(iso: string): string {
+  return LONG_WEEKDAYS[lang][parseISO(iso).getUTCDay()]
 }
 
 /** 20:14:07 from an ISO timestamp, in local time */

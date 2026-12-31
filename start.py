@@ -69,7 +69,8 @@ def build(folder: Path, name: str, entry: Path) -> None:
         say(f"Installing the packages for the {name} (first run only)...")
         subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=folder, env=dict(os.environ, ASTRO_TELEMETRY_DISABLED="1"), check=True)
     say(f"Building the {name}...")
-    subprocess.run([npm, "run", "build", "--silent"], cwd=folder, env=dict(os.environ, ASTRO_TELEMETRY_DISABLED="1"), check=True)
+    # The website links to the app at /app on its own address, here and in the Docker image.
+    subprocess.run([npm, "run", "build", "--silent"], cwd=folder, env=dict(os.environ, ASTRO_TELEMETRY_DISABLED="1", PUBLIC_APP_URL="/app"), check=True)
 
 
 def free_port(first: int) -> int:
@@ -87,6 +88,28 @@ class Site(http.server.ThreadingHTTPServer):
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    app_url = ""
+
+    def do_GET(self) -> None:
+        if self.app_url and self.path.split("?")[0].rstrip("/") == "/app":  # on a laptop the app has its own port
+            self.send_response(302)
+            self.send_header("Location", self.app_url)
+            self.end_headers()
+            return
+        super().do_GET()
+
+    def send_error(self, code, message=None, explain=None) -> None:
+        page = SITE / "dist" / "404.html"
+        if code != 404 or not page.is_file():
+            return super().send_error(code, message, explain)
+        body = page.read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     def log_message(self, *args) -> None:
         pass
 
@@ -120,8 +143,9 @@ def main() -> int:
     app = subprocess.Popen([str(PYTHON), "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"], cwd=ROOT, env=env)
     site_port = free_port(port + 1)
     site = Site(("127.0.0.1", site_port), functools.partial(Quiet, directory=str(SITE / "dist")))
-    threading.Thread(target=site.serve_forever, daemon=True).start()
     app_url, site_url = f"http://localhost:{port}/app", f"http://localhost:{site_port}"
+    Quiet.app_url = app_url
+    threading.Thread(target=site.serve_forever, daemon=True).start()
     try:
         ready = answers(f"http://127.0.0.1:{port}/api/health", 60) and answers(f"http://127.0.0.1:{site_port}/", 10)
         if not ready:

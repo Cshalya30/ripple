@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Place } from './Place'
 
 interface Props {
   children: ReactNode
@@ -31,9 +32,8 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <div className="page" role="alert">
-        <h1 className="h1">This screen hit a problem</h1>
-        <p className="muted" style={{ maxWidth: '60ch' }}>
+      <Place narrow title="This screen hit a problem"><div role="alert">
+        <p className="lead">
           Nothing in your books was changed. You can try the screen again, reload the page, or go back to the start.
         </p>
         <div className="row" style={{ gap: 8, marginTop: 12 }}>
@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <button className="btn btn-secondary" onClick={() => window.location.reload()}>Reload the page</button>
           <a className="btn btn-quiet" href={this.props.home ?? '/app/today'}>Go to {this.props.home === '/app/orders' ? 'Orders' : 'Today'}</a>
         </div>
-      </div>
+      </div></Place>
     )
   }
 }

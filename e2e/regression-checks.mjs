@@ -1,3 +1,4 @@
+// OLD: written for the yarn demo. It presses "Open demo business", which no longer exists, so it does not run. Use proof.mjs and audit-*.mjs.
 // Regression checks (Playwright). Each check records PASS or FAIL with the reason; the script exits 1 if any FAIL.
 // One private sandbox business is created and its sign-in reused, so the demo-creation rate limit (6 a minute) is never hit.
 // Usage: RIPPLE_URL=http://localhost:8766 node regression-checks.mjs [outDir]

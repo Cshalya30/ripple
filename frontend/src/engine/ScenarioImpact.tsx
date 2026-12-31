@@ -104,7 +104,7 @@ export function ScenarioImpact({ baseline }: { baseline: RunPayload }) {
               verdict={verdictOf(shortBefore ? shortBefore.day : Infinity, shortAfter ? shortAfter.day : Infinity, true)} />
             <Card title="Late orders" before={lateBefore} after={lateAfter} verdict={verdictOf(lateBefore, lateAfter, false)} />
             <Card title="Payments missed" before={missedBefore} after={missedAfter} verdict={verdictOf(missedBefore, missedAfter, false)} />
-            <Card title="Shortfall chance, 30 days" before={riskBefore !== null ? percent(riskBefore) : '·'}
+            <Card title="Chance of a short day, 30 days" before={riskBefore !== null ? percent(riskBefore) : '·'}
               after={riskAfter !== null ? percent(riskAfter) : chance && (chance.status === 'COMPUTING' || chance.status === 'MISSING') ? 'working…' : '·'}
               verdict={riskBefore !== null && riskAfter !== null && Math.abs(riskAfter - riskBefore) >= 0.025 ? verdictOf(riskBefore, riskAfter, false) : 'same'} sub={riskAfter === null ? undefined : `${chance?.n_samples ?? ''} samples`} />
           </div>

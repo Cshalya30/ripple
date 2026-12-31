@@ -7,6 +7,7 @@ import { useUI } from '../lib/store'
 import type { Me } from '../lib/types'
 import { DatasheetButton } from './DatasheetButton'
 import { Amount, Drawer, ErrorNote, Section, SkeletonRows, Status, StripCell } from './ui'
+import { ASSISTANT } from '../lib/words'
 
 export function PartyDrawer({ me }: { me: Me }) {
   const id = useUI((s) => s.drawerPartyId)
@@ -17,6 +18,8 @@ export function PartyDrawer({ me }: { me: Me }) {
   if (!id) return null
   const p = data?.party
   const customer = p?.kind === 'CUSTOMER'
+  const paid = (data?.history ?? []).filter((h) => h.direction === 'IN' && h.days_late !== null && h.status !== 'PENDING').slice(0, 7).reverse()
+  const lateOnes = paid.filter((h) => h.days_late! > 0).length
 
   return (
     <Drawer open onClose={() => ui.openParty(null)} title={p?.name ?? 'Loading'}
@@ -33,13 +36,23 @@ export function PartyDrawer({ me }: { me: Me }) {
       {isError && <ErrorNote text={errorText(error)} />}
       {p && data && (
         <>
+          {customer && paid.length > 0 && (
+            <div className="record-tiles">
+              <p className="record-say">{lateOnes ? <><b>{lateOnes} of the last {paid.length}</b> paid late</> : <><b>All of the last {paid.length}</b> paid on time</>}</p>
+              <div className="tiles">
+                {paid.map((h) => <div key={h.id} className={`tile${h.days_late! > 0 ? '' : ' ok'}`}><span>{shortDate(h.date)}</span><i>{h.days_late! > 0 ? `+${h.days_late}` : '0'}</i></div>)}
+                {data.open_items[0] && <div className="tile next"><span>{shortDate(data.open_items[0].due_date)}</span><i>?</i></div>}
+              </div>
+              <p className="small muted">The date each bill was paid, and the days after it was due.{data.open_items[0] && ' The last tile is the next bill due.'}</p>
+            </div>
+          )}
           <div className="strip compact">
             <StripCell label="Billed">{rupees(data.billed_paise)}</StripCell>
             <StripCell label="Outstanding"><Amount paise={p.outstanding_paise} direction={customer ? 'IN' : 'OUT'} sign={false} /></StripCell>
             {customer ? (
               <>
                 <StripCell label="On time">{p.n_payments ? percent(p.on_time_share) : '·'}</StripCell>
-                <StripCell label="Pays">{p.avg_delay_days === null || p.avg_delay_days === undefined ? '·' : `${p.avg_delay_days > 0 ? '+' : ''}${p.avg_delay_days} days`}</StripCell>
+                <StripCell label="Pays, average">{p.avg_delay_days === null || p.avg_delay_days === undefined ? '·' : `${p.avg_delay_days > 0 ? '+' : ''}${p.avg_delay_days} days`}</StripCell>
               </>
             ) : (
               <>
@@ -51,7 +64,7 @@ export function PartyDrawer({ me }: { me: Me }) {
           {customer && (
             <p className="small muted" style={{ marginTop: 10 }}>
               {p.n_payments
-                ? <>Usually pays {signed(p.p50_days)} days from the due date; 1 time in 10 it is {signed(p.p90_days)} days or later. Worked out from {p.n_payments} payments and all customers' history.</>
+                ? <>The forecast uses this buyer's own average. 1 time in 10 the money comes {signed(p.p90_days)} days or later. Worked out from {p.n_payments} payments.</>
                 : <>No payment history. The average of your other customers is used: {signed(p.p50_days)} days from the due date, and 1 time in 10 {signed(p.p90_days)} days or later.</>}
             </p>
           )}
@@ -64,9 +77,9 @@ export function PartyDrawer({ me }: { me: Me }) {
           <Section title="Open items">
             {data.open_items.length === 0 && <p className="small muted">Nothing open.</p>}
             {data.open_items.map((item) => (
-              <div className="list-row" key={item.id}>
+              <div className="list-row open-item" key={item.id}>
                 <div className="grow">
-                  <div className="mono small">{item.number}</div>
+                  <div>{item.number}</div>
                   <span className="sub">{item.description}</span>
                 </div>
                 <div className="right">
@@ -128,7 +141,7 @@ export function PartyDrawer({ me }: { me: Me }) {
 
           <div className="row-wrap" style={{ marginTop: 24 }}>
             {isFinance(me.user.role) && <DatasheetButton target={{ kind: 'party', id: p.id, name: p.name }} label={`Download ${customer ? 'customer' : 'supplier'} datasheet (CSV)`} className="btn btn-primary" />}
-            <button className="btn btn-secondary" onClick={() => { ui.askMunim(`Tell me about ${p.name}`, { party_id: p.id }); ui.openParty(null) }}>Ask Ripple about {p.name.split(' ')[0]}</button>
+            <button className="btn btn-secondary" onClick={() => { ui.askMunim(`Tell me about ${p.name}`, { party_id: p.id }); ui.openParty(null) }}>{ASSISTANT} about {p.name.split(' ')[0]}</button>
           </div>
         </>
       )}

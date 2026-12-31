@@ -1,0 +1,17 @@
+---
+import Logo from './Logo.astro'
+import { APP } from '../config.ts'
+interface Props { away?: boolean }
+const { away = false } = Astro.props, at = away ? '/' : ''
+const links = [['how', 'How it works'], ['records', 'Your records'], ['message', 'Morning message'], ['bank', 'The bank']]
+---
+<header class="bar"><nav aria-label="Main"><Logo home={away ? '/' : '#main'} />{links.map(([id, name]) => <a class="x" href={`${at}#${id}`}>{name}</a>)}<a class="x" href="/everything">Everything it does</a>
+  <details class="menu"><summary aria-label="Menu"><i></i></summary><div>{links.map(([id, name]) => <a href={`${at}#${id}`}>{name}</a>)}<a href="/everything">Everything it does</a></div></details>
+  {APP ? <a class="btn small" href={APP}>Open the app</a> : <a class="btn small" href={`${at}#how`}>Try it</a>}</nav></header>
+<script>
+  // the small-screen menu closes when a place is picked, on Escape, and on a tap outside it
+  const menu = document.querySelector<HTMLDetailsElement>('.bar .menu')!
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus() } })
+  addEventListener('pointerdown', (e) => { if (!menu.contains(e.target as Node)) menu.open = false })
+</script>

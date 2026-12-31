@@ -22,7 +22,7 @@ export function Decisions({ stock }: { stock: StockSeries[] }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div className="row-wrap" style={{ padding: '10px 14px', borderBottom: '1px solid var(--rule)', gap: 16 }}>
-        <strong className="mono">DAY {ui.day} · {data ? dayDate(data.date) : ''}</strong>
+        <strong className="mono">{data ? dayDate(data.date) : ''}</strong>
         {data && <span className="small">Opening cash <span className="amt">{rupees(data.opening_cash_paise)}</span> → closing <span className="amt">{rupees(data.closing_cash_paise)}</span></span>}
         {data && data.net_paise < 0 && <Status tone="out">Net position {rupees(data.net_paise)}</Status>}
         <span className="spacer" />
@@ -79,7 +79,6 @@ function Row({ row, stock, onSelect, selected }: { row: DecisionRow; stock: Stoc
           {reason.code === 'INSUFFICIENT_INVENTORY' && <span className="mono"> · {qty(reason.details.material_id, reason.details.required_quantity, stock)} needed · {qty(reason.details.material_id, reason.details.available_quantity, stock)} free</span>}
         </div>
       ))}
-      <div className="dec-key" style={{ paddingLeft: 26 }}>key {row.sort_key.slice(1, 4).map((k) => k ?? '·').join(' · ')} · {row.event_id}</div>
     </button>
   )
 }

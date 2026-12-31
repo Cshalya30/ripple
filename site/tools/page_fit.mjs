@@ -1,0 +1,8 @@
+// The still version of each page at four sizes: a full picture, and anything cut off or wider than the screen. node page_fit.mjs <url> <out>
+import { chromium } from 'playwright-core'
+const b = await chromium.launch({ channel: 'chrome' }), [url, out] = process.argv.slice(2)
+await Promise.all([[1440, 900], [1366, 640], [390, 844], [320, 640]].map(async ([w, h]) => { const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })).newPage()
+  for (const u of ['', 'everything']) { await p.goto(url + u, { waitUntil: 'load' }); await p.addStyleTag({ content: '.bar{position:absolute!important}' }); await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } scrollTo(0, 0) }); await p.waitForTimeout(500)
+    const r = await p.evaluate(() => { const cut = []; document.querySelectorAll('button,a,b,span,p,small,h1,h2,h3,dt,dd,td,th,li').forEach((e) => { if (!e.offsetWidth) return; const c = getComputedStyle(e); if (c.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1 && !e.closest('.sr,.skip')) cut.push('cut ' + e.textContent.trim().slice(0, 40)); const q = e.getBoundingClientRect(); if (q.right > innerWidth + 1 && !e.closest('[aria-hidden],.map')) cut.push('over ' + e.textContent.trim().slice(0, 30)) }); return [document.documentElement.scrollWidth - innerWidth, document.fonts.check('500 40px "Google Sans"'), cut.slice(0, 6), getComputedStyle(document.querySelector('h1')).fontSize] })
+    console.log(w, u || 'home', JSON.stringify(r)); await p.screenshot({ path: `${out}/${w}-${u || 'home'}.png`, fullPage: true }) } }))
+await b.close()

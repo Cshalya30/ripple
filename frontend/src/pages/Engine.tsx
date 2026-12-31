@@ -1,12 +1,18 @@
 import { ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
 import '../styles/engine.css'
+import '../styles/engine-land.css'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { Glyph, type GlyphName } from '../components/Glyph'
+import { PlaceLoading } from '../components/Outside'
+import { Flap, Flaps, Place  } from '../components/Place'
 import { ErrorNote, Seg, SkeletonRows, Status } from '../components/ui'
 import { Decisions } from '../engine/Decisions'
 import { FlowView } from '../engine/FlowView'
 import { EventTable, Inspector } from '../engine/Inspector'
+import { ChainList } from '../engine/ChainList'
 import { NetworkView, sortParties, type SortKey } from '../engine/NetworkView'
 import { ScenarioBar } from '../engine/ScenarioBar'
 import { ScenarioImpact } from '../engine/ScenarioImpact'
@@ -21,6 +27,8 @@ const TYPE_LABEL: Record<string, string> = {
   PRODUCTION_COMPLETE: 'Completions', DELIVERY: 'Deliveries', OTHER_EXPENSE: 'Expenses', CREDIT_DRAWDOWN: 'Credit drawdown', CREDIT_REPAYMENT: 'Credit repayment',
 }
 
+const VIEWS = { network: 'f.chain', flow: 'f.days', decisions: 'f.decided' } as const
+
 export default function Engine() {
   const ui = useUI()
   const me = useMe().data
@@ -30,6 +38,15 @@ export default function Engine() {
   const [sort, setSort] = useState<SortKey>('exposure')
   const [filter, setFilter] = useState('')
   const [typeFilter, setTypeFilter] = useState<string | null>(null)
+  const { t: tr } = useTranslation()
+  const [params] = useSearchParams()
+
+  // A link can open one view, or the what-if panel.
+  useEffect(() => {
+    const view = params.get('view')
+    if (view && view in VIEWS) ui.setEngineView(view as EngineView)
+    if (params.get('what-if')) ui.setScenarioBarOpen(true)
+  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The canvas needs the width; Munim stays one keystroke (M) away.
   useEffect(() => { if (window.innerWidth < 1800) ui.setMunimOpen(false) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,21 +61,23 @@ export default function Engine() {
   const drivers = useMemo(() => Object.fromEntries((risk.data?.drivers ?? []).map((d) => [d.party_id, d.share])), [risk.data])
   const fan = risk.data?.status === 'READY' && !ui.scenario && risk.data.snapshot_hash === baseline.data?.snapshot_hash ? risk.data.fan : undefined
 
-  if (baseline.isLoading || !me) return <div className="page"><SkeletonRows rows={12} /></div>
-  if (baseline.isError || !run) return <div className="page"><ErrorNote text={`Could not load the forecast. ${errorText(baseline.error)}`} retry={() => baseline.refetch()} /></div>
+  if (baseline.isLoading || !me) return <PlaceLoading />
+  if (baseline.isError || !run) return <Place title={tr('f.days')}><ErrorNote text={`Could not load the forecast. ${errorText(baseline.error)}`} retry={() => baseline.refetch()} /></Place>
 
   const parties = network.data ? network.data.parties : []
   const q = filter.toLowerCase()
   const visibleParties = (kind: 'SUPPLIER' | 'CUSTOMER') => sortParties(parties.filter((p) => p.kind === kind && p.name.toLowerCase().includes(q)), sort, drivers)
   const types = Object.keys(TYPE_LABEL).filter((t) => run.events.some((e) => e.type === t))
-  const showInspector = !!(ui.selectedEventId || ui.selectedPartyId) || window.innerWidth >= 1280
+  const narrow = window.innerWidth <= 760
+  const showInspector = !!(ui.selectedEventId || ui.selectedPartyId)
 
   return (
-    <div className="page-wide">
-      <div className={`engine${showInspector ? '' : ' no-inspector'}`}>
+    <Place bare className="engine-place" title={tr(VIEWS[ui.engineView])}
+      flaps={<Flaps label={tr('f.days')}>{(Object.keys(VIEWS) as EngineView[]).map((v) => <Flap key={v} on={ui.engineView === v} onClick={() => ui.setEngineView(v)}>{tr(VIEWS[v])}</Flap>)}</Flaps>}>
+      <div className={`leaf engine${showInspector ? '' : ' no-inspector'}${narrow && ui.engineView === 'network' ? ' chain' : ''}`}>
         <aside className="engine-palette" aria-label="Parties and events">
           <div style={{ padding: 10 }}>
-            <input className="input" placeholder="Filter" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter parties" />
+            <input className="input" placeholder="Find a name" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter parties" />
           </div>
           {(['SUPPLIER', 'CUSTOMER'] as const).map((kind) => (
             <div key={kind}>
@@ -100,12 +119,6 @@ export default function Engine() {
         </aside>
 
         <div className="engine-bar">
-          <div className="tabs" role="tablist" style={{ margin: 0, border: 0 }}>
-            {(['network', 'flow', 'decisions'] as EngineView[]).map((v) => (
-              <button key={v} role="tab" className="tab" aria-selected={ui.engineView === v} onClick={() => ui.setEngineView(v)} style={{ textTransform: 'capitalize' }}>{v}</button>
-            ))}
-          </div>
-          <span className="spacer" />
           {ui.scenario ? (
             <>
               <span className="small truncate" style={{ maxWidth: 320 }}><span className="faint">What-if:</span> {ui.scenario.label}</span>
@@ -113,23 +126,25 @@ export default function Engine() {
               <button className="btn btn-sm btn-secondary" onClick={() => { ui.setPlaying(false); ui.setScenario(null) }}>Back to the plan</button>
             </>
           ) : (
-            <span className="small faint">Your plan</span>
+            <span className="small muted">Your plan</span>
           )}
+          <span className="spacer" />
           {ui.engineView === 'network' && (
-            <select className="select" style={{ width: 'auto', height: 28 }} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort parties">
-              <option value="exposure">Sort: exposure</option><option value="due">Sort: next due</option><option value="risk">Sort: risk share</option>
+            <select className="select" style={{ width: 'auto', minHeight: 44 }} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort parties">
+              <option value="exposure">Biggest first</option><option value="due">Next due first</option><option value="risk">Most risk first</option>
             </select>
           )}
           <button className="btn btn-sm btn-secondary" onClick={() => ui.setScenarioBarOpen(!ui.scenarioBarOpen)} aria-expanded={ui.scenarioBarOpen}>Try a what-if</button>
-          <Seg label="Display" value={ui.tableView ? 'table' : 'graph'} onChange={(v) => ui.setTableView(v === 'table')}
-            options={[{ value: 'graph', label: 'Graph' }, { value: 'table', label: 'Table' }]} />
+          {!(narrow && ui.engineView === 'network') && ui.engineView !== 'decisions' && <Seg label="Display" value={ui.tableView ? 'table' : 'graph'} onChange={(v) => ui.setTableView(v === 'table')}
+            options={[{ value: 'graph', label: 'Graph' }, { value: 'table', label: 'Table' }]} />}
         </div>
 
-        <div className="engine-canvas" style={{ display: 'flex', flexDirection: 'column' }}>
+        <div className={`engine-canvas${ui.engineView === 'network' && (narrow || !ui.tableView) ? ' land' : ''}`} style={{ display: 'flex', flexDirection: 'column' }}>
           {ui.scenarioBarOpen && <ScenarioBar run={baseline.data!} facilities={baseline.data!.facilities ?? []} />}
           {ui.scenario && baseline.data && !ui.tableView && ui.engineView !== 'network' && <ScenarioImpact baseline={baseline.data} />}
           <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
-            {ui.tableView && ui.engineView !== 'decisions' ? <EventTable run={run} />
+            {ui.engineView === 'network' && narrow ? (network.data ? <ChainList network={network.data} run={baseline.data!} sort={sort} drivers={drivers} businessName={me.business.name} /> : <SkeletonRows />)
+              : ui.tableView && ui.engineView !== 'decisions' ? <EventTable run={run} />
               : ui.engineView === 'network' ? (
                 network.data ? <ReactFlowProvider><NetworkView network={network.data} run={baseline.data!} sort={sort} drivers={drivers} businessName={me.business.name} /></ReactFlowProvider>
                   : network.isError ? <div className="page"><ErrorNote text={errorText(network.error)} /></div> : <div className="page"><SkeletonRows /></div>
@@ -141,7 +156,7 @@ export default function Engine() {
 
         {showInspector && (
           <aside className="engine-inspector" aria-label="Inspector">
-            {(ui.selectedEventId || ui.selectedPartyId) && window.innerWidth < 1280 && (
+            {(ui.selectedEventId || ui.selectedPartyId) && (
               <button className="icon-btn" style={{ float: 'right' }} aria-label="Close inspector" onClick={() => { ui.selectEvent(null) }}><Glyph name="CROSS" /></button>
             )}
             <Inspector run={run} network={network.data} drivers={drivers} />
@@ -152,6 +167,6 @@ export default function Engine() {
           <Timeline run={run} fan={fan} baseline={ui.scenario ? baseline.data : null} />
         </div>
       </div>
-    </div>
+    </Place>
   )
 }

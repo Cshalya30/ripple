@@ -4,7 +4,7 @@
 
 # Ripple
 
-**A Tally export goes in. Ripple shows the day the bank limit breaks, gives three ways out (Cash, Chase, Hold), and drafts the CA's stock statement with drawing power.**
+**Ripple reads the records a factory already keeps, shows the day the bank limit breaks, and gives three ways out: Chase, Cash or Hold. A separate 12-month plan gets the numbers ready before asking the bank.**
 
 To run it on a laptop: `python start.py`. To show it to somebody: [START_HERE.md](START_HERE.md). To put it online: [Put it online](#put-it-online).
 
@@ -27,16 +27,16 @@ a shortfall is, using each customer's own payment history.
 
 ## See it
 
-<img src="docs/assets/screens/readme-website.jpg" alt="The website: One late payment can stop your factory. Enamel signs hang on a painted factory wall">
+<img src="docs/assets/screens/readme-website.jpg" alt="The website: One late payment can stop your factory. A sunny valley with a highway, a factory and wind turbines">
 
 <table>
 <tr>
 <td width="50%"><b>Scroll, and the cash line crosses the limit</b><br><img src="docs/assets/screens/readme-film.jpg" alt="The website's film: on Monday 18 January the steel is bought and the account is 1,39,550 rupees over the limit"></td>
-<td width="50%"><b>The app: three ways out</b><br><img src="docs/assets/screens/readme-today.jpg" alt="Today in the app: Cash, Chase and Hold"></td>
+<td width="50%"><b>The app: three ways out</b><br><img src="docs/assets/screens/readme-today.jpg" alt="Today in the app: the short day, with Chase, Cash and Hold"></td>
 </tr>
 <tr>
-<td width="50%"><b>One message at 6:58 AM</b><br><img src="docs/assets/screens/readme-message.jpg" alt="The morning message on a phone, beside a chart on a clipboard"></td>
-<td width="50%"><b>Bank limit and drawing power</b><br><img src="docs/assets/screens/readme-bank.jpg" alt="Bank and CA in the app"></td>
+<td width="50%"><b>One message at 6:58 AM</b><br><img src="docs/assets/screens/readme-message.jpg" alt="The morning message, beside a chart of the bank limit"></td>
+<td width="50%"><b>Ready to ask the bank</b><br><img src="docs/assets/screens/readme-bank.jpg" alt="Ready to ask the bank, in the app"></td>
 </tr>
 </table>
 
@@ -83,14 +83,16 @@ All of this is built and covered by tests, except where marked experimental.
 
 | Screen | What it does |
 | --- | --- |
-| **Today** (with a bank limit) | One line, "On Monday 18 January you will be ₹1,39,550 over your bank limit", then the three answers and the next seven days. |
-| **Bank and CA** | Limit, drawing power, room left each day, and the monthly stock statement: editable, "Draft for CA review", Excel and PDF. |
-| **Tally export** | Reads Bills Receivable, Bills Payable and Stock Summary (Excel or XML), previews first, and lists every row it did not understand. Not yet tested on a real factory's file. |
+| **Today** (with a bank limit) | One screen: how much of the limit is used, the short day ("Short on Monday", ₹1,39,550 over), the next 14 days, and Chase, Cash or Hold. |
+| **Ready to ask the bank** | A separate plan for the next 12 months with the owner's own guesses, and a two-page PDF. Not a loan offer; no bank has checked it. |
+| **Bank** | Limit, drawing power, room left each day, and the monthly stock statement: editable, "Draft for CA review", Excel and PDF. |
+| **Bring your records** | A Tally export or an Excel sheet. PDF bills and other billing software are being built. From Tally it reads Bills Receivable, Bills Payable and Stock Summary (Excel or XML), previews first, and lists every row it did not understand. Not yet tested on a real factory's file. |
 | **Morning message** | Written at a set time (6:58 AM by default) in English, Kannada and Hindi. A person presses send. |
-| **CA desk** | A CA sees only the clients who added them, with warnings for old statements and use above drawing power. |
+| **Everything** | All 39 features on one screen, each two taps or fewer from Today. |
+| **CA view** *(not offered on the sign-in page)* | A CA who was added by a client sees that client's stock statement and warnings. |
 | **Today** | Also: cash, to receive, to pay, and a "Do today" list. The buyer to chase for the limit comes first; bills that are overdue but not enough on their own are marked so. |
-| **Day by day** *(under Advanced)* | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline; *Decisions* shows why each thing happened or waited on each day. A what-if bar shows the difference. |
-| **The next 90 days** *(under Advanced)* | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. Fixes that keep the account inside the limit are listed first; the rest sit under "Helps, but not enough". |
+| **Day by day** | The simulation made visible. *Network* shows who owes what; *Flow* is every order and payment on a timeline; *Decisions* shows why each thing happened or waited on each day. A what-if bar shows the difference. |
+| **The next 90 days** | *Position* (the runway chart, why the dip happens, ways to fix it), *Risk & Finance* (the Monte Carlo result, drivers, flagged entries, "if I pay this"), *Ledger*. Fixes that keep the account inside the limit are listed first; the rest sit under "Helps, but not enough". |
 | **Khata** | Customers and suppliers with exposure, payment history, 45-day MSME clock and a party drawer. **Remind** opens a reminder in English, Tamil or Hindi with an Open in WhatsApp link; **Record payment**; CSV import. |
 | **Orders** | Sales and purchase orders through their stages, and **"Can I take this order?"**: add a hypothetical order and re-run the engine. |
 | **Inventory** | Materials, products, recipes (bill of materials with wastage), stock movements and what is short for confirmed orders. |
@@ -440,10 +442,10 @@ The first build takes several minutes. HTTPS is set up by itself.
 **4. Check it** at `https://ripple-demo.centralindia.cloudapp.azure.com`:
 
 - `/api/health` says `{"status":"ok"}`
-- `/` shows the factory wall, and it moves as you scroll
-- `/app`, then **Open the sample factory**, says "On Monday 18 January you will be ₹1,39,550 over your bank limit."
+- `/` shows the valley and "One late payment can stop your factory."
+- `/app`, then **Open the sample factory**, says "₹1,39,550 short on Monday 18 January, over your bank limit"
 
-The website has no link to the app yet, so share the `/app` address too.
+"Open the app" on the website opens `/app`.
 
 | To | Run |
 | --- | --- |
@@ -472,7 +474,7 @@ lawyer. Read [Known issues](docs/KNOWN_ISSUES.md) first.
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest tests -q                 # backend: 238 passed, 1 skipped (about 9 minutes)
-cd frontend && npm ci && npm run build && npm test   # tsc -b type check, then 92 vitest tests
+cd frontend && npm ci && npm run build && npm test   # tsc -b type check, then 130 vitest tests
 ```
 
 The backend suite covers the engine (fixtures and independent arithmetic checks), the API and role redaction, input fuzzing of
@@ -481,7 +483,7 @@ CSV import and the live Groq extractor. Browser journeys live in `e2e/`:
 
 ```bash
 cd e2e && npm ci
-RIPPLE_URL=http://127.0.0.1:8000 BROWSER_PATH=/path/to/chrome node smoke.mjs ../docs/assets/screens
+RIPPLE_URL=http://127.0.0.1:8000 BROWSER_PATH=/path/to/chrome node proof.mjs ./out
 ```
 
 `BROWSER_PATH` is optional if Playwright's Chromium is installed (`npx playwright-core install chromium`).
@@ -496,7 +498,7 @@ N = 200 and the per-customer driver runs (M = 30) took about 5 s.
 backend/app/        api/ core/ records/ snapshot/ simulation/ services/ intake/ voice/ main.py
 frontend/           React app (src/pages, src/engine, src/guard, src/components, src/lib)
 tests/              pytest suite (support.py sets the test environment)
-e2e/                Playwright scripts (smoke, regression, audits)
+e2e/                Playwright scripts (proof.mjs, audit-*.mjs)
 fixtures/           simulation fixtures and examples
 scripts/            bench_engine.py, gen_docs.py, bolna_setup.py, replay_webhook.py
 bolna/              agent prompt and extraction schema for Ripple Voice

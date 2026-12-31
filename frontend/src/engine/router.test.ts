@@ -19,8 +19,8 @@ describe('routeLink', () => {
 
   it('steps around a box that sits in the way on the same row', () => {
     const a = nodeRect('a', 0, 100)
-    const wall = nodeRect('wall', 200, 100)
-    const b = nodeRect('b', 500, 100)
+    const wall = nodeRect('wall', NODE_W + 48, 100)
+    const b = nodeRect('b', 2 * NODE_W + 196, 100)
     const route = routeLink(a, b, [a, wall, b])
     expect(route.length).toBeGreaterThan(2)
     expect(crossesBox(route, wall)).toBe(false)
@@ -31,8 +31,8 @@ describe('routeLink', () => {
     const b = nodeRect('b', 400, 300)
     const route = routeLink(a, b, [a, b])
     expect(route.length).toBe(4)
-    expect(route[0]).toEqual([NODE_W, 126])
-    expect(route.at(-1)).toEqual([400, 326])
+    expect(route[0]).toEqual([NODE_W, 100 + NODE_H / 2])
+    expect(route.at(-1)).toEqual([400, 300 + NODE_H / 2])
     expect(route[1][0]).toBe(route[2][0]) // one vertical piece
     expect(route[1][0]).toBeGreaterThan(NODE_W)
     expect(route[1][0]).toBeLessThan(400)
@@ -50,8 +50,8 @@ describe('routeLink', () => {
     const a = nodeRect('a', 300, 100)
     const b = nodeRect('b', 320, 300)
     const route = routeLink(a, b, [a, b])
-    expect(route[0]).toEqual([300 + NODE_W, 126])
-    expect(route.at(-1)).toEqual([320, 326])
+    expect(route[0]).toEqual([300 + NODE_W, 100 + NODE_H / 2])
+    expect(route.at(-1)).toEqual([320, 300 + NODE_H / 2])
     expect(route.length).toBeGreaterThanOrEqual(5)
     expect(crossesBox(route, a)).toBe(false)
     expect(crossesBox(route, b)).toBe(false)

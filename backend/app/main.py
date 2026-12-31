@@ -306,7 +306,7 @@ async def api_not_found(rest: str):
 NEWLINE = chr(10)
 PUBLIC_PAGES = ("login", "privacy", "terms")  # the only pages a search engine should know about
 KNOWN_PAGES = {"", "login", "setup", "privacy", "terms"}
-APP_SCREENS = {"today", "engine", "book", "khata", "orders", "inventory", "bank", "ask", "clients", "import", "settings"}
+APP_SCREENS = {"today", "engine", "book", "khata", "orders", "inventory", "bank", "ask", "everything", "clients", "import", "settings"}
 
 
 def _public_base(request: Request) -> str:
@@ -327,7 +327,7 @@ async def robots(request: Request):
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap(request: Request):
     base = _public_base(request)
-    urls = "".join(f"<url><loc>{base}/{page}</loc></url>" for page in (("",) if SITE_DIST else ()) + PUBLIC_PAGES)
+    urls = "".join(f"<url><loc>{base}/{page}</loc></url>" for page in (("", "everything") if SITE_DIST else ()) + PUBLIC_PAGES)
     body = NEWLINE.join(['<?xml version="1.0" encoding="UTF-8"?>', f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', ""])
     return Response(body, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
@@ -342,9 +342,12 @@ def _page_status(path: str) -> int:
     return 404
 
 
-def _site_page() -> HTMLResponse:
-    """The website's page. Its few inline scripts are allowed by their hash, so no other inline script can run."""
-    html = (SITE_DIST / "index.html").read_text(encoding="utf-8")
+def _site_page(page: str = "") -> HTMLResponse | None:
+    """One of the website's pages: the home page, or a folder with its own index.html. Its few inline scripts are allowed by their hash, so no other inline script can run."""
+    file = (SITE_DIST / page / "index.html").resolve()
+    if not file.is_file() or not file.is_relative_to(SITE_DIST.resolve()):
+        return None
+    html = file.read_text(encoding="utf-8")
     hashes = {base64.b64encode(hashlib.sha256(code.encode()).digest()).decode() for code in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)}
     scripts = "".join(f" 'sha256-{h}'" for h in sorted(hashes))
     return HTMLResponse(html, headers={"Cache-Control": "no-cache", "Content-Security-Policy": CSP.format(scripts=scripts)})
@@ -361,8 +364,8 @@ def _site_file(path: str) -> FileResponse | None:
 @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
 async def spa(path: str, request: Request):
     if SITE_DIST and (SITE_DIST / "index.html").is_file():
-        if not path:
-            return _site_page()
+        if (page := _site_page(path)) is not None:
+            return page
         if (found := _site_file(path)) is not None:
             return found
     if not DIST.exists():

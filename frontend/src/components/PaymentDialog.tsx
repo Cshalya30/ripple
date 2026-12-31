@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, errorText } from '../lib/api'
-import { rupees } from '../lib/format'
+import { dayDate, rupees, shortDate } from '../lib/format'
 import { useMe, useParties, useParty, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import { parseMoney } from '../lib/validate'
@@ -64,7 +64,7 @@ export function PaymentDialog() {
       const s = result.summary
       toast(medium === 'CHEQUE'
         ? `Cheque recorded as pending. It counts as cash once you mark it cleared.`
-        : `Payment recorded. Forecast recalculated: ${s.first_shortfall ? `first shortfall ${s.first_shortfall.date}` : 'no shortfall in the forecast'}.`)
+        : `Payment recorded. Forecast recalculated: ${s.first_shortfall ? `first short day ${shortDate(s.first_shortfall.date)}` : 'no short day ahead'}.`)
       close(null)
     } catch {
       /* shown below */
@@ -77,7 +77,7 @@ export function PaymentDialog() {
     <Dialog open onClose={() => close(null)} title="Record payment" description="Saving recalculates the forecast. Cheques stay out of cash until marked cleared.">
       <div className="form-grid">
         <label className="field" style={{ gridColumn: '1 / -1' }}>
-          <span className="field-label">Party</span>
+          <span className="field-label">Buyer or supplier</span>
           <select className="select" value={partyId} onChange={(e) => { setPartyId(e.target.value); setInvoiceId(''); setAmount('') }}>
             <option value="">Choose a customer or supplier</option>
             <optgroup label="Customers (money in)">{customers.data?.parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
@@ -93,7 +93,7 @@ export function PaymentDialog() {
               if (it) setAmount(String(it.amount_paise / 100))
             }}>
               <option value="">No specific bill</option>
-              {party.data.open_items.map((i) => <option key={i.id} value={i.id}>{i.number} · {rupees(i.amount_paise)} outstanding · due {i.due_date}</option>)}
+              {party.data.open_items.map((i) => <option key={i.id} value={i.id}>{i.number} · {rupees(i.amount_paise)} outstanding · due {shortDate(i.due_date)}</option>)}
             </select>
           </label>
         )}
@@ -106,15 +106,16 @@ export function PaymentDialog() {
         <label className="field">
           <span className="field-label">Date</span>
           <input className="input mono" type="date" value={date} max={me?.today} onChange={(e) => setDate(e.target.value)} />
+          {date && <span className="field-hint">{dayDate(date)}</span>}
         </label>
         <label className="field">
-          <span className="field-label">Medium</span>
+          <span className="field-label">Paid by</span>
           <select className="select" value={medium} onChange={(e) => setMedium(e.target.value as (typeof MEDIUMS)[number])}>
             {MEDIUMS.map((m) => <option key={m} value={m}>{m === 'CASH' ? 'Cash' : m === 'CHEQUE' ? 'Cheque' : m}</option>)}
           </select>
         </label>
         <label className="field">
-          <span className="field-label">{medium === 'CHEQUE' ? 'Cheque number' : 'UTR or reference'}</span>
+          <span className="field-label">{medium === 'CHEQUE' ? 'Cheque number' : 'Reference number (UTR)'}</span>
           <input className="input mono" value={reference} maxLength={60} onChange={(e) => setReference(e.target.value)} />
         </label>
       </div>

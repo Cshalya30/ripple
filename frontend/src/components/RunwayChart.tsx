@@ -15,7 +15,7 @@ function useWidth<T extends HTMLElement>() {
 }
 
 /** Net position with the risk fan behind it. */
-export function RunwayChart({ series, fan, buffer, window, height = 240, compare }: {
+export function RunwayChart({ series, fan, buffer, window, height = 330, compare }: {
   series: SeriesPoint[]
   fan?: Risk['fan']
   buffer: number
@@ -27,7 +27,7 @@ export function RunwayChart({ series, fan, buffer, window, height = 240, compare
   const [hover, setHover] = useState<number | null>(null)
   const points = series.slice(0, window)
   const band = fan?.slice(0, window)
-  const pad = { l: 64, r: 16, t: 14, b: 26 }
+  const pad = { l: 66, r: 8, t: 18, b: 32 }
   const w = width - pad.l - pad.r
   const h = height - pad.t - pad.b
 
@@ -51,14 +51,16 @@ export function RunwayChart({ series, fan, buffer, window, height = 240, compare
     : null
   const p50Path = band?.length ? line(band.map((b) => ({ day: b.day, v: b.p50_paise }))) : null
   const lowest = points.reduce((a, b) => (b.net_paise < a.net_paise ? b : a), points[0])
-  const ticks = 4
-  const yTicks = Array.from({ length: ticks + 1 }, (_, i) => min + ((max - min) * i) / ticks)
+  const rough = (max - min) / 4
+  const unit = 10 ** Math.floor(Math.log10(rough))
+  const step = [1, 2, 5, 10].map((k) => k * unit).find((k) => k >= rough) ?? unit * 10
+  const yTicks = Array.from({ length: 12 }, (_, i) => (Math.ceil(min / step) + i) * step).filter((v) => v <= max)
   const xTicks = [0, Math.round((points.length - 1) / 3), Math.round(((points.length - 1) * 2) / 3), points.length - 1]
   const hovered = hover !== null ? points[hover] : null
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <svg width={width} height={height} role="img" aria-label={`Net position over ${window} days. Lowest ${rupees(lowest.net_paise)} on ${dayDate(lowest.date)}.`}
+      <svg width={width} height={height} role="img" aria-label={`Cash after dues over ${window} days. Lowest ${rupees(lowest.net_paise)} on ${dayDate(lowest.date)}.`}
         onMouseMove={(e) => {
           const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect()
           const day = Math.round(((e.clientX - rect.left - pad.l) / w) * (points.length - 1))
@@ -66,42 +68,50 @@ export function RunwayChart({ series, fan, buffer, window, height = 240, compare
         }}
         onMouseLeave={() => setHover(null)}>
         <defs>
+          <pattern id="cash-fill" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".95" fill="var(--fill-dot)" /></pattern>
+          <pattern id="cash-bad" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="var(--bad-wash)" /><circle cx="1.5" cy="1.5" r="1.25" fill="var(--bad-dot)" /></pattern>
+          <clipPath id="above-zero"><rect x={pad.l} y={0} width={w} height={Math.max(0, y(0))} /></clipPath>
           <clipPath id="below-zero"><rect x={pad.l} y={y(0)} width={w} height={Math.max(0, pad.t + h - y(0))} /></clipPath>
         </defs>
-        {y(0) < pad.t + h && <rect x={pad.l} y={y(0)} width={w} height={pad.t + h - y(0)} fill="var(--out-wash)" />}
+        
         {yTicks.map((v, i) => (
-          <text key={i} x={pad.l - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" fill="var(--text-3)">{compact(v)}</text>
+          v !== 0 && <line key={`l${i}`} x1={pad.l} x2={pad.l + w} y1={y(v)} y2={y(v)} stroke="var(--rule)" />
+        ))}
+        {yTicks.map((v, i) => (
+          <text key={i} x={pad.l - 12} y={y(v) + 5} textAnchor="end" fontSize="14" fill="var(--text-2)">{compact(v)}</text>
         ))}
         {xTicks.map((d) => (
-          <text key={d} x={x(d)} y={height - 8} textAnchor={d === 0 ? 'start' : d === points.length - 1 ? 'end' : 'middle'} fontSize="11" fontFamily="var(--font-mono)" fill="var(--text-3)">
+          <text key={d} x={x(d)} y={height - 8} textAnchor={d === 0 ? 'start' : d === points.length - 1 ? 'end' : 'middle'} fontSize="14" fill="var(--text-2)">
             {shortDate(points[d].date)}
           </text>
         ))}
         {bandPath && <path d={bandPath} fill="var(--text)" opacity={0.1} />}
         {p50Path && <path d={p50Path} fill="none" stroke="var(--text-2)" strokeWidth={1} strokeDasharray="3 3" />}
-        <line x1={pad.l} x2={pad.l + w} y1={y(0)} y2={y(0)} stroke="var(--rule-strong)" strokeWidth={1} />
+        <line x1={pad.l} x2={pad.l + w} y1={y(0)} y2={y(0)} stroke="var(--limit)" strokeWidth={1.5} />
         {buffer > 0 && <line x1={pad.l} x2={pad.l + w} y1={y(buffer)} y2={y(buffer)} stroke="var(--haldi)" strokeWidth={1} strokeDasharray="4 4" />}
-        {buffer > 0 && <text x={pad.l + w} y={y(buffer) - 4} textAnchor="end" fontSize="11" fill="var(--haldi)">buffer {compact(buffer)}</text>}
+        {buffer > 0 && <text x={pad.l + w} y={y(buffer) - 4} textAnchor="end" fontSize="14" fill="var(--haldi)">buffer {compact(buffer)}</text>}
         {comparePath && <path d={comparePath} fill="none" stroke="var(--text-3)" strokeWidth={1.5} strokeDasharray="2 3" />}
-        <path d={netPath} fill="none" stroke="var(--text)" strokeWidth={1.5} />
-        <path d={netPath} fill="none" stroke="var(--out)" strokeWidth={1.5} clipPath="url(#below-zero)" />
+        <path d={`${netPath}L${x(points.length - 1)},${y(0)}L${x(0)},${y(0)}Z`} fill="url(#cash-fill)" clipPath="url(#above-zero)" />
+        <path d={`${netPath}L${x(points.length - 1)},${y(0)}L${x(0)},${y(0)}Z`} fill="url(#cash-bad)" clipPath="url(#below-zero)" />
+        <path d={netPath} fill="none" stroke="var(--line)" strokeWidth={1.8} strokeLinejoin="round" />
+        <path d={netPath} fill="none" stroke="var(--out)" strokeWidth={2.2} clipPath="url(#below-zero)" />
         {lowest.net_paise < buffer && (
           <g>
-            <circle cx={x(lowest.day)} cy={y(lowest.net_paise)} r={3} fill="var(--out)" />
-            <text x={Math.min(x(lowest.day) + 6, pad.l + w - 120)} y={Math.min(y(lowest.net_paise) + 16, pad.t + h - 4)} fontSize="11" fontFamily="var(--font-mono)" fill="var(--out)">
+            <circle cx={x(lowest.day)} cy={y(lowest.net_paise)} r={6} fill="var(--out)" />
+            <text x={Math.min(x(lowest.day) + 14, pad.l + w - 190)} y={Math.min(y(lowest.net_paise) + 6, pad.t + h - 4)} fontSize="15" fontWeight="500" fill="var(--out)">
               {shortDate(lowest.date)} · {rupees(lowest.net_paise)}
             </text>
           </g>
         )}
         {hovered && <line x1={x(hovered.day)} x2={x(hovered.day)} y1={pad.t} y2={pad.t + h} stroke="var(--rule-strong)" />}
-        {bandPath && <text x={pad.l + 4} y={pad.t + 10} fontSize="11" fill="var(--text-3)">shaded: 8 in 10 likely outcomes</text>}
+        {bandPath && <text x={pad.l + 4} y={pad.t + 10} fontSize="14" fill="var(--text-3)">{width < 420 ? 'Shaded: 8 in 10 likely outcomes' : 'Shaded: where 8 in 10 likely outcomes fall'}</text>}
       </svg>
       {hovered && (
-        <div className="popover small" style={{ position: 'absolute', left: Math.min(x(hovered.day) + 10, width - 230), top: 8, padding: '8px 10px', minWidth: 210, pointerEvents: 'none' }}>
-          <div className="mono">{dayDate(hovered.date)}</div>
+        <div className="chart-tip" style={{ position: 'absolute', left: Math.min(x(hovered.day) + 10, width - 230), top: 8, minWidth: 230, pointerEvents: 'none' }}>
+          <div className="tip-day">{dayDate(hovered.date)}</div>
           <div className="row"><span className="grow faint">Cash balance</span><span className="amt">{rupees(hovered.cash_paise)}</span></div>
           <div className="row"><span className="grow faint">Unpaid dues</span><span className="amt amt-out">{rupees(-hovered.unpaid_dues_paise)}</span></div>
-          <div className="row"><span className="grow faint">Net position</span><span className={`amt ${hovered.net_paise < 0 ? 'amt-out' : ''}`}>{rupees(hovered.net_paise)}</span></div>
+          <div className="row"><span className="grow faint">Cash after dues</span><span className={`amt ${hovered.net_paise < 0 ? 'amt-out' : ''}`}>{rupees(hovered.net_paise)}</span></div>
           {band?.[hovered.day] && <div className="row"><span className="grow faint">Likely range</span><span className="amt">{compact(band[hovered.day].p10_paise)} to {compact(band[hovered.day].p90_paise)}</span></div>}
         </div>
       )}
@@ -113,7 +123,7 @@ export function RunwayTable({ series, fan, window }: { series: SeriesPoint[]; fa
   return (
     <div className="table-wrap" style={{ maxHeight: 320, overflowY: 'auto' }}>
       <table className="table dense">
-        <thead><tr><th>Date</th><th className="money">Cash</th><th className="money">Unpaid dues</th><th className="money">Net position</th>{fan && <th className="money">Low end</th>}{fan && <th className="money">High end</th>}</tr></thead>
+        <thead><tr><th>Date</th><th className="money">Cash</th><th className="money">Unpaid dues</th><th className="money">Cash after dues</th>{fan && <th className="money">Low end</th>}{fan && <th className="money">High end</th>}</tr></thead>
         <tbody>
           {series.slice(0, window).map((p) => (
             <tr key={p.day}>

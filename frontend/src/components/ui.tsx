@@ -46,7 +46,7 @@ export function Skeleton({ h = 16, w = '100%', style }: { h?: number; w?: number
 
 export function SkeletonRows({ rows = 6, h = 32 }: { rows?: number; h?: number }) {
   return (
-    <div className="stack" style={{ gap: 6 }} aria-busy="true" aria-label="Loading">
+    <div className="stack" style={{ gap: 6 }} role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => <Skeleton key={i} h={h - 6} />)}
     </div>
   )
@@ -143,7 +143,7 @@ export function LastSix({ delays }: { delays: number[] }) {
   return (
     <span className="marks" aria-label={`Last ${delays.length} payments: ${delays.map((d) => (d <= 0 ? 'on time' : `${d} days late`)).join(', ')}`}>
       {delays.map((d, i) => (
-        <span key={i} className={`mark ${d <= 0 ? 'on-time' : 'late'}`} title={d <= 0 ? 'On time' : `${d} days late`}>{d > 0 ? d : ''}</span>
+        <span key={i} className={`mark ${d <= 0 ? 'on-time' : 'late'}`} style={{ '--d': d } as React.CSSProperties} title={d <= 0 ? 'On time' : `${d} days late`}>{d > 0 ? d : '✓'}</span>
       ))}
     </span>
   )

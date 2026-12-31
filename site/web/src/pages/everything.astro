@@ -1,0 +1,22 @@
+---
+import Page from '../layouts/Page.astro'
+import Nav from '../components/Nav.astro'
+import Footer from '../components/Footer.astro'
+import Place from '../components/Place.astro'
+import groups from '../data/features.json'
+const PIC = ['ahead', 'act', 'records', 'bank', 'ask'], ALT = ['A phone showing the room left under the bank limit on each of the next 90 days', 'A phone showing the two short days and the three ways out', 'A phone showing what each buyer owes and when it is due', 'A phone showing the bank money needed in each of the next 12 months', 'A phone showing Ask Ripple answering when the limit breaks']
+const count = groups.reduce((n, g) => n + g.items.length, 0), built = groups.flatMap((g) => g.items).filter((f) => 'built' in f).length
+---
+<Page title="Ripple: everything it does" about={`All ${count} parts of Ripple, one line each, with what is still being built.`}>
+  <Nav away />
+  <main id="main" tabindex="-1">
+    <div class="stand low"><Place at="factory" eager />
+      <section class="every" aria-labelledby="h1">
+        <div class="wrap">
+          <div class="top"><h1 id="h1">Everything Ripple does.</h1><p>{count} parts, one line each. {built} are still being built, and so is reading PDF bills. The rest work on sample data, not yet proven with a real factory.</p></div>
+          {groups.map((g, i) => <section class="leaf group"><div class="side"><h2>{g.name}</h2><img src={`/img/app/g-${PIC[i]}.avif`} width="858" height="1188" alt={ALT[i]} loading={i ? 'lazy' : 'eager'} decoding="async" /></div><ul>{g.items.map((f) => <li><b>{f.name}{'built' in f && <em>being built</em>}</b><span>{f.line}</span></li>)}</ul></section>)}
+        </div>
+      </section></div>
+  </main>
+  <Footer away />
+</Page>

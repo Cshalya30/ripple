@@ -16,3 +16,17 @@ export async function launchBrowser() {
     throw error
   }
 }
+
+/** Signs this browser context in to its own private copy of the sample factory. */
+export async function openSample(ctx, base, sample = 'factory') {
+  const ask = () => ctx.request.post(`${base}/api/auth/demo?sample=${sample}`, { headers: { 'X-Ripple': '1' } })
+  let r = await ask()
+  if (r.status() === 429) { const wait = ((await r.json()).error.details.retry_after_s + 1) * 1000; await new Promise((done) => setTimeout(done, wait)); r = await ask() } // six sample factories a minute
+  if (!r.ok()) throw new Error(`The sample factory did not open: ${r.status()} ${await r.text()}`)
+}
+
+/** Runs one job after another on several pages at once. */
+export async function share(jobs, pages) {
+  const left = [...jobs]
+  await Promise.all(pages.map(async (page) => { for (let job = left.shift(); job; job = left.shift()) await job(page) }))
+}

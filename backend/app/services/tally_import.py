@@ -112,7 +112,7 @@ def preview(business_id: str, file: TallyFile) -> dict[str, Any]:
     out: dict[str, Any] = {
         "report": file.report, "format": file.format, "company": file.company, "period": file.period, "as_of": printed.isoformat() if printed else None,
         "lines": file.lines, "understood": len(file.rows), "total_paise": file.total_paise, "file_total_paise": file.file_total_paise,
-        "left_out": file.left_out, "rows": [], "missing": found["missing"], "same": len(found["same"]),
+        "left_out": file.left_out, "columns": file.columns, "rows": [], "missing": found["missing"], "same": len(found["same"]),
         "paid_here": found.get("paid_here", []), "other_unit": found.get("other_unit", []),
         "overdue": {"count": len(found.get("overdue", [])), "amount_paise": sum(r["amount_paise"] for r in found.get("overdue", []))},
     }

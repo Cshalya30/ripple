@@ -1,22 +1,17 @@
 import { Link } from 'react-router-dom'
-import { Logo } from '../components/Glyph'
+import { Outside } from '../components/Outside'
+import { ASSISTANT } from '../lib/words'
 
 function LegalFrame({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: '100%', padding: '24px 16px 64px' }}>
-      <main style={{ width: 'min(720px, 100%)', margin: '0 auto' }}>
-        <div style={{ marginBottom: 24 }}><Link to="/login" aria-label="Ripple, back to sign in"><Logo /></Link></div>
-        <h1 className="h1">{title}</h1>
-        <p className="small muted" style={{ marginTop: 6 }}>Last updated {updated}</p>
-        <div className="stack legal" style={{ gap: 14, marginTop: 20 }}>{children}</div>
-        <hr className="rule" style={{ margin: '28px 0 12px' }} />
-        <nav className="small row-wrap" aria-label="Legal and sign in">
-          <Link to="/privacy">Privacy</Link>
-          <Link to="/terms">Terms</Link>
-          <Link to="/login">Sign in</Link>
-        </nav>
-      </main>
-    </div>
+    <Outside narrow title={title} sub={`Last updated ${updated}`}>
+      <div className="legal">{children}</div>
+      <nav className="row-wrap legal-links" aria-label="Legal and sign in">
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
+        <Link to="/login">Sign in</Link>
+      </nav>
+    </Outside>
   )
 }
 
@@ -36,7 +31,7 @@ export function Privacy() {
       <p>Ripple sets one cookie, <span className="mono">ripple_session</span>. It keeps you signed in for up to 7 days, can only be read by the server, and is strictly necessary, so it does not need a consent banner. Your browser also keeps your theme and voice settings on your own device. Ripple uses no analytics, no advertising and no third-party trackers.</p>
       <H>Where your text goes</H>
       <ul>
-        <li><b>Ask Ripple, the assistant, and Set up.</b> If the server is configured with an AI service, the question you type, the figures Ripple looks up to answer it, and the business description you paste into Set up are sent to that service (Groq) to produce a reply. If no AI service is configured, Ripple answers from built-in templates and sends nothing out. Do not paste anything you would not want a service provider to process.</li>
+        <li><b>{ASSISTANT}, the assistant, and Set up.</b> If the server is configured with an AI service, the question you type, the figures Ripple looks up to answer it, and the business description you paste into Set up are sent to that service (Groq) to produce a reply. If no AI service is configured, Ripple answers from built-in templates and sends nothing out. Do not paste anything you would not want a service provider to process.</li>
         <li><b>Voice.</b> Speaking to Ripple uses your browser&apos;s own speech recognition. In Chrome and Edge this sends the audio to the browser maker&apos;s speech service. Ripple itself never receives or stores the audio, only the text you confirm. Read-aloud runs on your device.</li>
       </ul>
       <H>How long it is kept</H>

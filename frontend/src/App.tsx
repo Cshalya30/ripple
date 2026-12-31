@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Shell } from './components/Shell'
-import { SkeletonRows } from './components/ui'
+import { PlaceLoading } from './components/Outside'
 import { onUnauthorized } from './lib/api'
 import { setDateLanguage, setNumberFormat, setToday } from './lib/format'
 import i18n from './lib/i18n'
@@ -15,7 +15,9 @@ import { Privacy, Terms } from './pages/Legal'
 import { Login } from './pages/Login'
 import { NotFound } from './pages/NotFound'
 import { Today } from './pages/Today'
+import { ASSISTANT } from './lib/words'
 
+const Everything = lazy(() => import('./pages/Everything'))
 const Ask = lazy(() => import('./pages/Ask'))
 const Book = lazy(() => import('./pages/Book').then((m) => ({ default: m.Book })))
 const Khata = lazy(() => import('./pages/Khata').then((m) => ({ default: m.Khata })))
@@ -45,8 +47,8 @@ function applyPrefs(me: Me) {
 
 const TITLES: Record<string, string> = {
   '/login': 'Sign in', '/setup': 'Set up your business', '/privacy': 'Privacy', '/terms': 'Terms of use',
-  '/app/today': 'Today', '/app/engine': 'Day by day', '/app/book': 'The next 90 days', '/app/khata': 'Collect and Pay', '/app/orders': 'Orders and Stock', '/app/ask': 'Ask Ripple',
-  '/app/inventory': 'Stock', '/app/import': 'Tally export', '/app/bank': 'Bank and CA', '/app/settings': 'Settings', '/app/clients': 'Your clients',
+  '/app/today': 'Today', '/app/engine': 'Day by day', '/app/book': 'The next 90 days', '/app/khata': 'Money', '/app/orders': 'Orders', '/app/ask': ASSISTANT,
+  '/app/inventory': 'Stock', '/app/import': 'Bring your records', '/app/bank': 'Bank', '/app/everything': 'Everything Ripple does', '/app/settings': 'Settings', '/app/clients': 'Your clients',
 }
 const DESCRIPTIONS: Record<string, string> = {
   '/login': 'Sign in to Ripple, or open a private demo business, to see how one late payment travels through a small business.',
@@ -68,9 +70,7 @@ function PageMeta() {
   return null
 }
 
-function Loading() {
-  return <div className="page"><SkeletonRows rows={10} /></div>
-}
+const Loading = PlaceLoading
 
 function Protected() {
   const me = useMe()
@@ -94,8 +94,9 @@ function Protected() {
           {finance && <Route path="book" element={<Book me={me.data} />} />}
           {finance && <Route path="khata" element={<Khata me={me.data} />} />}
           {finance && <Route path="import" element={<Tally />} />}
-          {finance && <Route path="bank" element={<Bank me={me.data} />} />}
+          {finance && <Route path="bank" element={<Bank />} />}
           {!ca && <Route path="ask" element={<Ask me={me.data} />} />}
+          {!ca && <Route path="everything" element={<Everything me={me.data} />} />}
           {ca && <Route path="clients" element={<Clients />} />}
           {ca && <Route path="clients/:id" element={<Clients />} />}
           {!ca && <Route path="orders" element={<Orders me={me.data} />} />}

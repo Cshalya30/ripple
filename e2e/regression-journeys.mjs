@@ -1,3 +1,4 @@
+// OLD: written for the yarn demo. It presses "Open demo business", which no longer exists, so it does not run. Use proof.mjs and audit-*.mjs.
 // User journeys: forms, dialogs, destructive steps (cancel and confirm), orders, inventory, settings, setup, legal pages, languages.
 // Usage: DEMO_PASSWORD=<the server's DEMO_PASSWORD> RIPPLE_URL=http://localhost:8766 node regression-journeys.mjs <outDir>
 // Each check prints PASS or FAIL and is recorded in <outDir>/regression-journeys.json. All data is synthetic, in private demo sandboxes.

@@ -31,7 +31,7 @@ export interface TodayData {
   run: RunMeta
 }
 
-export const useToday = () => useQuery({ queryKey: ['today'], queryFn: () => api.get<TodayData>('/today') })
+export const useToday = (enabled = true) => useQuery({ queryKey: ['today'], queryFn: () => api.get<TodayData>('/today'), enabled })
 
 export const useBank = (enabled = true) => useQuery({ queryKey: ['bank'], queryFn: () => api.get<BankData>('/bank'), enabled })
 
@@ -49,7 +49,7 @@ export interface MorningData {
 }
 export const useMorning = () => useQuery({ queryKey: ['morning'], queryFn: () => api.get<MorningData>('/morning'), refetchInterval: 60_000 })
 
-export const useAnswers = () => useQuery({ queryKey: ['answers'], queryFn: () => api.get<AnswersData>('/answers') })
+export const useAnswers = (enabled = true) => useQuery({ queryKey: ['answers'], queryFn: () => api.get<AnswersData>('/answers'), enabled })
 
 export const useAlerts = (enabled = true) =>
   useQuery({ queryKey: ['alerts'], queryFn: () => api.get<{ alerts: any[]; count: number }>('/alerts'), enabled, refetchInterval: 60_000 })

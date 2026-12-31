@@ -289,6 +289,8 @@ class N_TransportAndPageHeaders(unittest.TestCase):
             (Path(app_folder) / "index.html").write_text("the app", encoding="utf-8")
             (Path(site_folder) / "index.html").write_text("the website<script>go()</script><script src='/_astro/a.js'></script>", encoding="utf-8")
             (Path(site_folder) / "_astro").mkdir()
+            (Path(site_folder) / "everything").mkdir()
+            (Path(site_folder) / "everything" / "index.html").write_text("all of it<script>more()</script>", encoding="utf-8")
             (Path(site_folder) / "_astro" / "a.js").write_text("1", encoding="utf-8")
             with mock.patch("backend.app.main.DIST", Path(app_folder)), mock.patch("backend.app.main.SITE_DIST", Path(site_folder)):
                 c = client()
@@ -297,6 +299,9 @@ class N_TransportAndPageHeaders(unittest.TestCase):
                 policy = home.headers["content-security-policy"]
                 self.assertEqual(policy.count("'sha256-"), 1)  # only the inline script is allowed, and only by its hash
                 self.assertNotIn("script-src 'self' 'unsafe-inline'", policy)
+                self.assertIn("all of it", c.get("/everything").text)
+                self.assertIn("'sha256-", c.get("/everything").headers["content-security-policy"])
+                self.assertIn("/everything</loc>", c.get("/sitemap.xml").text)
                 self.assertIn("immutable", c.get("/_astro/a.js").headers["cache-control"])
                 for page in ("/login", "/app", "/app/today", "/privacy"):
                     reply = c.get(page)

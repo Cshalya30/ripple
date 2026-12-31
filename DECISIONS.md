@@ -201,3 +201,77 @@ Choices made on the way:
 | The steel is back on the rack in the footer | Ripple's own | It is the end of the story |
 
 A strip of days was left out as a separate piece. The day marks along the wall in the film do that job.
+
+## Round 4: one brand, 30 December 2026
+
+Made while the founder was away. Everything marked "to pick" waits for the founder.
+
+- **One place for the brand.** Colours, corners, shadows and spacing are in `brand/tokens.json`, in OKLCH, and `brand/build.py` writes the same file for the site and the app. A check fails if they drift apart.
+- **The logo is drawn by a script** (`brand/draw_mark.py`). Two versions of the stamp. The kit's solid band looks like the London Underground sign at small sizes, which is a protected mark, so the open band is recommended. **To pick.**
+- **Fonts: seven new ones shown on the real pages** (`design/fonts/options.mjs`). The kit's P1 was Yatra One, now banned, so it is not shown. The two from small studios are Piazzolla and Unbounded. Finlandica and Teachers were left out: neither has the rupee sign. **To pick.** Mona Sans is recommended.
+- **Two fonts had figures that read badly in rupees, so our copies are corrected.** Mona Sans crossed out every zero when digits were set to equal width: ₹40,00,000 looked struck through. Schibsted Grotesk made commas as wide as a digit. See `design/fonts/fix_figures.py`. Our copy of Mona Sans is called Ripple Sans, because its licence keeps the name "Mona" for the original.
+- **Three layouts for Today** (`design/today/`), built from one list of blocks, so a block can be removed without a hole. Checked with four, five and seven blocks. **To pick.**
+- **The figures come from the engine.** The kit's mockup says Buyer A paid 7 of 11 bills on time. The sample factory's own records say 0 of 6, so the layouts show that.
+- **Chase is offered first, as in the kit.** Buyer A has never paid on time in the sample, so Cash or Hold may be the safer first offer. One word in `design/today/slots.mjs`. **To pick.**
+- **What is not built says so.** PDF statements, adding a customer by voice and the 12-month bank view are marked "being built".
+- **Font-Lab was not installed.** It writes itself into the Claude settings, which was refused earlier. The fonts were compared in a browser instead.
+- **Agentation is for development only.** The production build stops if it finds it, and both builds were searched: it is not there.
+
+### One Today screen from the six inspirations, 30 December 2026
+
+The founder rejected the noticeboard, ledger and desk layouts ("I need a mix of all 6 inspirations"). `design/one/` replaces them. It is a proposal until the founder accepts it.
+
+- **What comes from where.** Quarn: the lit green card and glowing threads. Vexto Incident: see-through cards, thin type, line drawings. CreditPros: the tall glowing card with the big amount and dated tiles. Salesforce mapping: folder tabs and files wired to fields. Vexto Accident: the 3D land with routes and a red place. The Today mockup: green, marigold and sand.
+- **The land is our own 3D model** (`site/3d/scripts/scene_valley.py`, `shoot_valley.py`), with four more CC0 Poly Haven textures. It is an illustration, not a real map.
+- **Rules it changes.** The kit's small corners and "no dark theme" give way to the look of the six images. The founder's newer words win.
+- **The order's date follows the answer you pick.** The engine says order SO-0112 leaves on time with Chase or Cash, and 2 days late with Hold or if nothing is done (`design/one/late.py`). Earlier layouts showed "2 days late" always.
+
+### The valley, everywhere, 31 December 2026
+
+**Changed later the same day: the founder rejected the valley inside the app. It now holds for the website only.** They want "just the software there", "a premium corporate product", built on the "Desk" screen in `design/today-options/`.
+
+The founder approved the sunny valley ("Yes, finish it"). `design/valley/` is the master. `design/one/` is history.
+
+- **It replaces the factory hall with people** that the kit describes. The founder asked for the landscape, more realistic, with new roads, solar and clean air, and said people are not needed. The founder's newer words win over the kit.
+- **The website's opening is a flight over the valley**, 96 pictures on a laptop and 48 on a phone (145 and 91 since the factory was added), tied to the scroll. If a picture is missing, or motion is turned off, one still picture is shown and the words read as a normal page.
+- **The old hero is kept, not deleted:** `site/archive/round3-hero/`. It is no longer part of the website.
+- **"For CAs" is gone from the website.** The app still has a CA's desk for a CA sign-in, because the engine and its tests use it, but nothing offers it.
+- **The bank pack has the valley on its first page.** The stock statement does not: a bank form should look like a bank form.
+- **Months in the 12-month plan are whole rupees.** Paise in a guess about next year would only look exact.
+- **Plainer words on the 90-day pages:** "Cash after dues", "Chance of a short day", "possible futures".
+- **Three things chosen for you, easy to change:** the font is Ripple Sans, the logo is the open band, and the assistant is called "Ask Ripple".
+- **Old browser scripts:** `e2e/smoke.mjs`, `e2e/regression-checks.mjs` and `e2e/regression-journeys.mjs` press buttons of the old yarn demo that no longer exist. They do not run. `proof.mjs` and the four `audit-*.mjs` scripts replace them.
+
+### The 3D opening, made better, 31 December 2026
+
+The founder: "the hero should be perfect", "let that be", "enhance it and make it as good as possible". So the flight, its direction and its words stay. Only the pictures and the labels changed.
+
+- **The bank is a branch, not a temple.** Three floors, a blue board, a cash machine room, sun shades, tanks and solar panels on the roof (`site/3d/scripts/bank.py`). It is drawn into each finished picture instead of drawing every picture again: hours saved, and nothing else in the picture can change.
+- **The empty block of sky was our own mistake.** The colouring step put haze over everything it had no distance for, and that hid the mountains. Each picture now has a proper distance map (`shoot_depth.py`), so the mountains, a sky and far hills show.
+- **A money route is not drawn where a building or the motorway stands in front of it.**
+- **Labels** move beside their place when words or another label are in the way, instead of disappearing.
+- **The pictures you stop at get more of the file size** than the ones that fly past.
+- **The shade over the picture is lighter.** It is dark only behind the words. The words were measured against the real picture behind them at twelve points of the flight, on a laptop and a phone.
+- **The story now ends well on the map.** Bank ₹1,39,550 over, then ₹3,20,000 paid on 18 January if Buyer A pays.
+- **To go back:** copy `film` from `site/3d/renders/hero-before/` over `site/web/public/film`, its `v` over `site/web/public/img/v`, and its `src` files over the ones in `site/web/src`.
+- **Website font: Google Sans, picked by the founder on 31 December 2026** in place of Ripple Sans and Anek. Headlines and big figures are 500 at -.035em, text is 400. One family now covers English, Kannada and Hindi, and the three files are 66 KB against 173 KB before. The old fonts and styles are in `site/archive/fonts-before-google-sans/`.
+
+### The app's own look, 31 December 2026
+
+- **One idea carries the app: the chain.** Today draws the buyer, the bank, the steel and the order as four blocks joined by wires. One wire line is a fixed amount of money, shown on the screen. A broken wire turns to dots.
+- **Three ways out sit in one glowing panel**, orange while money is short and green once a way is picked. Picking one redraws the chain, the chart and the 16-day calendar from the server's own answer. Nothing is guessed in the browser.
+- **Light is the default, Dark and Warm are choices.** Each has its own colours, not an inverted copy. The button in the top bar switches light and dark.
+- **Google Sans everywhere**, picked by the founder. Host Grotesk, Inter, Anek and Mona Sans were turned down.
+- **No pictures inside the app.** The valley belongs to the website.
+- **The chance of a short day is 50 marks that can be counted**, because "35 of 50" is easier to trust than "69%". Both are shown.
+- **Orders are a road of days.** The ring is the day promised, the tag is the day it will leave, and a dotted wire comes down from the material it waits for.
+- **Moving a purchase needs a press and hold**, because it changes the records. Everything else is one tap.
+- **`motion` was added** (MIT licence) for movement that can be interrupted. People who turn motion off get none.
+
+### The factory with its roof off, 31 December 2026
+
+- **The founder saw the still picture and said "Yes, animate it".** The sunny valley stays the opening. The factory is a stretch in the middle of the same flight, not a replacement.
+- **The flight leaves the old film at one picture and joins it again a few pictures later**, so everything before and after is unchanged.
+- **Three labels, one after another:** the steel, the machine that waits, the order that slips. On a phone the earlier ones shrink to their names, so they do not cover the hall.
+- **If the film files and the script do not match, the website shows the still picture.** `film.ts` checks the number of pictures, so a half copied film can never play wrongly.
+- **The Blender scenes are not in git.** `hall.blend` is 114 MB and GitHub refuses files over 100 MB. The scripts beside it build it again.

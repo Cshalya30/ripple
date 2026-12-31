@@ -1301,7 +1301,7 @@ def draft_message(body: DraftBody, principal: Principal = Depends(FINANCE)):
     invoice = next((i for i in items if i["id"] == body.invoice_id), None) if body.invoice_id else (max(items, key=lambda i: (i["days_overdue"], i["outstanding_paise"])) if items else None)
     run = current_run(principal)
     fix = next((f for f in fixes_service.candidates(run) if f["id"] == body.fix_id), None) if body.fix_id else None
-    slots: dict[str, str] = {"party": party["name"], "owner": (business["owner_name"] or "").split()[0] or business["name"], "business": business["name"]}
+    slots: dict[str, str] = {"party": party["name"], "owner": business["owner_name"] or business["name"], "business": business["name"]}
     key = body.intent
     if body.intent in ("reminder", "early_discount", "extension", "instalment"):
         if invoice is None:

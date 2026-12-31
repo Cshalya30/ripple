@@ -2,10 +2,10 @@ import { onDay, rupees } from '../lib/format'
 import type { EngineEvent, StockSeries } from '../lib/types'
 import type { Tone } from '../components/ui'
 
-export const PX_PER_DAY = 32
-export const LANE_ROW = 76
-export const NODE_W = 152
-export const NODE_H = 52
+export const PX_PER_DAY = 44
+export const LANE_ROW = 92
+export const NODE_W = 204
+export const NODE_H = 76
 
 export const REASON_TEXT: Record<string, string> = {
   INSUFFICIENT_CASH: 'not enough cash',

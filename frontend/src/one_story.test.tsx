@@ -49,6 +49,8 @@ function show(node: React.ReactNode) {
   setToday('2027-01-14')
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
   for (const [key, data] of Object.entries({ me, bank, answers, today, book, fixes: { fixes: [fix('1', 'Works', true), fix('2', 'Deposit', false)], baseline_risk: null } })) client.setQueryData([key], data)
+  for (const key of ['sales-orders', 'purchase-orders']) client.setQueryData([key], { orders: [] })
+  client.setQueryData(['party', 'pa'], { history: [] })
   const html = renderToStaticMarkup(<QueryClientProvider client={client}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>)
   return html.replace(/<style.*?<\/style>/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/[\s\u00a0]+/g, ' ')
 }
@@ -60,7 +62,7 @@ describe('bank chart', () => {
     expect(pickDays({ days: usual as any, days_on_time: null }, false).heading).toBe('bank.daily')
   })
   it('says ₹5,450 is left on 18 January when every bill is paid on time', () => {
-    const text = show(<Bank me={me as any} />)
+    const text = show(<Bank />)
     expect(text).toContain('Each day, if buyers pay as late as they usually do')
     expect(text).not.toContain('Each day, if every bill is paid on time')
     expect(text).toContain('If every bill is paid on time, the limit holds. The tightest day is Monday 18 January, with ₹5,450 left.')

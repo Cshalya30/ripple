@@ -40,7 +40,7 @@ class Story(unittest.TestCase):
         self.assertEqual([w["line"] for w in said["en"]["ways"]], [
             "Arrange ₹1,39,550 by Monday 18 January.",
             "Call Buyer A today. They owe ₹1,45,000 and usually pay 12 days late.",
-            "Buy the steel round bar 40 mm on Wednesday 20 January. Order SO-0112 leaves 2 days later."])
+            "Buy the steel round bar 40 mm on Wednesday 20 January. Order SO-0112 leaves 2 days late."])
         self.assertEqual(said["en"]["end"], "Any one of these is enough.")
         self.assertIn("ಜನವರಿ 18, ಸೋಮವಾರ", said["kn"]["lead"])
         self.assertIn("सोमवार 18 जनवरी", said["hi"]["lead"])

@@ -50,6 +50,7 @@ class TallyFile:
     left_out: list[dict[str, Any]] = field(default_factory=list)
     file_total_paise: int | None = None
     lines: int = 0
+    columns: list[dict[str, Any]] = field(default_factory=list)  # each heading in the file, and the field it was read as
 
     @property
     def total_paise(self) -> int:
@@ -167,20 +168,22 @@ def read_quantity(value: Any, number_format: str = "") -> tuple[Decimal, str] | 
 
 # ------------------------------------------------------------------ opening the file
 
-def parse_tally(report: Report, data: bytes) -> TallyFile:
+def parse_tally(report: Report, data: bytes, fix: dict[int, str] | None = None) -> TallyFile:
+    """`fix` is what the owner chose for a column: {column number: field, or "" to leave it out}."""
+    fix = fix or {}
     if not data:
         raise TallyError("TALLY_EMPTY")
     if len(data) > MAX_BYTES:
         raise TallyError("TALLY_TOO_LARGE", max_mb=MAX_BYTES // (1024 * 1024))
     if data[:4] == b"PK\x03\x04":
-        out = _from_grid(report, "XLSX", _xlsx_sheets(data))
+        out = _from_grid(report, "XLSX", _xlsx_sheets(data), fix)
     elif data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
         raise TallyError("TALLY_OLD_EXCEL")
     else:
         text = _decode(data)
         head = text.lstrip()[:2000].lower()
         if "<html" in head or "<table" in head:
-            out = _from_grid(report, "HTML", [_html_grid(text)])
+            out = _from_grid(report, "HTML", [_html_grid(text)], fix)
         elif head.startswith("<"):
             out = _from_xml(report, text)
         else:
@@ -299,9 +302,11 @@ BILL_HEADINGS = {
 }
 
 
-def _bill_columns(cells: list[Cell]) -> dict[str, int] | None:
-    found: dict[str, int] = {}
+def _bill_columns(cells: list[Cell], fix: dict[int, str]) -> dict[str, int] | None:
+    found: dict[str, int] = {name: index for index, name in fix.items() if name in BILL_HEADINGS}
     for index, (value, _) in enumerate(cells):
+        if index in fix:
+            continue
         heading = _norm(value)
         for name, test in BILL_HEADINGS.items():
             if heading and name not in found and test(heading):
@@ -310,12 +315,19 @@ def _bill_columns(cells: list[Cell]) -> dict[str, int] | None:
     return found if {"date", "party", "amount"} <= found.keys() else None
 
 
-def _from_grid(report: Report, fmt: Literal["XLSX", "HTML"], sheets: list[list[tuple[int, list[Cell]]]]) -> TallyFile:
+def _has_headings(cells: list[Cell], fix: dict[int, str]) -> bool:
+    """A chosen column only counts on the line of headings: the line where it has a name."""
+    return bool(fix) and all(i < len(cells) and isinstance(cells[i][0], str) and not _blank(cells[i][0]) for i in fix)
+
+
+def _from_grid(report: Report, fmt: Literal["XLSX", "HTML"], sheets: list[list[tuple[int, list[Cell]]]], fix: dict[int, str]) -> TallyFile:
     for number, grid in enumerate(sheets, start=1):
         for index, (_, cells) in enumerate(grid[:40]):
             headings = [_norm(v) for v, _ in cells]
-            columns = _bill_columns(cells)
+            columns = _bill_columns(cells, fix if _has_headings(cells, fix) else {})
             stock = _stock_columns(grid, index)
+            if stock:
+                stock |= {name: i for i, name in fix.items() if name in stock}
             if columns is None and stock is None:
                 continue
             is_stock = columns is None
@@ -331,6 +343,13 @@ def _from_grid(report: Report, fmt: Literal["XLSX", "HTML"], sheets: list[list[t
                 if "ref" not in columns:
                     columns["ref"] = next((i for i, h in enumerate(headings) if h in ("no", "number")), -1)
                 _read_bill_rows(out, body, columns)
+            used = {i: name for name, i in (stock if is_stock else columns).items() if i >= 0}
+            above = [[_blank(v) for v, _ in row] for _, row in grid[max(0, index - 3): index]]  # Tally prints "Particulars" a line or two higher
+            for i, (value, _) in enumerate(cells):
+                heading = value if not _blank(value) else next((grid[index - k][1][i][0] for k in range(1, len(above) + 1) if i < len(grid[index - k][1]) and not _blank(grid[index - k][1][i][0])), None)
+                sample = next((_row_text([row[i]]) for _, row in body[:12] if i < len(row) and not _blank(row[i][0])), "")
+                if (i in used or not _blank(value)) and heading is not None:
+                    out.columns.append({"index": i, "heading": " ".join(str(heading).split())[:60], "field": used.get(i), "sample": sample[:40]})
             for other, rest in enumerate(sheets, start=1):  # one report is one sheet: what is on the others is shown, not read
                 for line, row in rest if other != number else ():
                     if text := _row_text(row):
@@ -576,6 +595,8 @@ def _from_xml(report: Report, text: str) -> TallyFile:
     if len(records) > MAX_LINES:
         raise TallyError("TALLY_TOO_MANY_ROWS", max_rows=MAX_LINES)
     out.lines = len(records)
+    names = {"DSPDISPNAME": "name", "DSPCLQTY": "quantity", "DSPCLAMTA": "value"} if report == "STOCK" else {"BILLDATE": "date", "BILLREF": "ref", "BILLPARTY": "party", "BILLCL": "amount", "BILLDUE": "due"}
+    out.columns = [{"index": i, "heading": tag, "field": key, "sample": next((r[tag] for r in records if tag in r), "")[:40]} for i, (tag, key) in enumerate(names.items()) if any(tag in r for r in records)]
     if report == "STOCK":
         _finish_stock(out, [{"line": n, "text": " | ".join(r.values()), "name": r.get("DSPDISPNAME", ""), "quantity": r.get("DSPCLQTY", ""), "format": "",
                              "value": r.get("DSPCLAMTA", ""), "read": read_amount(r.get("DSPCLAMTA", ""))} for n, r in enumerate(records, start=1)])

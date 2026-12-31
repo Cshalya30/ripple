@@ -1,9 +1,9 @@
 import { MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { MaterialDialog, type MaterialRow } from '../components/MaterialDialog'
-import { OrderTabs } from '../components/OrderTabs'
+import { OrderPlace } from '../components/OrderTabs'
 import { RecipeDialog } from '../components/RecipeDialog'
 import { Amount, Dialog, ErrorNote, SkeletonRows, Status, StripCell } from '../components/ui'
 import { api, errorText } from '../lib/api'
@@ -18,7 +18,8 @@ type Tab = 'raw' | 'finished' | 'recipes' | 'movements'
 
 export default function Inventory({ me }: { me: Me }) {
   const { t: tr } = useTranslation()
-  const [tab, setTab] = useState<Tab>('raw')
+  const asked = useLocation().hash.slice(1) as Tab // /app/inventory#recipes opens on that tab
+  const [tab, setTab] = useState<Tab>(['finished', 'recipes', 'movements'].includes(asked) ? asked : 'raw')
   const inv = useInventory()
   const finance = isFinance(me.user.role)
   const [adjust, setAdjust] = useState<any>(null)
@@ -26,13 +27,7 @@ export default function Inventory({ me }: { me: Me }) {
   const [recipe, setRecipe] = useState<any>(null)
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1 className="h1">{tr('go.orders')}</h1>
-        <span className="spacer" />
-        {finance && inv.data && <button className="btn btn-primary" onClick={() => setMaterial({ open: true, row: null })}><PlusIcon size={18} /> {tr('stk.add')}</button>}
-      </div>
-      <OrderTabs at="stock" finance={finance} />
+    <OrderPlace at="stock" finance={finance} actions={finance && inv.data ? <button className="btn btn-primary" onClick={() => setMaterial({ open: true, row: null })}><PlusIcon size={18} /> {tr('stk.add')}</button> : undefined}>
       {inv.isLoading && <SkeletonRows rows={8} />}
       {inv.isError && <ErrorNote text={errorText(inv.error)} retry={() => inv.refetch()} />}
       {inv.data && (
@@ -60,7 +55,7 @@ export default function Inventory({ me }: { me: Me }) {
       <Adjust item={adjust} onClose={() => setAdjust(null)} />
       <MaterialDialog open={material.open} material={material.row} onClose={() => setMaterial({ open: false, row: null })} />
       <RecipeDialog recipe={recipe} materials={inv.data?.materials ?? []} onClose={() => setRecipe(null)} />
-    </div>
+    </OrderPlace>
   )
 }
 
@@ -68,7 +63,7 @@ function statusTone(s: string) {
   return s === 'SHORT' ? 'out' : s === 'REORDER' ? 'attn' : s === 'SLOW' || s === 'UNUSED' ? 'wait' : 'in'
 }
 
-/** On hand (solid), on the way (hatched) and the reorder point (tick), on one shared scale. */
+/** On hand (solid), on the way (hatched) and the point to order again (tick), on one shared scale. */
 function StockBar({ m }: { m: any }) {
   const scale = Math.max(m.reorder_point * 2, m.on_hand + m.on_the_way, m.needed, 1)
   const pct = (v: number) => `${Math.min(100, Math.max(0, (v / scale) * 100))}%`
@@ -132,8 +127,8 @@ function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance:
               <tr key={m.id}>
                 <td className="wrap c-main" style={{ minWidth: 150 }}>
                   {m.name}
-                  <span className="sub"><span className="mono">{m.sku}</span> · class {m.abc}{m.main_supplier ? ` · ${m.main_supplier.name}` : ''}</span>
-                  <span className="sub">{m.avg_daily_use_label}/day {m.avg_use_basis === 'LAST_30_DAYS' ? '(last 30 days)' : '(planned use)'}</span>
+                  <span className="sub"><span className="mono">{m.sku}</span>{m.main_supplier ? ` · ${m.main_supplier.name}` : ''}</span>
+                  <span className="sub">{m.avg_daily_use ? `Uses ${m.avg_daily_use_label} a day` : 'No use yet'}</span>
                 </td>
                 <td className="money c-amt">{m.on_hand_label}<StockBar m={m} /></td>
                 <td className="money" data-l={t('stk.needed')} title={m.needed_by_order.map((n: any) => `${n.order} ${n.qty_label}`).join('\n')}>{m.needed_label}</td>
@@ -157,11 +152,10 @@ function Raw({ rows, finance, onAdjust, onEdit, onNew }: { rows: any[]; finance:
           </tbody>
         </table>
       </div>
-      <p className="micro faint" style={{ marginTop: 8 }}>
+      <details className="how"><summary>{t('r.how')}</summary><p>
         Needed for orders = quantity × recipe including wastage, the same figures the forecast uses; stock is taken when production starts, not reserved earlier.
-        Reorder point = average daily use × supplier lead time + safety days × average daily use. The bar shows stock on hand, material on the way (hatched) and the reorder point (tick).
-        Class A covers the top 80% of stock value, B the next 15%, C the rest.
-      </p>
+        Ripple says order again when the stock left would only last until new material can arrive, plus a few spare days. The bar shows stock on hand, material on the way (hatched) and the point to order again (tick).
+        </p></details>
     </>
   )
 }

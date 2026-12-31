@@ -1,8 +1,12 @@
-# Hand-off, round 3
+# Hand-off, website
 
-22 December 2026. Branch `finish/v5` in `ripple-app-v5`. Round 3 is committed on this laptop. **Nothing is pushed or deployed.**
+**This is the round 3 hand-off, kept for its facts. The website has been rebuilt since, in the valley look. Start with `../HANDOFF.md`. Scores are in `AUDIT.md`.**
 
-See it: run `python start.py` in `ripple-app-v5`. Watch it: `stills/r3-step5/scroll-20s.mp4`.
+## Round 3
+
+22 December 2026. Branch `finish/v5` in `ripple-app-v5`. Round 3 is committed, and pushed to GitHub since. Round 4 is in progress and not committed: see `../STATUS.md`.
+
+See it: run `python start.py` in `ripple-app-v5`. Watch it: `stills/r4-final/scroll-20s.mp4`.
 
 ## What changed
 

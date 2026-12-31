@@ -62,7 +62,7 @@ The same FastAPI app also serves `frontend/dist` (the built SPA), `robots.txt` a
 | `backend/app/voice/` | Ripple Voice: Bolna client, guardrails, call service, webhook processing (experimental) | `service.py`, `guardrails.py`, `bolna_client.py` |
 | `frontend/src/` | React app; see [frontend/README.md](../frontend/README.md) | `App.tsx`, `lib/api.ts`, `lib/queries.ts` |
 | `scripts/` | Benchmark, docs generator, Bolna setup and webhook replay | `bench_engine.py`, `gen_docs.py` |
-| `tests/`, `e2e/` | Backend tests (pytest) and browser scripts (Playwright) | `support.py`, `e2e/smoke.mjs` |
+| `tests/`, `e2e/` | Backend tests (pytest) and browser scripts (Playwright) | `support.py`, `e2e/proof.mjs` |
 
 ## Records to forecast
 

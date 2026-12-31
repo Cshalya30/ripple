@@ -9,7 +9,7 @@ RUN npm run build
 
 FROM node:22.24.0-slim AS site
 WORKDIR /site
-ENV ASTRO_TELEMETRY_DISABLED=1
+ENV ASTRO_TELEMETRY_DISABLED=1 PUBLIC_APP_URL=/app
 COPY site/web/package.json site/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY site/web/ ./

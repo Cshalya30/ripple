@@ -1,7 +1,7 @@
 // Control sweep: opens each route, lists every interactive control, clicks each one on a fresh page,
 // and records what happened (requests, console/page errors, dialogs, URL and DOM change).
 // Usage: RIPPLE_URL=http://localhost:8766 node audit-controls.mjs <outDir> [routeFilter]
-import { launchBrowser } from './browser.mjs'
+import { launchBrowser, openSample } from './browser.mjs'
 import fs from 'node:fs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
@@ -29,16 +29,14 @@ const SKIP = /log ?out|sign out|reset|delete|remove|load demo|erase/i
 const CONTROLS = 'button, a[href], [role="tab"], [role="checkbox"], select, input:not([type="hidden"]), textarea, .pnode, .enode, tr.clickable, [role="button"]'
 
 async function login() {
-  await page.goto(`${BASE}/login`)
-  await page.getByRole('button', { name: /Open demo business/ }).click()
-  await page.waitForSelector('text=Do today', { timeout: 20000 })
+  await openSample(ctx, BASE)
 }
 
 async function describe(i) {
   return page.locator(CONTROLS).nth(i).evaluate((el) => {
     const r = el.getBoundingClientRect()
     const visible = r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'
-    const name = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || el.getAttribute('placeholder') || el.getAttribute('name') || '').replace(/\s+/g, ' ').trim().slice(0, 70)
+    const name = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || el.getAttribute('placeholder') || el.getAttribute('name') || el.closest('label')?.innerText || el.labels?.[0]?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 70)
     return { tag: el.tagName.toLowerCase(), role: el.getAttribute('role') || (el.tagName === 'A' ? 'link' : el.tagName === 'BUTTON' ? 'button' : el.tagName.toLowerCase()), type: el.getAttribute('type'),
       name, href: el.getAttribute('href'), disabled: el.disabled === true || el.getAttribute('aria-disabled') === 'true', visible, cls: String(el.className || '').slice(0, 40) }
   })
@@ -46,35 +44,38 @@ async function describe(i) {
 
 async function openDetails() { await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true })) }
 
-async function settle() { await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {}); await page.waitForTimeout(350) }
+async function settle() { await page.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {}); await page.waitForTimeout(300) }
 
 const ROUTES = [
   { id: 'today', path: '/app/today', ready: 'text=Do today' },
   { id: 'engine-network', path: '/app/engine', ready: '.pnode', pre: null },
-  { id: 'engine-flow', path: '/app/engine', ready: '.pnode', pre: async () => { await page.getByRole('tab', { name: 'flow' }).click(); await page.waitForSelector('.enode', { timeout: 15000 }) } },
-  { id: 'engine-decisions', path: '/app/engine', ready: '.pnode', pre: async () => { await page.getByRole('tab', { name: 'decisions' }).click(); await page.waitForTimeout(800) } },
-  { id: 'engine-table', path: '/app/engine', ready: '.pnode', pre: async () => { await page.getByRole('tab', { name: 'flow' }).click(); await page.getByRole('button', { name: 'Table' }).click(); await page.waitForTimeout(800) } },
-  { id: 'book-position', path: '/app/book', ready: 'text=Runway' },
+  { id: 'engine-flow', path: '/app/engine', ready: '.pnode', pre: async () => { await page.getByRole('tab', { name: 'Day by day' }).click(); await page.waitForSelector('.enode', { timeout: 15000 }) } },
+  { id: 'engine-decisions', path: '/app/engine', ready: '.pnode', pre: async () => { await page.getByRole('tab', { name: 'How a day is decided' }).click(); await page.waitForTimeout(800) } },
+  { id: 'engine-table', path: '/app/engine', ready: '.pnode', pre: async () => { await page.getByRole('tab', { name: 'Day by day' }).click(); await page.getByRole('button', { name: 'Table' }).click(); await page.waitForTimeout(800) } },
+  { id: 'book-position', path: '/app/book', ready: '#fixes' },
   { id: 'book-risk', path: '/app/book?tab=risk', ready: '.gp', pre: async () => { await page.waitForSelector('.f-median', { timeout: 40000 }).catch(() => {}) } },
-  { id: 'book-ledger', path: '/app/book?tab=ledger', ready: 'text=Ledger' },
+  { id: 'book-ledger', path: '/app/book?tab=ledger', ready: '.leaf table' },
   // Further screens
-  { id: 'login', path: '/login', ready: 'text=Sign in', public: true },
+  { id: 'login', path: '/login', ready: '.login-samples', public: true },
   { id: 'privacy', path: '/privacy', ready: 'text=What Ripple stores', public: true },
   { id: 'terms', path: '/terms', ready: 'text=Demo and synthetic data', public: true },
   { id: 'notfound', path: '/no-such-page', ready: 'text=This page does not exist', public: true },
   { id: 'setup', path: '/setup', ready: 'textarea', public: true },
-  { id: 'khata', path: '/app/khata', ready: '.page' },
-  { id: 'orders-sales', path: '/app/orders', ready: '.tabs' },
-  { id: 'orders-purchase', path: '/app/orders?tab=purchase', ready: '.tabs' },
-  { id: 'orders-whatif', path: '/app/orders?tab=new', ready: '.tabs' },
-  { id: 'inventory-raw', path: '/app/inventory', ready: '.tabs' },
-  { id: 'inventory-finished', path: '/app/inventory', ready: '.tabs', pre: async () => { await page.getByRole('tab', { name: /finished/i }).click() } },
-  { id: 'inventory-recipes', path: '/app/inventory', ready: '.tabs', pre: async () => { await page.getByRole('tab', { name: /recipes/i }).click() } },
-  { id: 'inventory-movements', path: '/app/inventory', ready: '.tabs', pre: async () => { await page.getByRole('tab', { name: /movements/i }).click() } },
-  { id: 'settings', path: '/app/settings', ready: '.page' },
+  { id: 'khata', path: '/app/khata', ready: '.leaf' },
+  { id: 'orders-sales', path: '/app/orders', ready: '.leaf' },
+  { id: 'orders-purchase', path: '/app/orders?tab=purchase', ready: '.leaf' },
+  { id: 'orders-whatif', path: '/app/orders?tab=new', ready: '.leaf' },
+  { id: 'inventory-raw', path: '/app/inventory', ready: '.leaf' },
+  { id: 'inventory-finished', path: '/app/inventory', ready: '.leaf', pre: async () => { await page.getByRole('tab', { name: /finished/i }).click() } },
+  { id: 'inventory-recipes', path: '/app/inventory', ready: '.leaf', pre: async () => { await page.getByRole('tab', { name: /recipes/i }).click() } },
+  { id: 'inventory-movements', path: '/app/inventory', ready: '.leaf', pre: async () => { await page.getByRole('tab', { name: /movements/i }).click() } },
+  { id: 'bank', path: '/app/bank', ready: '.leaf' }, { id: 'ask-bank', path: '/app/bank#ask', ready: '.ask-bank' }, { id: 'statement', path: '/app/bank#statement', ready: '.sheet, .leaf .btn' }, { id: 'import', path: '/app/import', ready: '.tally' },
+  { id: 'ask', path: '/app/ask', ready: 'textarea, input' }, { id: 'everything', path: '/app/everything', ready: '.leaf' },
+  { id: 'settings', path: '/app/settings', ready: '.leaf' },
 ].filter((r) => !FILTER || FILTER.split(',').some((f) => r.id === f || r.id.startsWith(f + '-')))
 
 async function open(route) {
+  await page.goto('about:blank') // the same address with a # does not load again, and an open drawer would stay over the page
   await page.goto(`${BASE}${route.path}`)
   await page.waitForSelector(route.ready, { timeout: 25000 }).catch(() => log.push({ t: 'blocked', text: `ready selector ${route.ready} not found` }))
   if (route.pre) await route.pre().catch((e) => log.push({ t: 'blocked', text: 'pre-step failed: ' + e.message.split('\n')[0] }))
@@ -103,25 +104,38 @@ for (const route of ROUTES) {
     if (c.disabled) { rec.status = 'NOT APPLICABLE'; rec.note = 'disabled in this state'; results.push(rec); continue }
     if (SKIP.test(c.name)) { rec.status = 'BLOCKED'; rec.note = 'destructive or session-ending control; covered by a targeted test on a throw-away business'; results.push(rec); continue }
     if (c.href && /^https?:\/\//.test(c.href) && !c.href.startsWith(BASE)) { rec.status = 'BLOCKED'; rec.note = 'external link; checked for rel attributes only'; results.push(rec); continue }
+    if (c.href === '#main') { rec.status = 'NOT APPLICABLE'; rec.note = 'the skip link shows only for the keyboard; audit-keyboard.mjs uses it'; results.push(rec); continue }
+    if (c.href === route.path) { rec.status = 'NOT APPLICABLE'; rec.note = 'a link to the page it is on'; results.push(rec); continue }
     log = []
     await open(route)
-    const loc = page.locator(CONTROLS).nth(c.i)
+    // An earlier press can save something and move the list, so check that this is still the same control, and look for it if not.
+    const same = (d) => d.tag === c.tag && d.name === c.name && d.href === c.href
+    let at = c.i
+    if (!same(await describe(at).catch(() => ({})))) {
+      const near = Array.from({ length: await page.locator(CONTROLS).count() }, (_, i) => i).sort((a, b) => Math.abs(a - c.i) - Math.abs(b - c.i))
+      at = -1; for (const i of near) if (same(await describe(i))) { at = i; break }
+      if (at < 0) { rec.status = 'NOT APPLICABLE'; rec.note = 'gone after an earlier press changed the page'; results.push(rec); continue }
+    }
+    const loc = page.locator(CONTROLS).nth(at)
     const before = { url: page.url(), dom: await page.evaluate(() => document.body.innerHTML.length), dialogs: await page.locator('[role="dialog"], .drawer, [role="menu"], .popover').count() }
     let action = 'click'
     try {
       if (c.tag === 'select') {
         action = 'select 2nd option'
         const options = await loc.locator('option').count()
-        if (options > 1) await loc.selectOption({ index: 1 }, { timeout: 3000 }); else action = 'select (single option)'
-      } else if (c.tag === 'input' && ['text', 'search', null, 'email', 'number'].includes(c.type)) {
+        if (options > 1) await loc.selectOption({ index: 1 }, { timeout: 9000 }); else action = 'select (single option)'
+      } else if (c.tag === 'input' && ['text', 'search', null, 'email', 'number', 'password'].includes(c.type)) {
         action = 'type'
-        await loc.fill(c.type === 'number' ? '5' : 'audit', { timeout: 3000 })
+        await loc.fill(c.type === 'number' ? '5' : 'audit', { timeout: 9000 })
       } else if (c.tag === 'textarea') {
         action = 'type'
-        await loc.fill('audit', { timeout: 3000 })
+        await loc.fill('audit', { timeout: 9000 })
+      } else if (c.type === 'file') {
+        action = 'press the label and get the file window'
+        const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 9000 }), loc.locator('xpath=ancestor::label').click({ timeout: 9000 })]); rec.chooser = !!chooser
       } else {
-        const download = page.waitForEvent('download', { timeout: 1500 }).catch(() => null)
-        await loc.click({ timeout: 3000, trial: false })
+        const download = page.waitForEvent('download', { timeout: 2500 }).catch(() => null)
+        await loc.click({ timeout: 9000, trial: false })
         const d = await download
         if (d) { rec.download = d.suggestedFilename(); log.push({ t: 'download', text: d.suggestedFilename() }) }
       }
@@ -133,12 +147,15 @@ for (const route of ROUTES) {
     const text = await page.locator('body').innerText()
     const bad = text.match(BAD_TEXT)
     const api = log.filter((l) => l.t === 'api')
-    const errs = log.filter((l) => l.t === 'console' || l.t === 'pageerror' || l.t === 'requestfailed' || l.t === 'asset')
+    // The "not found" page answers 404 on purpose, and a download ends its page request early.
+    const errs = log.filter((l) => (l.t === 'console' || l.t === 'pageerror' || l.t === 'requestfailed' || l.t === 'asset')
+      && !(route.id === 'notfound' && (l.t === 'asset' || /404/.test(l.text || ''))) && !(rec.download && l.t === 'requestfailed'))
     const apiBad = api.filter((a) => a.status >= 400)
     rec.action = action
     rec.requests = api.map((a) => `${a.method} ${a.url} ${a.status}`)
     rec.effect = { url_changed: before.url !== after.url, dom_changed: before.dom !== after.dom, dialog_delta: after.dialogs - before.dialogs, requests: api.length, download: rec.download || null }
-    const observed = rec.effect.url_changed || rec.effect.dom_changed || rec.effect.dialog_delta !== 0 || api.length > 0 || rec.download
+    const asked = await page.evaluate(() => !!document.querySelector('form :invalid') && !!document.activeElement?.matches?.('input:invalid')) // an empty form points at the box to fill
+    const observed = asked || rec.chooser || rec.effect.url_changed || rec.effect.dom_changed || rec.effect.dialog_delta !== 0 || api.length > 0 || rec.download
     const problems = []
     if (errs.length) problems.push(...errs.map((e) => `${e.t}: ${e.text || e.url}`))
     if (apiBad.length) problems.push(...apiBad.map((a) => `HTTP ${a.status} ${a.method} ${a.url}`))

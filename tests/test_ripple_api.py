@@ -7,7 +7,7 @@ import unittest
 from support import DEMO_PASSWORD, client, sandbox, signed_in
 
 from backend.app.core.db import today
-from backend.app.services import fixes, risk, runs
+from backend.app.services import demo, fixes, risk, runs
 from backend.app.snapshot.builder import build_from_records, load_records
 
 
@@ -178,6 +178,7 @@ class RiskTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.c = signed_in()
+        demo.reseed_if_modified()  # other tests in the same worker edit the shared demo; with the cash gap edited away there is no deposit to suggest
         cls.base = runs.baseline("mahalakshmi")
 
     def test_same_seed_same_output(self):

@@ -121,7 +121,7 @@ export function PaymentCheck({ guard }: { guard: Guard }) {
           <div className="table-wrap">
             <table className="table tight">
               <thead>
-                <tr><th>Option</th><th className="money">Lowest, next {result.window_days} days</th><th>Against your buffer</th><th className="money">Shortfall chance, 30d</th><th /></tr>
+                <tr><th>Option</th><th className="money">Lowest, next {result.window_days} days</th><th>Against your buffer</th><th className="money">Chance of a short day, 30d</th><th /></tr>
               </thead>
               <tbody>
                 {result.options.map((o) => (
@@ -139,7 +139,7 @@ export function PaymentCheck({ guard }: { guard: Guard }) {
               </tbody>
             </table>
           </div>
-          <p className="micro faint">The forecast is run again for each option, so every figure is calculated, not estimated. Shortfall chance re-runs the simulated futures with the option applied. Nothing is recorded until you record the payment yourself.</p>
+          <p className="micro faint">The forecast is run again for each option, so every figure is calculated, not estimated. Chance of a short day re-runs the simulated futures with the option applied. Nothing is recorded until you record the payment yourself.</p>
         </div>
       )}
     </div>

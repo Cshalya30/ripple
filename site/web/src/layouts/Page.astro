@@ -1,0 +1,24 @@
+---
+import '../styles/brand.css'
+import '../styles/site.css'
+interface Props { title: string; about: string }
+const { title, about } = Astro.props
+// A shared link shows a picture only when the site knows its own address: set PUBLIC_SITE_URL when building.
+const home = import.meta.env.PUBLIC_SITE_URL?.replace(/\/$/, '')
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={about} /><meta property="og:title" content={title} /><meta property="og:description" content={about} /><meta property="og:type" content="website" />{home && <meta property="og:image" content={`${home}/og-image.png`} />}{home && <meta name="twitter:card" content="summary_large_image" />}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><meta name="theme-color" content="#06170F" />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/GoogleSans.woff2" crossorigin />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <slot />
+  <script>if (import.meta.env.DEV) void import('../scripts/notes.ts')</script>
+</body>
+</html>

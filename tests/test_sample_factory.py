@@ -131,6 +131,19 @@ class SampleFactory(unittest.TestCase):
         due_that_day = sum(b[2] for b in OWED_TO_US if STORY_DAY.day + b[4] == 20)
         self.assertEqual((due_that_day, -site["other"]["20"]), (2_10_000, 2_10_000))
 
+    def test_the_12_months_on_the_website_start_from_the_sample_books(self):
+        from backend.app.services import ask_bank
+        site = json.loads((Path(__file__).resolve().parents[1] / "site" / "web" / "src" / "data" / "factory.json").read_text(encoding="utf-8"))["year"]
+        check = json.loads((Path(__file__).resolve().parent / "site_year.json").read_text(encoding="utf-8"))
+        now = ask_bank.start("factory-test")
+        self.assertEqual({k: site[k] * R for k in ("sales", "stock", "debtors", "suppliers", "used")},
+                         {k: now[f"{v}_paise"] for k, v in (("sales", "sales_month"), ("stock", "stock"), ("debtors", "debtors"), ("suppliers", "suppliers"), ("used", "used"))})
+        self.assertEqual((site["from"], site["bills"], check["habit"]), (now["as_of"][:7], now["bills"], {"buyers": now["buyer_days"], "stock": now["stock_days"]}))
+        # What the website's own sum gives (frontend/src/lib/site.test.ts checks that side against the same file).
+        for guess, months in check["plans"]:
+            plan = ask_bank.plan("factory-test", guess[0], guess[1], guess[2])
+            self.assertEqual([m["bank_paise"] for m in plan["months"]], [m * R for m in months], guess)
+
 
 if __name__ == "__main__":
     unittest.main()

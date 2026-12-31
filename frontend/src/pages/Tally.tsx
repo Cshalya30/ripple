@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { Mapping, type Column } from '../components/Mapping'
+import { Place } from '../components/Place'
 import { ErrorNote, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { longDate, rupees, shortDate } from '../lib/format'
@@ -17,7 +19,7 @@ interface Row {
 }
 interface Preview {
   draft_id: string; filename: string; report: Report; format: string; company: string | null; period: string | null; as_of: string | null
-  lines: number; understood: number; total_paise: number; file_total_paise: number | null; left_out: LeftOut[]; rows: Row[]; same: number
+  columns: Column[]; lines: number; understood: number; total_paise: number; file_total_paise: number | null; left_out: LeftOut[]; rows: Row[]; same: number
   missing: { id: string; party?: string; number?: string; amount_paise?: number; name?: string; was?: string; our_unit?: string }[]
   overdue: { count: number; amount_paise: number }
 }
@@ -40,10 +42,15 @@ export default function Tally() {
   const [days, setDays] = useState('60')
   const save = useWrite((body: unknown) => api.post('/tally/apply', body))
 
-  const read = async (report: Report, file: File) => {
+  const [fixes, setFixes] = useState<Partial<Record<Report, Record<number, string>>>>({})
+  const given = useRef<Partial<Record<Report, File>>>({})
+
+  const read = async (report: Report, file: File, fix: Record<number, string> = {}) => {
+    given.current[report] = file
+    setFixes((f) => ({ ...f, [report]: fix }))
     setErrors((e) => ({ ...e, [report]: undefined }))
     try {
-      const seen = await api.upload<Preview>(`/tally/preview?report=${report}`, file)
+      const seen = await api.upload<Preview>(`/tally/preview?report=${report}${Object.keys(fix).length ? `&fix=${Object.entries(fix).map(([k, v]) => `${k}:${v}`).join(',')}` : ''}`, file)
       setFiles((f) => ({ ...f, [report]: seen }))
     } catch (error) {
       setFiles((f) => ({ ...f, [report]: undefined }))
@@ -69,18 +76,33 @@ export default function Tally() {
   const wait = parseWhole(days, 0, 365, t('tally.overdueDays'))
   const nothing = !chosen.length || !chosen.some((f) => f.understood)
 
+  const columns = chosen.flatMap((f) => f.columns)
+  const matched = columns.filter((c) => c.field).length
+
   const submit = () => save.mutate({ draft_ids: chosen.map((f) => f.draft_id), close_missing: close, overdue_days: wait.ok ? wait.value : 60 }, {
     onSuccess: () => { ui.toast(t('tally.saved')); navigate('/app/today') },
   })
 
   return (
-    <div className="page tally">
-      <h1 className="page-title">{t('tally.title')}</h1>
-      <p className="lead">{t('tally.lead')}</p>
-      {me?.business.is_sample && (
-        <p><button className="btn btn-primary" disabled={busy !== null} onClick={() => void useSamples()}>{busy === 'samples' ? t('tally.reading') : t('tally.useSamples')}</button></p>
-      )}
-      {REPORTS.map((r) => (
+    <Place className="tally" bare title={t('p.bring')} sub={t('p.bringWhy')}
+      actions={me?.business.is_sample ? <button className="btn btn-primary" disabled={busy !== null} onClick={() => void useSamples()}>{busy === 'samples' ? t('tally.reading') : t('tally.useSamples')}</button> : undefined}
+      facts={chosen.length ? [
+        { k: t('p.read'), n: chosen.reduce((n, f) => n + f.understood, 0) },
+        { k: t('p.matched'), n: `${matched}/${columns.length}`, tone: 'good' },
+        { k: t('p.look'), n: leftOut + columns.length - matched, tone: leftOut + columns.length - matched ? 'warn' : undefined },
+      ] : []}>
+      <section className="leaf" aria-labelledby="from-title">
+        <h2 className="section-title" id="from-title">{t('p.from')}</h2>
+        <ul className="sources">
+          <li className="on"><a href="#tally-files" onClick={(e) => { e.preventDefault(); document.getElementById('tally-files')?.scrollIntoView({ behavior: 'smooth' }) }}><b>{t('p.fromTally')}</b><span>{t('p.fromTallyWhy')}</span></a></li>
+          <li><Link to="/setup#sheet"><b>{t('p.fromExcel')}</b><span>{t('p.fromExcelWhy')}</span></Link></li>
+          <li><Link to="/setup"><b>{t('p.fromWords')}</b><span>{t('p.fromWordsWhy')}</span></Link></li>
+          <li className="soon"><b>{t('p.fromPdf')}</b><em>{t('p.built')}</em></li>
+        </ul>
+      </section>
+      <div className="leaf" id="tally-files">
+      <h2 className="section-title">{t('p.fromTally')}</h2>
+      <div className="tally-grid">{REPORTS.map((r) => (
         <section key={r.key} className="tally-file">
           <div className="tally-head">
             <div>
@@ -94,9 +116,10 @@ export default function Tally() {
             </label>
           </div>
           {errors[r.key] != null && <ErrorNote text={errorText(errors[r.key])} />}
-          {files[r.key] && <Read file={files[r.key]!} />}
+          {files[r.key] && <Read file={files[r.key]!} fix={fixes[r.key] ?? {}} onFix={(fix) => void read(r.key, given.current[r.key]!, fix)} />}
         </section>
-      ))}
+      ))}</div>
+      {!chosen.length && <Joins />}
       <p className="small muted">{t('tally.samples')} {REPORTS.map((r, i) => (
         <span key={r.key}>{i > 0 && ', '}<a href={`/api/tally/samples/${r.sample}`} download>{t(`tally.${r.key}`)}</a> (<a href={`/api/tally/samples/${r.sample.replace('.xlsx', '.xml')}`} download>XML</a>)</span>
       ))}</p>
@@ -120,11 +143,24 @@ export default function Tally() {
         </section>
       )}
       <p className="small muted">{t('tally.notReal')} <Link to="/app/bank">{t('tally.bankToo')}</Link></p>
+      </div>
+    </Place>
+  )
+}
+
+const KEEPS = ['owesRec', 'oweRec', 'stockRec', 'limitRec'] as const
+/** What the three files become: one wire from each file to what Ripple keeps. The bank limit is typed in, so its wire is broken until it is. */
+function Joins() {
+  const { t } = useTranslation()
+  return (
+    <div className="joins">
+      <svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">{[0, 1, 2].flatMap((f) => [-12, -6, 0, 6, 12].map((o) => <path key={`${f}${o}`} d={`M${200 + f * 400 + o} 0C${200 + f * 400 + o} 45 ${150 + f * 300 + o} 45 ${150 + f * 300 + o} 90`} vectorEffect="non-scaling-stroke" />))}</svg>
+      <ul>{KEEPS.map((k) => <li key={k}>{k === 'limitRec' ? <Link to="/app/bank">{t('v.limitRec')}</Link> : t(`v.${k}`)}</li>)}</ul>
     </div>
   )
 }
 
-function Read({ file: f }: { file: Preview }) {
+function Read({ file: f, fix, onFix }: { file: Preview; fix: Record<number, string>; onFix: (fix: Record<number, string>) => void }) {
   const { t } = useTranslation()
   const [all, setAll] = useState(false)
   const stock = f.report === 'STOCK'
@@ -136,6 +172,8 @@ function Read({ file: f }: { file: Preview }) {
       <p className="muted">{[f.company, f.as_of ? t('tally.asOf', { date: longDate(f.as_of) }) : null, f.filename].filter(Boolean).join(', ')}</p>
       {agrees === true && <p><Status tone="in">{t('tally.totalSame')}</Status></p>}
       {agrees === false && <p><Status tone="attn">{t('tally.totalOther', { file: rupees(f.file_total_paise), read: rupees(f.total_paise) })}</Status></p>}
+
+      {f.columns.length > 0 && <Mapping stock={stock} columns={f.columns} fix={fix} onFix={onFix} />}
 
       {f.left_out.length > 0 && (
         <div className="left-out">

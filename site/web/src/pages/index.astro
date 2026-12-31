@@ -1,43 +1,37 @@
 ---
-import '../styles/site.css'
+import Page from '../layouts/Page.astro'
+import Nav from '../components/Nav.astro'
 import Hero from '../components/Hero.astro'
 import HowItWorks from '../components/HowItWorks.tsx'
-import Reports from '../components/Reports.astro'
+import Records from '../components/Records.tsx'
+import App from '../components/App.astro'
 import Morning from '../components/Morning.tsx'
-import Statement from '../components/Statement.tsx'
+import Bank from '../components/Bank.tsx'
 import Facts from '../components/Facts.astro'
 import Limits from '../components/Limits.astro'
 import Footer from '../components/Footer.astro'
-const title = 'Ripple: see the cash gap before it stops your factory'
-const about = 'Ripple reads a Tally export, shows the day your bank limit breaks and gives three ways out: cash to arrange, a buyer to chase, a purchase to hold. It works on sample data, not yet proven with a real factory.'
+import Place from '../components/Place.astro'
+const title = 'Ripple: see the short day before it stops your factory'
+const about = 'Ripple reads the records you already keep, shows the day your bank limit breaks and gives three ways out: a buyer to chase, cash to arrange, a purchase to hold. It works on sample data, not yet proven with a real factory.'
 ---
-<!doctype html>
-<html lang="en-IN">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>{title}</title>
-  <meta name="description" content={about} /><meta property="og:title" content={title} /><meta property="og:description" content={about} /><meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><meta name="theme-color" content="#D8CCB6" />
-  <link rel="preload" as="font" type="font/woff2" href="/fonts/AnekLatin.woff2" crossorigin />
-  <script is:inline>
-    // Decided once, before the first paint: may things move, and does the film along the wall fit this screen and this connection?
-    (() => { const r = document.documentElement, c = navigator.connection || {}, w = innerWidth, h = w <= 760 ? w * 844 / 390 : w * .625
+<Page title={title} about={about}>
+  <Fragment slot="head"><script is:inline>
+    // Decided once, before the first paint: may things move, and is the line good enough for the flight?
+    (() => { const r = document.documentElement, c = navigator.connection || {}
       if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
-      r.classList.add('move'); if (!c.saveData && !/2g|3g/.test(c.effectiveType || '') && innerHeight <= h * 1.04 && self.createImageBitmap) r.classList.add('film') })()
-  </script>
-</head>
-<body>
-  <a class="skip" href="#main">Skip to the page</a>
+      r.classList.add('move'); if (!c.saveData && !/2g|3g/.test(c.effectiveType || '') && innerHeight >= 520 && self.createImageBitmap) r.classList.add('film', 'flying') })() // 'flying' sets the height of the opening, so it is set before anything is drawn and nothing jumps later
+  </script></Fragment>
+  <Nav />
   <main id="main" tabindex="-1">
     <Hero />
-    <HowItWorks client:idle />
-    <Reports />
-    <Morning client:idle />
-    <Statement client:idle />
+    <div class="stand"><Place at="steel" /><HowItWorks client:idle /></div>
+    <Records client:idle />
+    <App />
+    <div class="stand"><Place at="river" /><Morning client:idle /></div>
+    <div class="stand"><Place at="bank" /><Bank client:idle /></div>
     <Facts />
     <Limits />
   </main>
   <Footer />
   <script>import '../scripts/motion.ts'</script>
-</body>
-</html>
+</Page>

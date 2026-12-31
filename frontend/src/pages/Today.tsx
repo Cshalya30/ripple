@@ -1,93 +1,104 @@
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { Answers } from '../components/Answers'
+import { Answers, type Way } from '../components/Answers'
 import { Glyph } from '../components/Glyph'
 import { Morning } from '../components/Morning'
-import { Amount, ErrorNote, Section, Skeleton, SkeletonRows, StripCell } from '../components/ui'
+import { Place } from '../components/Place'
+import { Amount, ErrorNote, Section, Skeleton, StripCell } from '../components/ui'
+import { Board } from '../components/Board'
 import type { GuardBrief } from '../guard/types'
 import { api, errorText } from '../lib/api'
 import { addDays, clock, dayDate, percent, rupees, shortDate, weekday } from '../lib/format'
-import { useBank, useToday, useWrite, type TodayData } from '../lib/queries'
+import { useAnswers, useBank, useParty, usePurchaseOrders, useSalesOrders, useToday, useWrite, type TodayData } from '../lib/queries'
 import { useUI } from '../lib/store'
+
+/** The papers under the board: a wide column, a narrow one, then full-width strips. Move a name to move that part of the screen; take it out to hide it. */
+const PAPERS: Record<'wide' | 'narrow' | 'full', (keyof typeof PAPER)[]> = { wide: ['do', 'ways'], narrow: ['week', 'message', 'risk'], full: ['strip', 'changes'] }
 
 export function Today() {
   const { t } = useTranslation()
   const today = useToday()
-  const bank = useBank()
+  const answers = useAnswers()
+  const [picked, setPicked] = useState<Way | null>(null)
+  // The whole board appears at once: with only some of the figures here, its panels would stand half empty.
+  const chased = answers.data?.state === 'OVER' ? answers.data.answers.chase.bills[0]?.party_id ?? null : null
+  const waiting = [useBank(), useSalesOrders(), usePurchaseOrders(), useParty(chased)].some((q) => q.isLoading)
 
-  if (today.isLoading) {
-    return (
-      <div className="page">
-        <Skeleton h={18} w={160} />
-        <Skeleton h={28} w="70%" style={{ marginTop: 16 }} />
-        <Skeleton h={84} style={{ marginTop: 24 }} />
-        <div style={{ marginTop: 28 }}><SkeletonRows rows={5} h={48} /></div>
-      </div>
-    )
-  }
-  if (today.isError || !today.data) {
+  if (today.isError || (!today.isLoading && !today.data)) {
     const empty = (today.error as any)?.status === 404
     return (
-      <div className="page">
-        {empty ? (
-          <div className="empty">
-            <p className="lead">{t('todayPage.setUp')}</p>
-            <div className="row"><Link className="btn btn-primary" to="/setup">{t('todayPage.describe')}</Link></div>
-          </div>
-        ) : <ErrorNote text={`${t('shell.engineUnreachable')} ${errorText(today.error)}`} retry={() => today.refetch()} />}
-      </div>
+      <Place title={empty ? t('v.start') : t('v.cannotLoad')} sub={empty ? t('todayPage.setUp') : undefined} narrow
+        actions={empty ? <><Link className="btn btn-primary" to="/app/import">{t('v.bringRecords')}</Link><Link className="btn btn-secondary" to="/setup">{t('todayPage.describe')}</Link></> : undefined} bare={empty}>
+        {!empty && <ErrorNote text={`${t('shell.engineUnreachable')} ${errorText(today.error)}`} retry={() => today.refetch()} />}
+      </Place>
     )
   }
+  if (!today.data || answers.isLoading || waiting) return <StageLoading />
   const d = today.data
-  const s = d.summary
-  const account = bank.data?.account
-  const over = bank.data?.forecast?.first_day_over
-
+  // Nothing is picked at first: the board opens on the problem, and picking a way out changes the whole chain.
+  const over = answers.data?.state === 'OVER'
+  const slot: Slot = { d, over, way: over ? picked : null, onWay: (w) => { setPicked(w); document.querySelector('.stage-top')?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, t }
+  if (!answers.data) return <Place title={t('v.cannotLoad')} narrow><ErrorNote text={errorText(answers.error)} retry={() => answers.refetch()} /></Place>
   return (
-    <div className="page">
-      <Answers />
-      <Morning />
+    <div className="today">
+      <Board data={answers.data} way={slot.way} onWay={setPicked}>
+        <div className="cols-paper wide-left"><Papers names={PAPERS.wide} slot={slot} /><Papers names={PAPERS.narrow} slot={slot} /></div>
+        <Papers names={PAPERS.full} slot={slot} />
+        <p className="papers-foot">{t('go.worked', { time: clock(d.run.created_at).slice(0, 5) })}</p>
+      </Board>
+    </div>
+  )
+}
 
-      <div className="strip" style={{ marginTop: 20 }}>
-        {account
-          ? <StripCell label={t('go.roomLeft')}><span className={account.room_paise < 0 ? 'amt-out' : ''}>{rupees(account.room_paise)}</span></StripCell>
-          : <StripCell label={t('common.cashNow')}>{rupees(d.position.cash_now_paise)}</StripCell>}
-        <StripCell label={t('common.toReceive')} sub={t('common.customers', { count: d.position.customers_owing })}>
-          <span className="amt-in">{rupees(d.position.to_receive_paise)}</span>
+function Papers({ names, slot }: { names: (keyof typeof PAPER)[]; slot: Slot }) {
+  return <div className="papers-col">{names.map((name) => { const paper = PAPER[name](slot); return paper && <div key={name} id={name === 'ways' ? 'side' : name} className={`leaf paper-${name}`}>{paper}</div> })}</div>
+}
+
+interface Slot { d: TodayData; over: boolean; way: Way | null; onWay: (way: Way) => void; t: ReturnType<typeof useTranslation>['t'] }
+const PAPER = {
+  do: ({ d, t }: Slot) => <Section title={t('today.doToday')}><DoToday items={d.do_today} today={d.date} /></Section>,
+  week: ({ d, t }: Slot) => <Section title={t('today.thisWeek')}><Week days={d.week} /></Section>,
+  ways: ({ over, way, onWay }: Slot) => (over ? <Answers way={way} onWay={onWay} /> : null),
+  message: () => <Morning />,
+  strip: ({ d }: Slot) => <Strip d={d} />,
+  // With a bank limit the board already says this; the rest is under Everything, What could go wrong.
+  risk: ({ d }: Slot) => (d.guard ? <GuardStrip brief={d.guard} /> : null),
+  changes: ({ d, t }: Slot) => (d.changes ? <Section title={t('today.changed')} aside={<span className="small muted">since {clock(d.changes.since)}</span>}><Changes changes={d.changes} /></Section> : null),
+} satisfies Record<string, (slot: Slot) => ReactNode>
+
+/** The same shapes as the finished board, so nothing jumps when the figures arrive. */
+function StageLoading() {
+  const { t } = useTranslation()
+  return (
+    <div className="today"><div className="board stage loading" role="status" aria-label={t('v.loading')}>
+      <div className="say"><Skeleton h={54} w={360} /><Skeleton h={20} w={280} style={{ marginTop: 12 }} /></div>
+      {['kel', 'bank', 'steel', 'order'].map((n) => <div key={n} className={`node ${n}`} style={{ minHeight: n === 'kel' ? 300 : undefined }}><div style={{ padding: n === 'bank' ? 20 : 0, width: '100%' }}><Skeleton h={18} w="55%" /><Skeleton h={26} w="80%" style={{ marginTop: 10 }} /></div></div>)}
+      <div className="lamp" aria-hidden="true"><i className="cool" style={{ opacity: 1 }} /></div>
+    </div></div>
+  )
+}
+
+function Strip({ d }: { d: TodayData }) {
+  const { t } = useTranslation()
+  const bank = useBank().data
+  const s = d.summary
+  const account = bank?.account
+  const over = bank?.forecast?.first_day_over
+  return (
+    <div className="strip">
+      {account
+        ? <StripCell label={t('go.roomLeft')}><span className={account.room_paise < 0 ? 'amt-out' : ''}>{rupees(account.room_paise)}</span></StripCell>
+        : <StripCell label={t('common.cashNow')}>{rupees(d.position.cash_now_paise)}</StripCell>}
+      <StripCell label={t('common.toReceive')} sub={t('common.customers', { count: d.position.customers_owing })}><span className="amt-in">{rupees(d.position.to_receive_paise)}</span></StripCell>
+      <StripCell label={t('common.toPay')} sub={t('common.suppliers', { count: d.position.suppliers_owed })}>{rupees(d.position.to_pay_paise)}</StripCell>
+      {account ? (
+        <StripCell label={over ? t('go.overIn') : t('go.limitHolds')} sub={over ? t('go.overOn', { date: shortDate(over.date) }) : undefined}>
+          {over ? t('common.days', { count: over.day }) : t('common.days', { count: bank!.days.length })}
         </StripCell>
-        <StripCell label={t('common.toPay')} sub={t('common.suppliers', { count: d.position.suppliers_owed })}>
-          {rupees(d.position.to_pay_paise)}
-        </StripCell>
-        {account ? (
-          <StripCell label={over ? t('go.overIn') : t('go.limitHolds')} sub={over ? t('go.overOn', { date: shortDate(over.date) }) : undefined}>
-            {over ? t('common.days', { count: over.day }) : t('common.days', { count: bank.data!.days.length })}
-          </StripCell>
-        ) : <StripCell label={t('common.runway')}
-          sub={s.buffer_breach ? t('common.bufferBreach', { date: shortDate(s.buffer_breach.date) }) : t('common.noShortfall', { days: s.horizon_days })}>
-          {s.runway_days !== null ? t('common.days', { count: s.runway_days }) : `${s.horizon_days}+ days`}
-        </StripCell>}
-      </div>
-
-      <div className="today-grid">
-        <Section title={t('today.doToday')}>
-          <DoToday items={d.do_today} today={d.date} />
-        </Section>
-        <Section title={t('today.thisWeek')}>
-          <Week days={d.week} />
-        </Section>
-      </div>
-
-      {/* With a bank limit, the answer at the top already says this; the rest is under More, Risk and loans. */}
-      {!account && <GuardStrip brief={d.guard} />}
-
-      {d.changes && (
-        <Section title={t('today.changed')} aside={<span className="micro faint mono">since {clock(d.changes.since)}</span>}>
-          <Changes changes={d.changes} />
-        </Section>
-      )}
-      <p className="small muted" style={{ marginTop: 24 }}>
-        {t('go.worked', { time: clock(d.run.created_at).slice(0, 5) })}
-      </p>
+      ) : <StripCell label={t('common.runway')} sub={s.buffer_breach ? t('common.bufferBreach', { date: shortDate(s.buffer_breach.date) }) : t('common.noShortfall', { days: s.horizon_days })}>
+        {s.runway_days != null ? t('common.days', { count: s.runway_days }) : `${s.horizon_days}+ days`}
+      </StripCell>}
     </div>
   )
 }

@@ -2,7 +2,8 @@ import { MicrophoneIcon, StopIcon } from '@phosphor-icons/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Fragment, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Logo } from '../components/Glyph'
+import { Outside } from '../components/Outside'
+import { useAnchor } from '../lib/anchor'
 import { LanguageSelect } from '../components/VoiceSettings'
 import { Dialog, ErrorNote, Section } from '../components/ui'
 import { api, errorText } from '../lib/api'
@@ -53,7 +54,9 @@ export default function Setup() {
   const [csvMode, setCsvMode] = useState<'replace' | 'merge'>('replace')
   const dictation = useSpeechInput({ lang, continuous: true, maxMs: 180_000, onFinal: (heard) => setText((t) => `${t} ${heard}`.trim().slice(0, 8000)) })
 
-  if (me.isError) return <div className="page"><ErrorNote text="Sign in first." /> <Link to="/login">Sign in</Link></div>
+  useAnchor(!draft)
+
+  if (me.isError) return <Outside narrow title="Set up your business"><ErrorNote text="Sign in first." /><Link className="btn btn-primary" to="/login">Sign in</Link></Outside>
   const owner = me.data?.user.role === 'OWNER'
 
   const submit = async (sourceText: string) => {
@@ -110,11 +113,7 @@ export default function Setup() {
   }
 
   return (
-    <div className="density-simple" style={{ minHeight: '100%' }}>
-      <div className="page" style={{ maxWidth: 1200 }}>
-        <div className="row" style={{ marginBottom: 20 }}><Logo /><span className="spacer" /><Link className="btn btn-quiet" to="/app/today">Back to the app</Link></div>
-        <h1 className="h1">Set up your khata</h1>
-        <p className="muted">Describe → review → approve. Nothing is saved until you approve. Approving replaces this business's records.</p>
+    <Outside home="/app/today" title="Set up your business" sub="Tell Ripple in your own words, or bring a sheet. Nothing is saved until you have looked at it and said yes.">
         {!owner && me.data && <ErrorNote text="Only the owner can set up the business." />}
 
         {!draft && (
@@ -134,19 +133,19 @@ export default function Setup() {
             <div className="row-wrap" style={{ marginTop: 14 }}>
               <button className="btn btn-primary" disabled={!owner || !text.trim() || busy !== null} onClick={() => submit(text)}>{busy === 'draft' ? 'Reading your description' : 'Read my description'}</button>
               <span className="faint">or</span>
-              <button className="btn btn-secondary" disabled={!owner || busy !== null} onClick={() => setConfirm('demo')}>Load the demo business</button>
+              <button className="btn btn-secondary" disabled={!owner || busy !== null} onClick={() => setConfirm('demo')}>Load the sample business</button>
             </div>
-          <p style={{ marginTop: 18 }}><Link className="btn btn-secondary" to="/app/import">Bring in a Tally export</Link></p>
-          <div className="notice" style={{ marginTop: 18 }}>
-            <div className="label">Or import a CSV</div>
-            <p className="small muted" style={{ margin: '4px 0 10px' }}>Upload the ledger columns you already use, or download the Ripple template for inventory, orders, bills and expenses.</p>
+          <div className="sheet-in" id="sheet">
+            <h3 className="section-title">Or bring a sheet from Excel</h3>
+            <p className="muted">Save it as a CSV file. Use the ledger columns you already have, or start from our template. It shows you every row before it saves.</p>
             <div className="row-wrap">
               <label className="btn btn-secondary">
                 {busy === 'csv' ? 'Checking CSV…' : 'Choose CSV'}
                 <input type="file" accept=".csv,text/csv" hidden disabled={!owner || busy !== null}
                   onChange={(e) => { const file = e.target.files?.[0]; if (file) void previewCsv(file); e.currentTarget.value = '' }} />
               </label>
-              <a className="btn btn-quiet" href="/api/setup/csv-template" download="ripple-import-template.csv">Download template</a>
+              <a className="btn btn-quiet" href="/api/setup/csv-template" download="ripple-import-template.csv">Download the template</a>
+              <Link className="btn btn-quiet" to="/app/import">I have a Tally export</Link>
             </div>
           </div>
           </Section>
@@ -218,15 +217,14 @@ export default function Setup() {
           </>
         )}
         <Dialog open={confirm !== null} onClose={() => setConfirm(null)} title={confirm === 'csv' && csvMode === 'merge' ? 'Merge this CSV into your records?' : 'Replace this business\'s records?'}
-          description={confirm === 'demo' ? 'Everything you have entered is removed and the demo business is loaded in its place.' : confirm === 'csv' && csvMode === 'merge' ? 'The reviewed CSV rows will be added to this business. Existing records stay in place.' : 'Everything you have entered is removed and replaced with what you approved here.'}>
+          description={confirm === 'demo' ? 'Everything you have entered is removed and the sample business is loaded in its place.' : confirm === 'csv' && csvMode === 'merge' ? 'The reviewed CSV rows will be added to this business. Existing records stay in place.' : 'Everything you have entered is removed and replaced with what you approved here.'}>
           <p className="small muted" style={{ margin: 0 }}>{confirm === 'csv' && csvMode === 'merge' ? 'Repeated rows are safely ignored. Review the preview before continuing.' : 'This cannot be undone. Export your data from Settings first if you want a copy.'}</p>
           <div className="dialog-actions">
             <button className="btn btn-secondary" onClick={() => setConfirm(null)}>Keep my records</button>
-            <button className="btn btn-primary" onClick={() => (confirm === 'demo' ? loadDemo() : confirm === 'csv' ? approveCsv() : approve())}>{confirm === 'demo' ? 'Replace with the demo' : confirm === 'csv' && csvMode === 'merge' ? 'Merge and build' : 'Replace and build'}</button>
+            <button className="btn btn-primary" onClick={() => (confirm === 'demo' ? loadDemo() : confirm === 'csv' ? approveCsv() : approve())}>{confirm === 'demo' ? 'Replace with the sample' : confirm === 'csv' && csvMode === 'merge' ? 'Merge and build' : 'Replace and build'}</button>
           </div>
         </Dialog>
-      </div>
-    </div>
+    </Outside>
   )
 }
 

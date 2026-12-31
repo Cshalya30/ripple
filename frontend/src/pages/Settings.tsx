@@ -1,7 +1,10 @@
+import { ASSISTANT } from '../lib/words'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { DatasheetButton } from '../components/DatasheetButton'
+import { Flap, Flaps, Place } from '../components/Place'
+import { useAnchor } from '../lib/anchor'
 import { SkeletonRows, ConfirmButton, ErrorNote, Section, Seg } from '../components/ui'
 import { VoiceSettings } from '../components/VoiceSettings'
 import { api, errorText, fieldIssues } from '../lib/api'
@@ -28,6 +31,8 @@ function useSettingsWrite<T>(fn: (body: T) => Promise<any>) {
   })
 }
 
+type Tab = 'you' | 'business' | 'money' | 'team' | 'data'
+
 export default function Settings({ me }: { me: Me }) {
   const finance = isFinance(me.user.role)
   const owner = me.user.role === 'OWNER'
@@ -35,6 +40,7 @@ export default function Settings({ me }: { me: Me }) {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const ui = useUI()
+  const { t } = useTranslation()
   const setPref = async (patch: Partial<Prefs>) => {
     try {
       qc.setQueryData(['me'], await api.put<Me>('/me/prefs', patch))
@@ -51,17 +57,28 @@ export default function Settings({ me }: { me: Me }) {
     navigate('/login')
   }
 
+  // The address after # is the folder tab. #language is a part of the first one.
+  const asked = useLocation().hash.slice(1)
+  const tabs = (['you', ...(finance ? ['business', 'money'] : []), ...(owner ? ['team'] : []), 'data'] as const) as readonly Tab[]
+  const tab = tabs.includes(asked as Tab) ? (asked as Tab) : 'you'
+  useAnchor(asked === 'language')
+
   return (
-    <div className="page" style={{ maxWidth: 960 }}>
-      <div className="page-head"><h1 className="h1">Settings</h1></div>
-
-      {finance && settings.isLoading && <SkeletonRows rows={10} h={64} />}
-      {finance && settings.isError && <ErrorNote text={errorText(settings.error)} retry={() => settings.refetch()} />}
-      {finance && settings.data && <BusinessProfile data={settings.data.business} editable={owner} />}
-      {finance && settings.data && <MoneyRules data={settings.data} />}
-      {owner && settings.data?.team && <Team team={settings.data.team} me={me} />}
-
-      {!(finance && settings.isLoading) && <>
+    <Place narrow title={t('f.settings')} flaps={<Flaps label={t('f.settings')}>{tabs.map((k) => <Flap key={k} on={tab === k} onClick={() => navigate(`#${k}`)}>{t(`p.s_${k}`)}</Flap>)}</Flaps>}>
+      {finance && tab !== 'you' && settings.isLoading && <SkeletonRows rows={8} h={64} />}
+      {finance && tab !== 'you' && settings.isError && <ErrorNote text={errorText(settings.error)} retry={() => settings.refetch()} />}
+      {tab === 'business' && settings.data && <BusinessProfile data={settings.data.business} editable={owner} />}
+      {tab === 'money' && settings.data && <MoneyRules data={settings.data} />}
+      {tab === 'team' && owner && settings.data?.team && <Team team={settings.data.team} me={me} />}
+      {tab === 'data' && finance && <DataSection me={me} />}
+      {tab === 'data' && (
+      <Section title="Privacy and security">
+        <p className="small muted">Your records stay in Ripple's database. Only the text you send to {ASSISTANT} or to the set-up assistant goes to the AI provider (Groq). Every amount and date is computed by Ripple's own engine, never by the AI.</p>
+        <Sessions />
+        <div className="row" style={{ marginTop: 8 }}><button className="btn btn-secondary" onClick={() => logout(true)}>Log out everywhere</button></div>
+      </Section>
+      )}
+      {tab === 'you' && <>
       <Section title="Display">
         <Row label="Colours" hint="Warm is lower contrast, for long evenings.">
           <Seg label="Theme" value={me.prefs.theme} onChange={(theme) => setPref({ theme })} options={[{ value: 'day', label: 'Light' }, { value: 'night', label: 'Dark' }, { value: 'lamp', label: 'Warm' }]} />
@@ -74,13 +91,13 @@ export default function Settings({ me }: { me: Me }) {
         </Row>
       </Section>
 
-      <Section title="Language">
+      <Section title="Language" id="language">
         {([['language_ui', 'App language'], ['language_messages', 'Message drafts']] as const).map(([key, label]) => (
           <Row key={key} label={label}>
             <Seg label={label} value={me.prefs[key]} onChange={(v) => setPref({ [key]: v } as Partial<Prefs>)} options={LANGUAGES} />
           </Row>
         ))}
-        <p className="micro faint">Kannada, Hindi and Tamil are drafts awaiting a check by a fluent speaker. Some older screens, this one included, are in English only. The language Ask Ripple replies in is set under Voice below.</p>
+        <p className="micro faint">Kannada, Hindi and Tamil are drafts awaiting a check by a fluent speaker. Some older screens, this one included, are in English only. The language {ASSISTANT} replies in is set under Voice below.</p>
       </Section>
 
       <VoiceSettings prefs={me.prefs} setPref={setPref} />
@@ -101,20 +118,12 @@ export default function Settings({ me }: { me: Me }) {
         </Section>
       )}
 
-      {finance && <DataSection me={me} />}
-
-      <Section title="Privacy and security">
-        <p className="small muted">Your records stay in Ripple's database. Only the text you send to Ask Ripple or to the set-up assistant goes to the AI provider (Groq). Every amount and date is computed by Ripple's own engine, never by the AI.</p>
-        <Sessions />
-        <div className="row" style={{ marginTop: 8 }}><button className="btn btn-secondary" onClick={() => logout(true)}>Log out everywhere</button></div>
-      </Section>
-
       <Section title="Account">
         <Row label="Signed in as"><span>{me.user.name} · <span className="mono small">{me.user.email}</span> · {me.user.role.toLowerCase()}</span></Row>
         <div className="row" style={{ marginTop: 8 }}><button className="btn btn-primary" onClick={() => logout()}>Log out</button></div>
       </Section>
       </>}
-    </div>
+    </Place>
   )
 }
 
@@ -191,7 +200,7 @@ function BusinessProfile({ data, editable }: { data: any; editable: boolean }) {
               <option value="">Not registered</option><option value="MICRO">Micro</option><option value="SMALL">Small</option><option value="MEDIUM">Medium</option>
             </select>
           </label>
-          <label className="field"><span className="field-label">Business type</span><input className="input" disabled value="Manufacturer (v1 supports this shape only)" /></label>
+          <label className="field"><span className="field-label">Business type</span><input className="input" disabled value="Manufacturer" /></label>
           <label className="field" style={{ gridColumn: '1 / -1' }}><span className="field-label">Address</span>
             <input className="input" disabled={!editable} maxLength={320} value={form.address} aria-invalid={!!shown('address')} onChange={(e) => set('address', e.target.value)} onBlur={() => blur('address')} />
             <Hint id="address-hint" error={shown('address')} />

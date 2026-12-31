@@ -15,8 +15,9 @@ import { useVoicePrefs } from '../lib/voicePrefs'
 import { Glyph } from './Glyph'
 import { LanguageSelect } from './VoiceSettings'
 
+
 const CHIPS: Record<AssistantLang, { finance: string[]; supervisor: string[] }> = {
-  en: { finance: ['When does my limit break?', 'What are my ways out?', 'Who should I chase?', 'What is my drawing power?'], supervisor: ['Which material is short?', 'What does waiting mean?'] },
+  en: { finance: ['When does my limit break?', 'What are my ways out?', 'Who should I chase?', 'How much bank limit is left?'], supervisor: ['Which material is short?', 'What does waiting mean?'] },
   ta: { finance: ['ஏன் குறைவு?', 'தீர்வுகள்', 'யாரிடம் வசூலிக்க?', 'இன்று என்ன செய்ய?'], supervisor: ['எந்த சரக்கு குறைவு?'] },
   hi: { finance: ['बैंक लिमिट कब टूटेगी?', 'क्या उपाय हैं?', 'किससे वसूलें?', 'आज क्या करूँ?'], supervisor: ['कौन सा माल कम है?'] },
   te: { finance: ['ఎందుకు తగ్గింది?', 'పరిష్కారాలు', 'ఎవరి దగ్గర వసూలు చేయాలి?'], supervisor: ['ఏ సరుకు తక్కువగా ఉంది?'] },
@@ -159,7 +160,7 @@ export function MunimPanel({ me, page = false }: { me: Me; page?: boolean }) {
   return (
     <>
       <div className="ask-head">
-        {page ? <h1>{t('go.ask')}</h1> : <strong>{t('go.ask')}</strong>}
+        {!page && <strong>{t('go.ask')}</strong>}
         <span className="spacer" />
         <LanguageSelect compact label="Reply language" value={lang as VoiceLang} onChange={changeLang} />
         <button className="icon-btn" onClick={() => void setPref({ read_aloud: !readAloud })} aria-pressed={readAloud} disabled={!speaker.supported}

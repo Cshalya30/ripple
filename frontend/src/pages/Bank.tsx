@@ -1,67 +1,50 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { AskBank } from '../components/AskBank'
 import { LimitChart } from '../components/LimitChart'
+import { Flap, Flaps, Place } from '../components/Place'
 import { Statements } from '../components/Statements'
-import { ConfirmButton, Dialog, ErrorNote, Section, Seg, Skeleton, Status } from '../components/ui'
+import { Dialog, ErrorNote, Section, Seg, Skeleton, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { dayDate, longDate, rupees, shortDate } from '../lib/format'
-import { useBank, useCaAccess, useWrite } from '../lib/queries'
+import { useBank, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
-import type { BankAccount, BankData, Me } from '../lib/types'
+import type { BankAccount, BankData } from '../lib/types'
 import { parseMoney, parsePercentToBps, parseWhole } from '../lib/validate'
 
 const plain = (paise: number) => rupees(paise).replace('₹', '')
 
-export default function Bank({ me }: { me: Me }) {
+export default function Bank() {
   const { t } = useTranslation()
   const bank = useBank()
   const [editing, setEditing] = useState(false)
-  if (bank.isLoading) return <div className="page"><Skeleton h={30} w={260} /><Skeleton h={260} style={{ marginTop: 24 }} /></div>
-  if (bank.isError || !bank.data) return <div className="page"><ErrorNote text={errorText(bank.error)} retry={() => bank.refetch()} /></div>
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  const tab = hash === '#ask' ? 'ask' : hash === '#statement' ? 'statement' : 'limit'
   const d = bank.data
+  const a = d?.account
   return (
-    <div className="page">
-      <h1 className="page-title">{t('bank.title')}</h1>
-      {d.account ? <Limit data={d} account={d.account} onEdit={() => setEditing(true)} /> : (
-        <div className="empty-start">
-          <p className="lead">{t('bank.addWhy')}</p>
-          <button className="btn btn-primary" onClick={() => setEditing(true)}>{t('bank.add')}</button>
-        </div>
-      )}
-      <Statements />
-      <p><Link className="btn btn-secondary" to="/app/import">{t('tally.open')}</Link></p>
-      {me.user.role === 'OWNER' && <YourCa />}
-      {editing && <BankForm data={d} onClose={() => setEditing(false)} />}
-    </div>
+    <Place title={t('p.bank')}
+      sub={!d ? undefined : a ? (a.label === 'Cash credit' ? t('bank.cc') : a.label) : t('bank.addWhy')}
+      facts={a ? [{ k: t('bank.used'), n: rupees(a.used_paise), m: t('r.ofLimit', { limit: rupees(a.usable_limit_paise) }) }, { k: t('bank.room'), n: rupees(a.room_paise), m: t('r.ofLimit', { limit: rupees(a.usable_limit_paise) }), tone: a.room_paise < 0 ? 'bad' : 'good' }] : []}
+      actions={d && <button className="btn btn-secondary" onClick={() => setEditing(true)}>{t(a ? 'bank.change' : 'bank.add')}</button>}
+      flaps={<Flaps label={t('p.bank')}>
+        <Flap on={tab === 'limit'} onClick={() => navigate('/app/bank')}>{t('p.tabLimit')}</Flap>
+        <Flap on={tab === 'ask'} onClick={() => navigate('/app/bank#ask')}>{t('p.tabAsk')}</Flap>
+        <Flap on={tab === 'statement'} onClick={() => navigate('/app/bank#statement')}>{t('p.tabPaper')}</Flap>
+      </Flaps>} bare={!!a && tab === 'limit'}>
+      {bank.isLoading && <Skeleton h={420} />}
+      {bank.isError && <ErrorNote text={errorText(bank.error)} retry={() => bank.refetch()} />}
+      {d && tab === 'limit' && (a ? <Limit data={d} account={a} /> : <p className="lead">{t('bank.addWhy')}</p>)}
+      {tab === 'ask' && <AskBank />}
+      {tab === 'statement' && <Statements />}
+      {editing && d && <BankForm data={d} onClose={() => setEditing(false)} />}
+    </Place>
   )
 }
 
-/** Who outside the business may open the statements. */
-function YourCa() {
-  const { t } = useTranslation()
-  const toast = useUI((s) => s.toast)
-  const access = useCaAccess(true)
-  const [email, setEmail] = useState('')
-  const add = useWrite((body: object) => api.post('/ca/access', body))
-  const remove = useWrite((id: string) => api.del(`/ca/access/${encodeURIComponent(id)}`))
-  return (
-    <Section title={t('ca.yours')}>
-      <p style={{ maxWidth: '62ch' }}>{t('ca.yoursWhy')}</p>
-      {access.data?.cas.map((c) => (
-        <p key={c.id} className="row-wrap"><span><b>{c.name}</b> {c.email}</span>
-          <ConfirmButton label={t('ca.remove')} confirmLabel={t('ca.removeSure')} disabled={remove.isPending} onConfirm={() => remove.mutate(c.id)} /></p>
-      ))}
-      <form className="row-wrap" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); add.mutate({ email: email.trim() }, { onSuccess: () => { setEmail(''); toast(t('ca.added')) } }) }}>
-        <label className="field" style={{ flex: '1 1 240px', maxWidth: 360 }}><span className="field-label">{t('ca.email')}</span><input className="input" type="email" autoComplete="off" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <button className="btn btn-secondary" disabled={add.isPending}>{t('ca.add')}</button>
-      </form>
-      {(add.isError || remove.isError || access.isError) && <ErrorNote text={errorText(add.error ?? remove.error ?? access.error)} />}
-    </Section>
-  )
-}
-
-function Limit({ data, account: a, onEdit }: { data: BankData; account: BankAccount; onEdit: () => void }) {
+function Limit({ data, account: a }: { data: BankData; account: BankAccount }) {
   const { t } = useTranslation()
   const [table, setTable] = useState(false)
   const [onTime, setOnTime] = useState(false)
@@ -77,22 +60,9 @@ function Limit({ data, account: a, onEdit }: { data: BankData; account: BankAcco
   const interest = days.reduce((sum, d) => sum + (d.interest_paise ?? 0), 0)
   return (
     <>
+      <div className="bank-parts">
+      <div className="leaf">
       <p className={`answer${f?.first_day_over || a.room_paise < 0 ? ' bad' : ''}`}>{answer}</p>
-      <Meter account={a} />
-      {a.warnings.map((w) => (
-        <p key={w} className={`notice ${w.startsWith('USED') || w === 'STATEMENT_TOO_OLD' ? 'bad' : 'attn'}`}>
-          <Status tone={w.startsWith('USED') || w === 'STATEMENT_TOO_OLD' ? 'out' : 'attn'}>{t(`bank.warn_${w}`, { date: dayDate(a.statement.too_old_from) })}</Status>
-        </p>
-      ))}
-      <dl className="facts">
-        <div><dt>{t('bank.sanctioned')}</dt><dd>{rupees(a.sanctioned_limit_paise)}</dd></div>
-        <div><dt>{t('bank.power')} <small>{a.statement.as_of && a.drawing_power_paise !== null ? t('bank.powerFrom', { date: shortDate(a.statement.as_of) }) : t('bank.powerNone')}</small></dt><dd>{rupees(a.drawing_power_paise)}</dd></div>
-        <div><dt>{t('bank.usable')} <small>{t('bank.usableWhy')}</small></dt><dd>{rupees(a.usable_limit_paise)}</dd></div>
-        <div><dt>{t('bank.used')}</dt><dd>{rupees(a.used_paise)}</dd></div>
-        <div><dt>{t('bank.room')}</dt><dd className={a.room_paise < 0 ? 'bad' : ''}>{rupees(a.room_paise)}</dd></div>
-        <div><dt>{t('bank.rate')}</dt><dd>{t('bank.perYear', { rate: a.annual_rate_bps / 100 })}</dd></div>
-      </dl>
-      <button className="btn btn-secondary" onClick={onEdit}>{t('bank.change')}</button>
       <Section title={heading} aside={<button className="btn btn-sm btn-quiet" onClick={() => setTable(!table)}>{table ? t('bank.showChart') : t('bank.showDays')}</button>}>
         {punctual && (
           <div className="chart-pick">
@@ -114,6 +84,24 @@ function Limit({ data, account: a, onEdit }: { data: BankData; account: BankAcco
         {punctual && <p>{promise(punctual, t)}</p>}
         {interest > 0 && <p className="small muted">{t('bank.interestNote', { amount: rupees(interest) })}</p>}
       </Section>
+      </div>
+      <div className="leaf">
+      <Meter account={a} />
+      {a.warnings.map((w) => (
+        <p key={w} className={`notice ${w.startsWith('USED') || w === 'STATEMENT_TOO_OLD' ? 'bad' : 'attn'}`}>
+          <Status tone={w.startsWith('USED') || w === 'STATEMENT_TOO_OLD' ? 'out' : 'attn'}>{t(`bank.warn_${w}`, { date: dayDate(a.statement.too_old_from) })}</Status>
+        </p>
+      ))}
+      <dl className="facts">
+        <div><dt>{t('bank.sanctioned')}</dt><dd>{rupees(a.sanctioned_limit_paise)}</dd></div>
+        <div><dt>{t('bank.power')} <small>{a.statement.as_of && a.drawing_power_paise !== null ? t('bank.powerFrom', { date: shortDate(a.statement.as_of) }) : t('bank.powerNone')}</small></dt><dd>{rupees(a.drawing_power_paise)}</dd></div>
+        <div><dt>{t('bank.usable')} <small>{t('bank.usableWhy')}</small></dt><dd>{rupees(a.usable_limit_paise)}</dd></div>
+        <div><dt>{t('bank.used')}</dt><dd>{rupees(a.used_paise)}</dd></div>
+        <div><dt>{t('bank.room')}</dt><dd className={a.room_paise < 0 ? 'bad' : ''}>{rupees(a.room_paise)}</dd></div>
+        <div><dt>{t('bank.rate')}</dt><dd>{t('bank.perYear', { rate: a.annual_rate_bps / 100 })}</dd></div>
+      </dl>
+      </div>
+      </div>
     </>
   )
 }

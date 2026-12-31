@@ -1,0 +1,27 @@
+/* Written by brand/build.py from brand/tokens.json. Do not edit here. */
+:root {
+  --wall: #D8CCB6; /* oklch(0.8491 0.0326 82.76) sand plaster: the website's ground */
+  --cream: #F6EFDF; /* oklch(0.9533 0.0225 87.15) paper: the app's ground */
+  --deep: #0B2E22; /* oklch(0.2719 0.0461 166.86) deep green: text, the paint edge */
+  --green: #14503B; /* oklch(0.3871 0.0707 165.44) factory green: signs, main buttons */
+  --gold: #F2A93B; /* oklch(0.7871 0.1471 73.02) marigold: the money line, one accent */
+  --red: #A92B17; /* oklch(0.4868 0.1656 31.81) trouble only: one thing on a screen */
+  --corner-sheet: 4px;
+  --corner-plate: 6px;
+  --corner-tag: 8px;
+  --corner-tray: 10px;
+  --t-press: 90ms;
+  --t-state: 160ms;
+  --t-roll: 240ms;
+  --t-move: 300ms;
+  --t-flip: 450ms;
+  --t-draw: 900ms;
+  --t-glow: 1500ms;
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  --ease-reveal: cubic-bezier(.05,.7,.1,1);
+  --ease-move: cubic-bezier(.2,0,0,1);
+  --ease-exit: cubic-bezier(.3,0,.8,.15);
+  --lh-latn: 1.5;
+  --lh-deva: 1.6;
+  --lh-knda: 1.75;
+}

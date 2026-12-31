@@ -43,7 +43,7 @@ export function Transactions() {
               {tx.data.rows.map((r) => (
                 <tr key={r.id}>
                   <td className="mono nowrap c-note">{shortDate(r.date)} <span className="faint">{r.date.slice(2, 4)}</span></td>
-                  <td className="truncate c-main" style={{ maxWidth: 220 }}>{r.party_name ?? <span className="faint">·</span>}</td>
+                  <td className="truncate c-main" style={{ maxWidth: 220 }}>{r.party_name ?? <span className="no-name">{r.details}</span>}</td>
                   <td className={r.status === 'PENDING' ? 'small c-wide' : 'small truncate c-wide'} style={{ maxWidth: r.status === 'PENDING' ? 320 : 220 }}>{r.details}{r.status === 'PENDING' && <> <Status tone="wait">{t('bookPage.pending')}</Status>{' '}
                     <button className="btn btn-sm btn-secondary" disabled={settle.isPending} aria-label={`Mark the pending ${r.medium.toLowerCase()} ${r.direction === 'IN' ? 'from' : 'to'} ${r.party_name ?? 'this party'} as cleared`}
                       onClick={() => settle.mutate({ id: r.id, status: 'CLEARED' })}>{t('bookPage.cleared')}</button>{' '}

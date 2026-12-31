@@ -59,6 +59,8 @@ class _Trial:
             "still_over": None if self.over is None else {"date": self.over["date"], "over_paise": -self.over["net_paise"]},
             "later_break": None if self.later is None else {"date": self.later["date"], "over_paise": -self.later["net_paise"]},
             "series": [{"day": p["day"], "date": p["date"], "room_paise": p["net_paise"], "used_paise": p.get("used_paise")} for p in self.series],
+            # Orders that leave after the day they were promised, in this run. None means it does not leave within the forecast.
+            "late_orders": [{"order_id": o, "days": d} for o, d in sorted(self.late.items()) if d is None or d > 0],
         }
 
 

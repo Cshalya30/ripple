@@ -1,0 +1,185 @@
+[
+ {
+  "name": "See it coming",
+  "items": [
+   {
+    "name": "Today",
+    "line": "The day money runs short, why, and what to do about it"
+   },
+   {
+    "name": "The next 90 days",
+    "line": "Your cash on every day ahead, from your own bills"
+   },
+   {
+    "name": "Ripple chain",
+    "line": "Follow one late payment through steel, orders and cash"
+   },
+   {
+    "name": "Day by day",
+    "line": "Play the days forward and see what happens on each"
+   },
+   {
+    "name": "How a day is decided",
+    "line": "Every step Ripple took to work out one day"
+   },
+   {
+    "name": "What could go wrong",
+    "line": "How likely a short day is, from how late each buyer has paid before"
+   },
+   {
+    "name": "Safe to spend",
+    "line": "The most that can go out today without a short day later"
+   },
+   {
+    "name": "Compare two plans",
+    "line": "Change a date or an amount and see both lines together"
+   }
+  ]
+ },
+ {
+  "name": "Act on it",
+  "items": [
+   {
+    "name": "Chase, Cash, Hold",
+    "line": "Three ways out, each tested on your own dates"
+   },
+   {
+    "name": "Do today",
+    "line": "The short list for this morning"
+   },
+   {
+    "name": "Morning message",
+    "line": "Written for you every morning. You press send"
+   },
+   {
+    "name": "Ways to fix it",
+    "line": "More ways to fix a short day, with what each one costs"
+   },
+   {
+    "name": "Can I take this order?",
+    "line": "Test a new order before you say yes"
+   },
+   {
+    "name": "If I make this payment",
+    "line": "Pay now, on the day, in halves or later: what each one does"
+   },
+   {
+    "name": "Remind a buyer",
+    "line": "A ready message for one bill. You press send"
+   },
+   {
+    "name": "Call a buyer",
+    "line": "Ripple phones, asks for a date and writes it down",
+    "built": true
+   }
+  ]
+ },
+ {
+  "name": "Your records",
+  "items": [
+   {
+    "name": "Bring your records",
+    "line": "A Tally export or a sheet from Excel. PDF and other software: being built"
+   },
+   {
+    "name": "Buyers and suppliers",
+    "line": "Who owes you, whom you owe, and how each one pays"
+   },
+   {
+    "name": "Buyer record",
+    "line": "One buyer: every bill and how late it was paid"
+   },
+   {
+    "name": "Orders",
+    "line": "What you promised and when it will really leave"
+   },
+   {
+    "name": "Purchases",
+    "line": "What you have ordered and when it must be paid"
+   },
+   {
+    "name": "Stock",
+    "line": "What is on the racks, what is free, what will run out"
+   },
+   {
+    "name": "What goes into a product",
+    "line": "The material each product needs"
+   },
+   {
+    "name": "All entries",
+    "line": "Every payment in and out"
+   },
+   {
+    "name": "Record a payment",
+    "line": "Money in or out, against a bill"
+   },
+   {
+    "name": "Add an order",
+    "line": "Type it once and the forecast changes"
+   },
+   {
+    "name": "Checks on your books",
+    "line": "Paid twice, paid too much, or bills that do not add up"
+   },
+   {
+    "name": "Describe your business",
+    "line": "Set it up in your own words"
+   },
+   {
+    "name": "Download a datasheet",
+    "line": "Everything about one buyer, or the whole business"
+   }
+  ]
+ },
+ {
+  "name": "The bank",
+  "items": [
+   {
+    "name": "Bank limit",
+    "line": "How much is free, and the day it is crossed"
+   },
+   {
+    "name": "Ready to ask the bank",
+    "line": "The next 12 months the way a bank reads them"
+   },
+   {
+    "name": "Stock statement",
+    "line": "The monthly paper your bank asks for, drafted from your records"
+   }
+  ]
+ },
+ {
+  "name": "Help and settings",
+  "items": [
+   {
+    "name": "Ask Ripple",
+    "line": "Ask by typing or speaking. Answers only from your records"
+   },
+   {
+    "name": "Add by speaking",
+    "line": "Say a new customer or a bill, check it, save it",
+    "built": true
+   },
+   {
+    "name": "Search",
+    "line": "Jump to any buyer, order or screen"
+   },
+   {
+    "name": "Alerts",
+    "line": "What needs you today"
+   },
+   {
+    "name": "English, Kannada, Hindi, Tamil",
+    "line": "The main screens in four languages. Drafts, waiting for a fluent speaker"
+   },
+   {
+    "name": "People and access",
+    "line": "Your son, your accounts person, your supervisor"
+   },
+   {
+    "name": "Settings",
+    "line": "Working days, message time, text size, colours"
+   }
+  ]
+ }
+]

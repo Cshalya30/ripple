@@ -1,3 +1,118 @@
+# Site and app audit, round 4
+
+**Before picture: 30 December 2026, before anything in round 4 was changed.** Pictures: `stills/r4-baseline/` at 1440×900, 1366×768, 1365×630 and 390×844.
+
+## Scores before round 4
+
+Out of 100, on the round 4 rubric: art direction 18, brand and type 12, no AI-look 15, motion 12, numbers 10, Cash, Chase and Hold clear 10, touch and languages 8, accessibility 7, speed 5, honesty 3. One pass each on laptop, projector and phone pictures, then the average.
+
+**These are my own scores, not a fresh reviewer's.** The round 3 numbers used a different rubric that did not take marks off for a plain app, for a page that offers Ripple to CAs, or for a font that is not its own, so the two columns are not a drop in quality. Nothing on the page changed between them.
+
+| Part | Round 3 rubric | Laptop | Projector | Phone | Round 4 before | Laptop, in parts |
+|---|---|---|---|---|---|---|
+| Site: hero | 92 | 84 | 84 | 79 | **82** | 15, 9, 13, 10, 9, 7, 8, 6, 4, 3 |
+| Site: how it works | 90 | 79 | 78 | 77 | **78** | 13, 8, 13, 10, 9, 7, 6, 6, 4, 3 |
+| Site: three reports | 87 | 70 | 70 | 71 | **70** | 11, 8, 12, 6, 9, 4, 6, 6, 5, 3 |
+| Site: 6:58 AM message | 90 | 83 | 82 | 80 | **82** | 15, 8, 13, 9, 8, 9, 8, 6, 4, 3 |
+| Site: for CAs | 89 | 73 | 73 | 71 | **72** | 14, 8, 13, 7, 8, 4, 6, 6, 4, 3 |
+| Site: why the day matters | 86 | 66 | 66 | 65 | **66** | 9, 8, 11, 6, 9, 4, 5, 6, 5, 3 |
+| Site: Ripple will not | 86 | 64 | 64 | 64 | **64** | 8, 8, 11, 5, 7, 6, 5, 6, 5, 3 |
+| Site: pilot and footer | 87 | 73 | 72 | 71 | **72** | 13, 9, 13, 7, 7, 5, 5, 6, 5, 3 |
+| App: Today | not scored | 63 | 63 | 66 | **64** | 6, 7, 8, 5, 8, 9, 7, 6, 4, 3 |
+| App: morning message | not scored | 61 | 60 | 64 | **62** | 5, 6, 9, 4, 8, 8, 8, 6, 4, 3 |
+| App: Bank and CA | not scored | 56 | 55 | 58 | **56** | 5, 6, 9, 4, 8, 5, 6, 6, 4, 3 |
+| App: Ask Ripple | not scored | 51 | 50 | 54 | **52** | 3, 6, 8, 3, 5, 5, 8, 6, 4, 3 |
+| App: Tally export | not scored | 51 | 51 | 54 | **52** | 4, 6, 9, 3, 6, 4, 6, 6, 4, 3 |
+| App: CA screens | not scored | 52 | 52 | 53 | **52** | 4, 6, 9, 3, 8, 3, 6, 6, 4, 3 |
+
+What holds the scores down:
+
+- **The app looks like a different, plainer product than the site.** Cream page, green side bar, three equal cards, no material, almost no motion.
+- **Ask Ripple is an empty page.** Two thirds of the screen has nothing on it.
+- **The site still sells to CAs** (a menu link, a section, a button). The 29 December decision is owners only. This changes in step 4, after the font and layout are picked.
+- **"Tally export" is said where any record would do.** Same step.
+- **Why the day matters and Ripple will not** are the plainest parts of the site.
+
+## Scores after round 4, the website
+
+These are not my scores. Each time, a reviewer who had not built the page looked at the finished build on a laptop and on a phone and scored it on the same rubric. What they found wrong was fixed before the next reviewer looked.
+
+| Reviewer | Average |
+|---|---|
+| First | 79 |
+| Second, after the first fixes | 80 |
+| Third, after more fixes | **84.5** |
+| Fourth, after the better 3D opening | **84.8** |
+
+The third reviewer, part by part:
+
+| Part | Laptop | Phone | Average | 85 or more |
+|---|---|---|---|---|
+| Opening flight | 88 | 84 | **86** | Yes |
+| The guess (how it works) | 89 | 87 | **88** | Yes |
+| Your records | 87 | 86 | **86.5** | Yes |
+| The whole morning on one screen | 80 | 82 | **81** | No. It shows the app's old look |
+| 6:58 AM message | 88 | 84 | **86** | Yes |
+| Ready to ask the bank | 86 | 85 | **85.5** | Yes |
+| Why the limit matters | 84 | 84 | **84** | No |
+| Will not, and may ask | 84 | 84 | **84** | No |
+| Start and footer | 86 | 85 | **85.5** | Yes |
+| Page of everything it does | 79 | 78 | **78.5** | No. It shows the app's old look |
+
+What the third reviewer still found wrong, and what was done about it on 31 December:
+
+| Found | Done |
+|---|---|
+| A flat empty block of sky on the phone's last stops | The mountains were there but hidden behind flat haze. They show now, with a real sky |
+| The bank looked like a temple | Rebuilt as a three-floor branch with a cash machine room and drawn into every picture |
+| Money routes ran over roofs and tanks | A route is no longer drawn where something stands in front of it |
+| The last stop showed only a plain label on the steel supplier | It now says ₹3,20,000 paid on Monday 18 January, if Buyer A pays |
+| The steel stop showed the order number large | It now shows ₹3,20,000 of steel, to pay on Monday 18 January |
+| On a phone, the result of a tap on Chase, Cash or Hold was below the screen | The result now also shows inside the button |
+| "Irregular" was not explained, and the section was flat | Explained, and the 90 days are drawn as 90 marks |
+| The section on the app said the same thing twice | The second panel is gone |
+| "Leaves 2 days later" | "Leaves 2 days late", in the app and on the website |
+| The pictures of the app | **Open.** They are retaken when the app has its new look |
+
+The fourth reviewer had not seen the earlier scores:
+
+| Part | Laptop | Phone | Average | 85 or more |
+|---|---|---|---|---|
+| Opening flight | 90 | 88 | **89** | Yes |
+| The guess (how it works) | 88 | 84 | **86** | Yes |
+| Your records | 87 | 86 | **86.5** | Yes |
+| The whole morning on one screen | 80 | 76 | **78** | No. It shows the app's old look |
+| 6:58 AM message | 90 | 88 | **89** | Yes |
+| Ready to ask the bank | 86 | 84 | **85** | Yes |
+| Why the limit matters | 85 | 86 | **85.5** | Yes |
+| Will not, and may ask | 83 | 84 | **83.5** | No. Changed since, not scored again |
+| Start and footer | 87 | 85 | **86** | Yes |
+| Page of everything it does | 80 | 78 | **79** | No. It shows the app's old look |
+
+Changed after the fourth review, and not scored again:
+
+| Found | Done |
+|---|---|
+| "Ripple will not" was only text, with thin grey answers | The promises stand on their own dark panel, and the answers are darker and larger |
+| Words showed through behind the menu bar | The bar is solid now |
+| Labels on the chart ran into the lines on a phone | A shorter label, and clear space around both |
+| Sales grow 20% but the bank money grows 32%, with no reason given | The sum is right. The page now says why: your own money in the business stays the same |
+| "More than you have today", "Put my guesses back", "and say so" | "More than your limit today", "Reset", "and are marked" |
+| In Hindi and Kannada the order number ran into "2 days" | The number of days is written as a word. Still a draft for a native speaker to read |
+| Cut-off app pictures, "2 days later" and the old bank in them | **Open.** They are retaken when the app has its new look |
+
+**The app was not scored.** The founder turned down its look, and it is being designed again. Scoring it now would mean nothing.
+
+## Measured before round 4
+
+| Check | Result |
+|---|---|
+| Accessibility (axe), site and seven app screens | 0 problems |
+| Impeccable, site | 6 notes on a laptop, 10 on a phone. Mostly line height under 1.3 and one last line with a single word |
+| Impeccable, app code | 1 note: a bar down one side of a box in `guard.css` |
+
+---
+
 # Site audit, round 3
 
 Before is the page as it stood after step 3. After is the page now. Each section was checked at 1440×900, 1365×630 and 390×844, and again at 820 and 1024 wide.

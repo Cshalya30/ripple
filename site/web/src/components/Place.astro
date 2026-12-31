@@ -1,0 +1,6 @@
+---
+/** A picture of the valley behind a section. */
+interface Props { at: string; eager?: boolean; pos?: string }
+const { at, eager = false, pos } = Astro.props
+---
+<picture class="land" aria-hidden="true"><img src={`/img/v/${at}-2000.avif`} srcset={`/img/v/${at}-1000.avif 1000w, /img/v/${at}-2000.avif 2000w`} sizes="(max-width:760px) 220vw, 100vw" alt="" width="2000" height="800" style={pos && `object-position:${pos}`} loading={eager ? 'eager' : 'lazy'} decoding="async" /></picture>

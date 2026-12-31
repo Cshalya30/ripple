@@ -355,8 +355,11 @@ html[data-targets="large"] .check input {
   .table.cards .row-actions { max-width: none; justify-content: flex-start; margin: 0; gap: 8px; }
 }
 
+.bubble:lang(kn) { line-height: var(--lh-knda); }
+.bubble:lang(hi) { line-height: var(--lh-deva); }
 .linkish { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 .linkish.sub { font-size: var(--t-small); }
+html[lang="hi"] :is(h1, h2, h3) { font-weight: 650; }
 html:is([lang="kn"], [lang="hi"], [lang="ta"]) :is(h1, h2, h3, .answer, .rail-text) { word-spacing: 0.14em; letter-spacing: 0; }
 .linkish.plain { text-decoration: none; text-align: left; min-height: 0; }
 .ask-page .icon-btn svg { width: 24px; height: 24px; }

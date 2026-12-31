@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useAnchor } from '../lib/anchor'
 import { ErrorNote, Section, Skeleton, SkeletonRows, StripCell } from '../components/ui'
 import { errorText } from '../lib/api'
 import { percent, rupees } from '../lib/format'
@@ -31,6 +32,7 @@ export function GuardView() {
   const [bp, setBp] = useState(650)
   if (parsed.ok && parsed.bp !== bp) setBp(parsed.bp)
   const guard = useGuard(bp)
+  useAnchor(!!guard.data, { safe: 'guard-safe', pay: 'guard-check', checks: 'guard-flags' })
 
   if (guard.isLoading) return <div><Skeleton h={120} /><Skeleton h={300} style={{ marginTop: 16 }} /><div style={{ marginTop: 16 }}><SkeletonRows rows={5} /></div></div>
   if (guard.isError || !guard.data) return <ErrorNote text={`Could not load the forecast. ${errorText(guard.error)}`} retry={() => guard.refetch()} />
@@ -89,10 +91,10 @@ function Hero({ g }: { g: Guard }) {
       </div>
       <div className="strip guard-strip">
         <StripCell label="Safe to spend, 30 days" sub={thirty?.cautious_paise === null || !thirty ? 'plan only; risk is running' : `plan ${rupees(thirty.plan_paise)}`}>{thirty ? rupees(thirty.cautious_paise ?? thirty.plan_paise) : '·'}</StripCell>
-        <StripCell label="Shortfall chance, 30 days" sub={g.risk.n_samples ? `${g.risk.n_samples} simulated futures` : 'calculating'}>{chance === undefined ? '…' : percent(chance)}</StripCell>
-        <StripCell label="To review" sub="suspicious entries">{g.finance.flags.open_count}</StripCell>
+        <StripCell label="Chance of a short day, 30 days" sub={g.risk.n_samples ? `from ${g.risk.n_samples} possible futures` : 'calculating'}>{chance === undefined ? '…' : percent(chance)}</StripCell>
+        <StripCell label="To review" sub="entries that look wrong">{g.finance.flags.open_count}</StripCell>
         <StripCell label="Books check" sub="totals that agree">{g.finance.checks_passed}/{g.finance.checks.length}</StripCell>
-        <StripCell label="Position trend" sub="across forecast horizon"><span className={`trend-${trend}`}>{TREND_LABEL[trend]}</span></StripCell>
+        <StripCell label="Your cash" sub="over the days ahead"><span className={`trend-${trend}`}>{TREND_LABEL[trend]}</span></StripCell>
       </div>
     </div>
   )

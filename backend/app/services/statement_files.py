@@ -20,7 +20,8 @@ from .messages import rupees
 
 DRAFT = "Draft for CA review"
 SAMPLE = "Sample data. Not a real business."
-FONTS = Path(__file__).resolve().parents[1] / "assets" / "fonts"
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+FONTS = ASSETS / "fonts"
 GREEN, CREAM, RED = "0B2E22", "F6EFDF", "A92B17"
 MONEY = "[>=10000000]##\\,##\\,##\\,##0.00;[>=100000]##\\,##\\,##0.00;##,##0.00"  # Indian grouping
 
@@ -157,7 +158,7 @@ def _fonts() -> None:
             return
         from reportlab.pdfbase import pdfmetrics
         from reportlab.pdfbase.ttfonts import TTFont
-        for name in ("AnekLatin-Regular", "AnekLatin-Bold"):
+        for name in ("RippleSans-Light", "RippleSans-Regular", "RippleSans-Bold"):
             pdfmetrics.registerFont(TTFont(name, FONTS / f"{name}.ttf"))
         for _, name in SCRIPTS:
             pdfmetrics.registerFont(TTFont(name, FONTS / f"{name}-Regular.ttf", shapable=True))
@@ -190,8 +191,8 @@ def pdf(s: dict[str, Any], account: dict[str, Any] | None) -> bytes:
 
     _fonts()
     green, red, rule = HexColor(f"#{GREEN}"), HexColor(f"#{RED}"), HexColor("#B9AD93")
-    body = ParagraphStyle("body", fontName="AnekLatin-Regular", fontSize=10, leading=14, textColor=green, shaping=1)
-    bold = ParagraphStyle("bold", parent=body, fontName="AnekLatin-Bold")
+    body = ParagraphStyle("body", fontName="RippleSans-Regular", fontSize=10, leading=14, textColor=green, shaping=1)
+    bold = ParagraphStyle("bold", parent=body, fontName="RippleSans-Bold")
     money, money_bold = ParagraphStyle("money", parent=body, alignment=TA_RIGHT), ParagraphStyle("money-bold", parent=bold, alignment=TA_RIGHT)
     title = ParagraphStyle("title", parent=bold, fontSize=20, leading=25)
     heading = ParagraphStyle("heading", parent=bold, fontSize=13, leading=18, spaceBefore=16, spaceAfter=4)
@@ -203,10 +204,10 @@ def pdf(s: dict[str, Any], account: dict[str, Any] | None) -> bytes:
     def page(canvas, doc) -> None:
         canvas.saveState()
         canvas.setFillColor(red)
-        canvas.setFont("AnekLatin-Bold", 11)
+        canvas.setFont("RippleSans-Bold", 11)
         canvas.drawString(18 * mm, A4[1] - 13 * mm, DRAFT)
         canvas.setFillColor(green)
-        canvas.setFont("AnekLatin-Regular", 9)
+        canvas.setFont("RippleSans-Regular", 9)
         if s["business"]["is_sample"]:
             canvas.drawRightString(A4[0] - 18 * mm, A4[1] - 13 * mm, SAMPLE)
         canvas.drawString(18 * mm, 11 * mm, "Prepared in Ripple from the business's own records. Not signed and not checked by a CA.")
@@ -244,4 +245,138 @@ def pdf(s: dict[str, Any], account: dict[str, Any] | None) -> bytes:
     out = io.BytesIO()
     SimpleDocTemplate(out, pagesize=A4, leftMargin=18 * mm - 6, rightMargin=18 * mm - 6, topMargin=22 * mm, bottomMargin=20 * mm,
                       title=f"{DRAFT}: stock statement {month_name(s['period'])}", author="Ripple").build(story, onFirstPage=page, onLaterPages=page)
+    return out.getvalue()
+
+
+def _lakh(paise: int) -> str:
+    rupee = paise / 100
+    return f"\u20b9{rupee / 1_00_00_000:.2f} cr" if rupee >= 1_00_00_000 else f"\u20b9{f'{rupee / 1_00_000:.1f}'.removesuffix('.0')} L"
+
+
+def ask_pdf(plan: dict[str, Any], business: dict[str, Any]) -> bytes:
+    """Two pages an owner can take to the bank: the year ahead against the limit, then the same months in figures."""
+    from reportlab.lib.colors import HexColor
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen.canvas import Canvas
+
+    _fonts()
+    now, guess, months, limit = plan["now"], plan["guess"], plan["months"], plan["now"]["limit_paise"]
+    green, leaf, cream, sand, red, grey, mari = (HexColor(c) for c in ("#0B2E22", "#1E7A4A", "#F6EFDF", "#EAE1CC", "#A8220F", "#4C6055", "#F0AA3A"))
+    out = io.BytesIO()
+    c = Canvas(out, pagesize=A4)
+    c.setTitle("Ready to ask the bank: the next 12 months")
+    c.setAuthor("Ripple")
+    w, h = A4
+    x0, x1 = 18 * mm, w - 18 * mm
+
+    def text(x: float, y: float, value: Any, size: float = 10, font: str = "Regular", colour=green, right: bool = False) -> None:
+        c.setFillColor(colour)
+        c.setFont(f"RippleSans-{font}", size)
+        (c.drawRightString if right else c.drawString)(x, y, str(value))
+
+    def foot(page: int) -> None:
+        c.setStrokeColor(HexColor("#C9BD9F"))
+        c.line(x0, 17 * mm, x1, 17 * mm)
+        c.drawImage(str(ASSETS / "pack" / "logo.png"), x0, 9.6 * mm, width=20 * mm, height=20 * mm * 201 / 720, mask="auto")
+        text(x0 + 25 * mm, 11.4 * mm, "Made from the business's own records and the owner's own guesses. Not checked by a bank or a CA.", 8.5, colour=grey)
+        text(x1, 11.4 * mm, f"{page} of 2", 8.5, colour=grey, right=True)
+
+    def fit(value: str, size: float, room: float, font: str = "Light") -> float:
+        while c.stringWidth(value, f"RippleSans-{font}", size) > room and size > 9:
+            size -= 1
+        return size
+
+    # page 1: the band, the one number, the year as bars
+    c.setFillColor(green)
+    c.rect(0, h - 92 * mm, w, 92 * mm, stroke=0, fill=1)
+    c.drawImage(str(ASSETS / "pack" / "bank.jpg"), 0, h - 92 * mm, width=w, height=92 * mm)
+    name = business["name"] if all(ord(ch) < 0x0900 or ord(ch) > 0x0DFF for ch in business["name"]) else "Our business"
+    text(x0, h - 20 * mm, name, 13, "Bold", cream)
+    text(x1, h - 20 * mm, long_date(now["as_of"]), 10, colour=cream, right=True)
+    if business["is_sample"]:
+        text(x1, h - 26 * mm, SAMPLE, 10, "Bold", mari, right=True)
+    head = "The next 12 months"
+    text(x0, h - 44 * mm, head, 40, "Light", cream)
+    if limit is None:
+        line = f"Most bank money needed: {_lakh(plan['most']['bank_paise'])}, in {month_name(plan['most']['month'])}."
+    elif plan["more_paise"]:
+        line = f"We would pass our {_lakh(limit)} limit in {month_name(plan['first_over'])}, and need {_lakh(plan['more_paise'])} more by {month_name(plan['most']['month'])}."
+    else:
+        line = f"Our {_lakh(limit)} limit is enough. The most we would use is {_lakh(plan['most']['bank_paise'])}, in {month_name(plan['most']['month'])}."
+    text(x0, h - 55 * mm, line, fit(line, 13, x1 - x0, "Regular"), colour=cream)
+    cells = [("Sales in a month now", _lakh(now["sales_month_paise"])), ("Stock", _lakh(now["stock_paise"])), ("Buyers owe us", _lakh(now["debtors_paise"])),
+             ("We owe suppliers", _lakh(now["suppliers_paise"])), ("Bank money in use", _lakh(now["used_paise"]))]
+    for i, (label, value) in enumerate(cells):
+        x = x0 + i * (x1 - x0) / 5
+        text(x, h - 73 * mm, label, 8.5, colour=cream)
+        text(x, h - 81 * mm, value, 16, "Light", cream)
+
+    text(x0, h - 108 * mm, "Bank money needed, month by month", 14)
+    left, bottom, top, right = x0, h - 200 * mm, h - 124 * mm, x1
+    most = max([m["bank_paise"] for m in months] + [limit or 0, 1]) * 1.08
+    step = (right - left) / 12
+    level = lambda v: bottom + (top - bottom) * v / most  # noqa: E731
+    for i, m in enumerate(months):
+        bx, bw = left + i * step + 1.5 * mm, step - 3 * mm
+        inside = min(m["bank_paise"], limit) if limit is not None else m["bank_paise"]
+        c.setFillColor(leaf)
+        c.rect(bx, bottom, bw, max(0.4, level(inside) - bottom), stroke=0, fill=1)
+        if m["over_paise"]:
+            c.setFillColor(red)
+            c.rect(bx, level(limit), bw, level(m["bank_paise"]) - level(limit), stroke=0, fill=1)
+        text(bx, bottom - 5 * mm, f"{date.fromisoformat(m['month'] + '-01'):%b}", 9, colour=grey)
+        up = level(m["bank_paise"])
+        clash = limit is not None and up - 1 < level(limit) < up + 6 * mm and not m["over_paise"]  # the number would sit on the dashed line
+        text(bx + 1.5 * mm if clash else bx, up - 5 * mm if clash else up + 1.6 * mm, f"{m['bank_paise'] / 1_00_00_000:.1f}", 8.5, colour=cream if clash else green)
+    if limit is not None:
+        c.setStrokeColor(green)
+        c.setDash(4, 3)
+        c.line(left, level(limit), right, level(limit))
+        c.setDash()
+        text(left, top + 9 * mm, f"Dashed line: our limit today, {_lakh(limit)}. Amounts in lakh rupees.", 9, colour=grey)
+    text(x0, h - 222 * mm, "What this is worked out from", 14)
+    for i, (label, was, then) in enumerate([("Sales growth over the year", "", f"{guess['growth_pct']}%"), ("Buyers pay after", f"{now['buyer_days']} days now", f"{guess['buyer_days']} days"),
+                                            ("Stock kept for", f"{now['stock_days']} days now", f"{guess['stock_days']} days"), ("Suppliers paid after", f"{now['supplier_days']} days now", f"{guess['supplier_days']} days")]):
+        x = x0 + i * (x1 - x0) / 4
+        text(x, h - 231 * mm, label, 9, colour=grey)
+        text(x, h - 240 * mm, then, 18, "Light")
+        text(x, h - 246 * mm, was, 9, colour=grey)
+    foot(1)
+    c.showPage()
+
+    # page 2: every month in figures, then the sums in words
+    text(x0, h - 28 * mm, "Month by month", 34, "Light")
+    if business["is_sample"]:
+        text(x1, h - 24 * mm, SAMPLE, 10, "Bold", red, right=True)
+    heads = ["Month", "Sales", "Stock", "Buyers owe", "We owe", "Bank money", "Over limit"]
+    edges = [x0, *(x0 + 24 * mm + (k + 1) * (x1 - x0 - 24 * mm) / 6 for k in range(6))]
+    y = h - 40 * mm
+    for k, label in enumerate(heads):
+        text(edges[k], y, label, 9, "Bold", right=k > 0)
+    y -= 3 * mm
+    for i, m in enumerate(months):
+        if i % 2 == 0:
+            c.setFillColor(sand)
+            c.rect(x0 - 2 * mm, y - 7 * mm, x1 - x0 + 4 * mm, 8 * mm, stroke=0, fill=1)
+        row = [f"{date.fromisoformat(m['month'] + '-01'):%b %Y}", *(rupees(m[k]) for k in ("sales_paise", "stock_paise", "debtors_paise", "suppliers_paise", "bank_paise")), rupees(m["over_paise"]) if m["over_paise"] else ""]
+        for k, value in enumerate(row):
+            text(edges[k], y - 4.6 * mm, value, 9, colour=red if k == 6 else green, right=k > 0)
+        y -= 8 * mm
+    y -= 12 * mm
+    text(x0, y, "Two things a bank looks at", 14)
+    for label, was, then in [("Stock and money owed to us, for every \u20b91 we owe soon", plan["cover_now"], plan["cover_then"]), ("Days buyers take to pay", now["buyer_days"], guess["buyer_days"])]:
+        y -= 8 * mm
+        text(x0, y, label, 10)
+        text(x1, y, f"{was} now, {then} after 12 months", 10, right=True)
+    y -= 16 * mm
+    text(x0, y, "How the sums work", 14)
+    for line in ["Money tied up in a month = stock + what buyers owe - what we owe suppliers.",
+                 "Bank money needed = money tied up - our own money in the business today. Profit is not counted.",
+                 f"Sales in a month now = bills made in the last 90 days, shared over 3 months ({now['bills']} bills).",
+                 "Growth is spread evenly over the year. Amounts are shown to the nearest rupee.", "The figures are guesses about the future, not promises."]:
+        y -= 7 * mm
+        text(x0, y, line, 9.5, colour=grey)
+    foot(2)
+    c.save()
     return out.getvalue()

@@ -139,7 +139,7 @@ export function Futures({ guard }: { guard: Guard }) {
       </svg>
       <figcaption className="micro faint">
         Each thin line is one simulated future ({paths.length} of {risk.n_samples} shown, worst to best): the same forecast, run again with each customer's delay drawn from their own history. Red lines run short within 30 days.
-        The shaded band holds the middle 80% of futures; the white line is the middle one; the dashed line is the plan.
+        The shaded band holds the middle 80% of futures; the solid line is the middle one; the dashed line is the plan.
       </figcaption>
     </figure>
   )

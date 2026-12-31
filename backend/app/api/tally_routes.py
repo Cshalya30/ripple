@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any, Literal
 from urllib.parse import unquote
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 
@@ -27,14 +27,14 @@ class ApplyBody(Strict):
 
 
 @router.post("/tally/preview")
-async def tally_preview(request: Request, report: Literal["RECEIVABLE", "PAYABLE", "STOCK"], principal: Principal = Depends(FINANCE)):
-    """Reads the file and saves nothing."""
+async def tally_preview(request: Request, report: Literal["RECEIVABLE", "PAYABLE", "STOCK"], fix: str = Query("", max_length=200, pattern=r"^(\d{1,2}:[a-z]*(,|$))*$"), principal: Principal = Depends(FINANCE)):
+    """Reads the file and saves nothing. `fix` is the owner's own match for a column, "3:party,5:" where nothing after the colon leaves it out."""
     limiter.check(f"tally:{principal.user_id}", 30, 60)
     data = await request.body()
     filename = unquote(request.headers.get("x-filename", ""))[:160]
 
     def read() -> dict[str, Any]:
-        file = parse_tally(report, data)
+        file = parse_tally(report, data, {int(k): v for k, _, v in (part.partition(":") for part in fix.split(",") if part)})
         return {"draft_id": _drafts.put(principal.business_id, file), "filename": filename, **tally_import.preview(principal.business_id, file)}
 
     try:

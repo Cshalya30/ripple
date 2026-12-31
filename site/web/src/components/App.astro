@@ -1,0 +1,25 @@
+---
+// The app itself: real pictures of the sample factory, taken by site/tools/app_shots_v.mjs.
+import groups from '../data/features.json'
+const count = groups.reduce((n, g) => n + g.items.length, 0), later = groups.flatMap((g) => g.items).filter((f) => 'built' in f).length
+---
+<section class="app" id="app" aria-labelledby="h9">
+  <div class="wrap">
+    <div class="say"><h2 id="h9">The whole morning on one screen.</h2>
+      <p>What is short, who to call, what to pay, what can leave the factory. {count} parts, each two taps away or less. {later} of them are still being built, and are marked.</p>
+      <a class="btn line" href="/everything">See everything it does</a></div>
+    <div class="shots">
+      <img class="big-shot" src="/img/app/today.avif" srcset="/img/app/today-s.avif 1100w, /img/app/today.avif 2200w" sizes="(max-width:760px) 150vw, 80vw" width="2200" height="1375" loading="lazy" decoding="async" alt="The Today screen on a laptop: ₹1,39,550 short on Monday 18 January. The late buyer, the bank, the steel and the order are joined in one chain, with the three ways out beside them." />
+    </div>
+    <div class="close">
+      <figure><img src="/img/app/phone.avif" width="780" height="1600" loading="lazy" decoding="async" alt="The same screen on a phone." /></figure>
+      <ol>
+        <li><b>Who to call</b>One buyer, one bill, and how late the last six came.</li>
+        <li><b>Is it enough?</b>Pick Chase, Cash or Hold. The line and the order date change with it.</li>
+        <li><b>What to say</b>Ripple writes the message. You press send.</li>
+        <li><b>The same on your phone</b>The same figures, one below the other.</li>
+      </ol>
+    </div>
+    <p class="fine">Real screens, sample factory. Works on sample data, not yet proven with a real factory.</p>
+  </div>
+</section>

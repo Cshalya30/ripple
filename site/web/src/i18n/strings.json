@@ -61,7 +61,7 @@
     },
     "hold": {
       "name": "Hold",
-      "text": "Buy the steel on Wednesday 20 January. Order {order} leaves 2 days later.",
+      "text": "Buy the steel on Wednesday 20 January. Order {order} leaves 2 days late.",
       "next": [
         "Purchase moved",
         "{money} comes in on {buy} January, so the steel fits that day. {order} was promised for 23 January and now leaves on 25 January.",
@@ -97,7 +97,7 @@
     },
     "hold": {
       "name": "ತಡೆ",
-      "text": "ಸ್ಟೀಲ್ ಅನ್ನು ಜನವರಿ 20, ಬುಧವಾರ ಖರೀದಿಸಿ. ಆರ್ಡರ್ {order} 2 ದಿನ ತಡ.",
+      "text": "ಸ್ಟೀಲ್ ಅನ್ನು ಜನವರಿ 20, ಬುಧವಾರ ಖರೀದಿಸಿ. ಆರ್ಡರ್ {order} ಎರಡು ದಿನ ತಡ.",
       "next": [
         "ಖರೀದಿ ಮುಂದೂಡಲಾಗಿದೆ",
         "ಜನವರಿ {buy} ರಂದು {money} ಬರುತ್ತದೆ, ಆ ದಿನ ಸ್ಟೀಲ್ ಖರೀದಿಸಬಹುದು. {order} ಜನವರಿ 23 ರ ಬದಲು ಜನವರಿ 25 ರಂದು ಹೊರಡುತ್ತದೆ.",
@@ -133,7 +133,7 @@
     },
     "hold": {
       "name": "रोकें",
-      "text": "स्टील बुधवार 20 जनवरी को खरीदें। ऑर्डर {order} 2 दिन देर से जाएगा।",
+      "text": "स्टील बुधवार 20 जनवरी को खरीदें। ऑर्डर {order} दो दिन देर से जाएगा।",
       "next": [
         "खरीद आगे बढ़ी",
         "{buy} जनवरी को {money} आएँगे, इसलिए उस दिन स्टील खरीद सकते हैं। {order} 23 की जगह 25 जनवरी को जाएगा।",

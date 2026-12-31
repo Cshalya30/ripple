@@ -14,7 +14,7 @@ function nodes(g: Guard): NodeInfo[] {
   const high = flags.open.some((f) => f.severity === 'high')
   return [
     { id: 'books', group: 'books', name: 'Your books', metric: String(flags.scanned.payments + flags.scanned.bills), sub: 'payments and bills read', tone: 'idle', anchor: 'guard-checks' },
-    { id: 'predict', group: 'risk', name: 'Predict', metric: chance === undefined ? '…' : percent(chance), sub: `shortfall chance, 30 days${g.risk.n_samples ? ` · ${g.risk.n_samples} futures` : ''}`,
+    { id: 'predict', group: 'risk', name: 'Predict', metric: chance === undefined ? '…' : percent(chance), sub: `chance of a short day, 30 days${g.risk.n_samples ? ` · ${g.risk.n_samples} futures` : ''}`,
       tone: chance === undefined ? 'idle' : chance >= 0.5 ? 'act' : chance >= 0.25 ? 'watch' : 'ok', anchor: 'guard-futures' },
     { id: 'calculate', group: 'risk', name: 'Calculate', metric: safe === null ? '…' : compact(safe), sub: g.risk.ladder[0]?.cautious_paise === null ? 'safe to spend, 30 days (plan)' : 'safe to spend, 30 days',
       tone: safe === null ? 'idle' : safe <= 0 ? 'watch' : 'ok', anchor: 'guard-safe' },

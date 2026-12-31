@@ -1,8 +1,9 @@
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { OrderTabs } from '../components/OrderTabs'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { OrderRoad } from '../components/OrderRoad'
+import { Offset, OrderPlace } from '../components/OrderTabs'
 import { Amount, Dialog, ErrorNote, Section, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { isFinance } from '../lib/roles'
@@ -22,13 +23,11 @@ export default function Orders({ me }: { me: Me }) {
   const finance = isFinance(me.user.role)
   const tab = asked === 'purchase' ? 'purchase' : asked === 'new' && finance ? 'new' : 'sales'
   return (
-    <div className="page">
-      <div className="page-head"><h1 className="h1">{t('go.orders')}</h1></div>
-      <OrderTabs at={tab} finance={finance} />
-      {tab === 'sales' && <Sales finance={finance} />}
+    <OrderPlace at={tab} finance={finance} actions={finance && tab !== 'new' ? <Link className="btn btn-primary" to="/app/orders?tab=new">{t('f.add')}</Link> : undefined}>
+      {tab === 'sales' && <><OrderRoad /><Sales finance={finance} /></>}
       {tab === 'purchase' && <Purchases finance={finance} preset={params.get('new') === '1' ? (params.get('material') ?? '') : null} />}
       {tab === 'new' && <WhatIf />}
-    </div>
+    </OrderPlace>
   )
 }
 
@@ -49,12 +48,13 @@ function Sales({ finance }: { finance: boolean }) {
       <div className="table-wrap">
         <table className="table tight cards">
           <thead>
-            <tr><th>{t('ord.order')}</th><th>{t('ord.item')}</th>{finance && <th className="money">{t('ord.value')}</th>}<th>{t('ord.promised')}</th><th>{t('ord.likely')}</th><th>{t('ord.stage')}</th><th>{t('ord.materials')}</th><th /></tr>
+            <tr><th>{t('ord.order')}</th><th>{t('ord.item')}</th>{finance && <th className="money">{t('ord.value')}</th>}<th style={{ width: '26%' }}>{t('ord.promised')} → {t('ord.likely')}</th><th>{t('ord.stage')}</th><th>{t('ord.materials')}</th><th /></tr>
           </thead>
           <tbody>
             {orders.data!.orders.map((o) => {
               const index = STAGES.indexOf(o.stage)
-              const next = STAGES[index + 1]
+              // With the material on the rack, the next real step is starting: the server records both.
+              const step = o.stage === 'PLANNED' && o.materials?.status === 'READY' ? 'IN_PRODUCTION' as const : STAGES[index + 1]
               const previous = index > 0 && o.stage !== 'PAID' && (finance || o.stage !== 'DELIVERED') ? STAGES[index - 1] : null
               const change = o.last_change as { direction: string; from: string; to: string } | null
               return (
@@ -62,10 +62,11 @@ function Sales({ finance }: { finance: boolean }) {
                   <td className="wrap c-main"><span className="nowrap">{o.number}</span><span className="sub">{o.customer}</span></td>
                   <td className="wrap small c-wide" style={{ minWidth: 150 }}>{o.product}<span className="sub mono">× {o.qty}</span></td>
                   {finance && <td className="money c-amt"><Amount paise={o.value_paise} /></td>}
-                  <td className="mono small nowrap" data-l={t('ord.promised')}>{shortDate(o.promised_date)}</td>
-                  <td className="small wrap" data-l={t('ord.likely')}>
-                    {o.forecast_delivery ? <span className="mono">{shortDate(o.forecast_delivery)}</span> : o.stage === 'DELIVERED' || o.stage === 'PAID' ? <span className="faint">{t('ord.done')}</span> : <span className="amt-out">{t('ord.beyond')}</span>}
-                    {o.forecast_lateness_days ? <> <Status tone="attn">{t('ord.lateBy', { days: o.forecast_lateness_days })}</Status></> : o.forecast_delivery ? <> <Status tone="in">{t('ord.onTime')}</Status></> : null}
+                  <td className="c-wide">
+                    {o.stage === 'DELIVERED' || o.stage === 'PAID' ? <span className="muted">{t('ord.done')}</span> : (
+                      <Offset likely={o.forecast_delivery} days={o.forecast_lateness_days ?? 0}
+                        words={{ promised: shortDate(o.promised_date), late: o.forecast_delivery ? `${shortDate(o.forecast_delivery)}, ${t('ord.lateBy', { days: o.forecast_lateness_days })}` : t('ord.beyond'), onTime: t('ord.onTime') }} />
+                    )}
                   </td>
                   <td className="wrap" data-l={t('ord.stage')} style={{ minWidth: 130 }}>
                     <div className="stepper" role="img" aria-label={stage(o.stage)}>{STAGES.map((s, i) => <span key={s} className={i < index ? 'done' : i === index ? 'now' : ''} />)}</div>
@@ -87,10 +88,12 @@ function Sales({ finance }: { finance: boolean }) {
                         <ArrowCounterClockwiseIcon size={16} /> {t('ord.undo')}
                       </button>
                     )}{' '}
-                    {next && next !== 'PAID' && (
-                      <button className="btn btn-sm btn-secondary" disabled={advance.isPending} onClick={() => advance.mutate({ id: o.id, stage: next },
-                        { onSuccess: () => ui.toast(t('ord.moved', { order: o.number, stage: stage(next) })) })}>
-                        {t(`ord.do_${next as 'READY'}`)}
+                    {o.stage === 'PLANNED' && o.materials?.status === 'SHORT' && finance ? (
+                      <button className="btn btn-sm btn-secondary" onClick={() => navigate('/app/orders?tab=purchase')}>{t('r.orderIt')}</button>
+                    ) : step && step !== 'PAID' && (
+                      <button className="btn btn-sm btn-secondary" disabled={advance.isPending} onClick={() => advance.mutate({ id: o.id, stage: step },
+                        { onSuccess: () => ui.toast(t('ord.moved', { order: o.number, stage: stage(step) })) })}>
+                        {t(`ord.do_${step as 'READY'}`)}
                       </button>
                     )}
                     {o.stage === 'PAID' && <span className="small faint">{t('ord.s_PAID')}</span>}

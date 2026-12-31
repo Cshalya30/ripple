@@ -53,7 +53,7 @@ SAY: dict[str, dict[str, str]] = {
         "chase_early": "Ask {party} for {amount} by {day}. The bill is due only on {due}.",
         "chase_many": "Call {parties} today. You need {amount} from them by {day}.",
         "hold_pay": "Buy the {what} on {day}.", "hold_take": "Take the {what} on {day}.", "goods": "goods on {number}",
-        "slip": "Order {order} leaves {days} days later.", "slip_one": "Order {order} leaves 1 day later.", "no_slip": "No order slips.",
+        "slip": "Order {order} leaves {days} days late.", "slip_one": "Order {order} leaves 1 day late.", "no_slip": "No order slips.",
         "stuck": "Order {order} would not leave in the days checked.",
         "end3": "Any one of these is enough.", "end2": "Either one of these is enough.", "end1": "This alone is enough.",
         "end0": "No single step Ripple tried is enough. Speak to your bank and your CA today.",

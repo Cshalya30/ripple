@@ -56,12 +56,15 @@ export function LimitChart({ days, ghost, label, height = 260 }: { days: SeriesP
           if (by) { e.preventDefault(); setAt((i) => Math.min(days.length - 1, Math.max(0, (i ?? (first >= 0 ? first - by : -by)) + by))) }
         }}>
         <defs>
+          <pattern id={`${clip}-dots`} width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".95" fill="var(--fill-dot)" /></pattern>
+          <pattern id={`${clip}-bad`} width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="var(--bad-wash)" /><circle cx="1.5" cy="1.5" r="1.25" fill="var(--bad-dot)" /></pattern>
           <clipPath id={`${clip}-in`}><rect x={pad.l} y={y(limit)} width={w} height={Math.max(0, y(min) - y(limit))} /></clipPath>
           <clipPath id={`${clip}-over`}><rect x={pad.l} y={0} width={w} height={Math.max(0, y(limit))} /></clipPath>
         </defs>
         {ticks.map((v, i) => <text key={i} x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="axis">{compact(v)}</text>)}
         {days.map((d, i) => i % every === 0 && <text key={d.day} x={x(i)} y={height - 8} textAnchor="middle" className="axis">{shortDate(d.date)}</text>)}
-        <path d={area} className="over-fill" clipPath={`url(#${clip}-over)`} />
+        <path d={area} fill={`url(#${clip}-dots)`} clipPath={`url(#${clip}-in)`} />
+        <path d={area} fill={`url(#${clip}-bad)`} clipPath={`url(#${clip}-over)`} />
         {ghost && <path d={line(before)} className="ghost-line" />}
         <path d={step} className="used-line" clipPath={`url(#${clip}-in)`} />
         <path d={step} className="over-line" clipPath={`url(#${clip}-over)`} />

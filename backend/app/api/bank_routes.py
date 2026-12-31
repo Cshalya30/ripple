@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import Field, field_validator
 
 from ..core.auth import FINANCE, Principal, not_shared_demo
-from ..services import answers, bank, runs
+from ..core.db import query_one
+from ..services import answers, ask_bank, bank, runs, statement_files
 from ..simulation.schemas import MAX_SAFE_INTEGER
 from .app_routes import Paise, Strict, after_write, current_run, run_meta
 
@@ -47,6 +48,26 @@ def bank_payload(principal: Principal) -> dict[str, Any]:
 @router.get("/bank")
 def get_bank(principal: Principal = Depends(FINANCE)):
     return bank_payload(principal)
+
+
+def _guesses(growth_pct: int = Query(0, ge=-50, le=100), buyer_days: int | None = Query(None, ge=0, le=365), stock_days: int | None = Query(None, ge=0, le=365),
+             supplier_days: int | None = Query(None, ge=0, le=365)) -> dict[str, int | None]:
+    return {"growth_pct": growth_pct, "buyer_days": buyer_days, "stock_days": stock_days, "supplier_days": supplier_days}
+
+
+@router.get("/bank/ask")
+def get_bank_ask(guess: dict = Depends(_guesses), principal: Principal = Depends(FINANCE)):
+    """The next 12 months from the owner's own guesses. Not the daily forecast, and not a bank's answer."""
+    return ask_bank.plan(principal.business_id, **guess)
+
+
+@router.get("/bank/ask/file.pdf")
+def get_bank_ask_file(guess: dict = Depends(_guesses), principal: Principal = Depends(FINANCE)):
+    plan = ask_bank.plan(principal.business_id, **guess)
+    if plan["status"] != "READY":
+        raise HTTPException(status_code=409, detail={"code": plan["status"]})
+    business = query_one("SELECT name, is_sample FROM business WHERE id = ?", (principal.business_id,))
+    return Response(statement_files.ask_pdf(plan, business), media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="ready-to-ask-the-bank.pdf"'})
 
 
 @router.get("/answers")

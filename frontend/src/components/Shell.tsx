@@ -1,19 +1,19 @@
 import * as Popover from '@radix-ui/react-popover'
-import {
-  BankIcon as BankGlyph, BellIcon as Bell, CalendarCheckIcon as CalendarCheck, ChatCircleTextIcon as Chat, HandCoinsIcon as HandCoins, ListIcon, PackageIcon as Package,
-} from '@phosphor-icons/react'
+import { BellIcon as Bell, GearSixIcon as Gear, MicrophoneIcon as Mic, MoonIcon as Moon, SunIcon as Sun } from '@phosphor-icons/react'
+import { motion } from 'motion/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { LANGUAGES } from '../lib/languages'
 import { homeFor, isFinance } from '../lib/roles'
-import { onDay, clock, dayDate, rupees, shortDate } from '../lib/format'
+import { clock, dayDate, rupees, shortDate } from '../lib/format'
 import { useAlerts, useRun } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me, Prefs } from '../lib/types'
+import { SPRING } from './kit'
 import { CommandPalette } from './CommandPalette'
 import { Logo } from './Glyph'
 import { Composer } from './Composer'
@@ -23,14 +23,18 @@ import { PaymentDialog } from './PaymentDialog'
 import { VoiceCallDialog } from './VoiceCallDialog'
 import { Seg, Status, Toasts } from './ui'
 
-/** Five places. Each also lights up for the older screens that belong to it; everything else is under More. */
+const MONEY = ['OWNER', 'ACCOUNTANT'], WORKS = [...MONEY, 'SUPERVISOR']
+/** The bar on top. Each place also lights up for the screens that belong to it; `Everything` lists every feature with one line and a link. */
 const PLACES = [
-  { to: '/app/clients', label: 'ca.title', icon: BankGlyph, roles: ['CA'], also: [] },
-  { to: '/app/today', label: 'go.today', icon: CalendarCheck, roles: ['OWNER', 'ACCOUNTANT'], also: [] },
-  { to: '/app/khata', label: 'go.money', icon: HandCoins, roles: ['OWNER', 'ACCOUNTANT'], also: [] },
-  { to: '/app/orders', label: 'go.orders', icon: Package, roles: ['OWNER', 'ACCOUNTANT', 'SUPERVISOR'], also: ['/app/inventory'] },
-  { to: '/app/bank', label: 'bank.title', icon: BankGlyph, roles: ['OWNER', 'ACCOUNTANT'], also: ['/app/import'] },
-  { to: '/app/ask', label: 'go.ask', icon: Chat, roles: ['OWNER', 'ACCOUNTANT', 'SUPERVISOR'], also: [] },
+  { to: '/app/clients', label: 'ca.title', roles: ['CA'], also: [], dock: true },
+  { to: '/app/today', label: 'go.today', roles: MONEY, also: [], dock: true },
+  { to: '/app/khata', label: 'v.money', roles: MONEY, also: [], dock: true },
+  { to: '/app/orders', label: 'v.orders', roles: WORKS, also: ['/app/inventory'], dock: ['SUPERVISOR'] },
+  { to: '/app/book', label: 'b.ahead', roles: MONEY, also: ['/app/engine'], dock: true },
+  { to: '/app/bank', label: 'v.bank', roles: MONEY, also: [], dock: true },
+  { to: '/app/import', label: 'v.records', roles: MONEY, also: ['/setup'], dock: false },
+  { to: '/app/ask', label: 'v.ask', roles: WORKS, also: [], dock: ['SUPERVISOR'], bar: false },
+  { to: '/app/everything', label: 'v.everything', roles: WORKS, also: [], dock: true },
 ] as const
 
 export function Shell({ children, me }: { children: ReactNode; me: Me }) {
@@ -58,26 +62,18 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [ui, ca])
 
-  return (
-    <div className={`app${engineRoute ? ' engine-route rail-collapsed' : ''}`}>
-      <aside className="rail" aria-label={t('shell.mainAria')}>
-        <Link to={homeFor(me.user.role)} className="rail-brand" aria-label={t('shell.homeAria')}><Logo /></Link>
-        <nav>
-          {PLACES.filter((p) => (p.roles as readonly string[]).includes(me.user.role)).map((p) => (
-            <NavLink key={p.to} to={p.to} className="rail-link" title={engineRoute ? t(p.label) : undefined} aria-current={[p.to, ...p.also].some((path) => location.pathname.startsWith(path)) ? 'page' : undefined}>
-              <p.icon size={24} />
-              <span className="rail-text">{t(p.label)}</span>{engineRoute && <span className="sr-only">{t(p.label)}</span>}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
+  useEffect(() => { window.scrollTo(0, 0) }, [location.pathname])
 
+  const mine = PLACES.filter((p) => (p.roles as readonly string[]).includes(me.user.role))
+  const here = (p: (typeof PLACES)[number]) => ([p.to, ...p.also].some((path) => location.pathname.startsWith(path)) ? 'page' as const : undefined)
+  return (
+    <div className={`app${engineRoute ? ' engine-route' : ''}`}>
+      <a className="sr-only" href="#main">{t('v.skip')}</a>
       <header className="topbar">
-        <Link to={homeFor(me.user.role)} className="topbar-mark" aria-label={t('shell.homeAria')}><Logo compact /></Link>
-        <div className="topbar-biz">
-          <strong className="truncate">{me.business.name}</strong>
-          <span>{dayDate(me.today)}{engineRoute && ` · ${t('shell.day', { day: onDay(ui.day) })}`}</span>
-        </div>
+        <Link className="logo" to={homeFor(me.user.role)} aria-label={t('shell.homeAria')}><Logo /></Link>
+        <nav className="places" aria-label={t('shell.mainAria')}>
+          {mine.filter((p) => !('bar' in p)).map((p) => <Link key={p.to} to={p.to} aria-current={here(p)}>{here(p) && <motion.i className="plate" layoutId="place" transition={SPRING} aria-hidden="true" />}<span>{t(p.label)}</span></Link>)}
+        </nav>
         <span className="spacer" />
         {ui.scenario && (
           <span className="scenario-chip" role="status">
@@ -85,11 +81,17 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
             <button onClick={() => ui.setScenario(null)}>{t('shell.exit')}</button>
           </span>
         )}
+        {!ca && !askRoute && <button className="ask-pill" onClick={() => ui.setMunimOpen(!ui.munimOpen)} aria-expanded={ui.munimOpen}><span>{t('v.askLong')}</span><i aria-hidden="true"><Mic size={18} /></i></button>}
+        {(ca || askRoute) && <span style={{ marginLeft: 'auto' }} />}
         {finance && <AlertsMenu />}
+        <Light me={me} />
         <More me={me} />
       </header>
 
       <main className={`main${engineRoute ? ' density-instrument' : ''}`} id="main">{children}</main>
+      <nav className="dock" aria-label={t('v.dock')}>
+        {mine.filter((p) => p.dock === true || (Array.isArray(p.dock) && (p.dock as readonly string[]).includes(me.user.role))).map((p) => <Link key={p.to} to={p.to} aria-current={here(p)}><span>{t(p.to === '/app/everything' ? 'v.all' : p.label)}</span></Link>)}
+      </nav>
       {!ca && !askRoute && ui.munimOpen && <aside className="munim-dock" aria-label={t('go.ask')}><MunimPanel me={me} /></aside>}
       {finance && <ScenarioGuard />}
       {finance && engineRoute && <FinanceStatusBar />}
@@ -104,37 +106,32 @@ export function Shell({ children, me }: { children: ReactNode; me: Me }) {
   )
 }
 
-/** The screens that are not one of the five places, plus the two choices people change most: language and colours. */
-function More({ me }: { me: Me }) {
+function usePref() {
   const { t } = useTranslation()
   const qc = useQueryClient()
+  const toast = useUI((s) => s.toast)
+  return async (patch: Partial<Prefs>) => { try { qc.setQueryData(['me'], await api.put<Me>('/me/prefs', patch)) } catch { toast(t('go.notSaved')) } }
+}
+
+/** Light or dark in one tap. The third look, Warm, is in the settings beside it. */
+function Light({ me }: { me: Me }) {
+  const { t } = useTranslation()
+  const setPref = usePref()
+  const day = me.prefs.theme === 'day'
+  return <button className="top-btn" aria-label={t(day ? 'b.dark' : 'b.light')} title={t(day ? 'b.dark' : 'b.light')} onClick={() => void setPref({ theme: day ? 'night' : 'day' })}><span className="lit" key={me.prefs.theme}>{day ? <Moon size={22} /> : <Sun size={22} />}</span></button>
+}
+
+/** The two choices people change most, language and colours, then everything else about the account. */
+function More({ me }: { me: Me }) {
+  const { t } = useTranslation()
   const ui = useUI()
-  const finance = isFinance(me.user.role)
-  const setPref = async (patch: Partial<Prefs>) => {
-    try { qc.setQueryData(['me'], await api.put<Me>('/me/prefs', patch)) } catch { ui.toast(t('go.notSaved')) }
-  }
-  const links = [
-    { to: '/app/import', name: t('tally.title'), why: t('go.tallyWhy') },
-  ]
-  const advanced = [
-    { to: '/app/book', name: t('go.ahead'), why: t('go.aheadWhy') },
-    { to: '/app/book?tab=risk', name: t('go.risk'), why: t('go.riskWhy') },
-    { to: '/app/engine', name: t('go.engine'), why: t('go.engineWhy') },
-  ]
+  const setPref = usePref()
   return (
     <Popover.Root>
-      <Popover.Trigger className="top-btn" aria-label={t('go.more')}><ListIcon size={24} /><span className="hide-mobile">{t('go.more')}</span></Popover.Trigger>
+      <Popover.Trigger className="top-btn" aria-label={t('nav.settings')}><Gear size={24} /></Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="popover more" align="end" sideOffset={6} collisionPadding={8}>
-          {finance && links.map((l) => <Popover.Close asChild key={l.to}><Link to={l.to}>{l.name}<span>{l.why}</span></Link></Popover.Close>)}
-          {me.user.role !== 'CA' && <Popover.Close asChild><button className="more-item" onClick={() => ui.setCommandOpen(true)}>{t('go.search')}<span>{t('go.searchWhy')}</span></button></Popover.Close>}
-          <Popover.Close asChild><Link to="/app/settings">{t('nav.settings')}<span>{t('go.settingsWhy')}</span></Link></Popover.Close>
-          {finance && (
-            <details className="more-adv">
-              <summary>{t('go.advanced')}</summary>
-              {advanced.map((l) => <Popover.Close asChild key={l.to}><Link to={l.to}>{l.name}<span>{l.why}</span></Link></Popover.Close>)}
-            </details>
-          )}
+          <div className="more-who"><strong>{me.business.name}</strong><span>{dayDate(me.today)}</span></div>
           <div className="more-set">
             <span className="field-label">{t('go.language')}</span>
             <Seg label={t('go.language')} value={me.prefs.language_ui} options={LANGUAGES} onChange={(language_ui) => void setPref({ language_ui })} />
@@ -144,6 +141,8 @@ function More({ me }: { me: Me }) {
             <Seg label={t('go.look')} value={me.prefs.theme} onChange={(theme) => void setPref({ theme })}
               options={[{ value: 'day', label: t('go.day') }, { value: 'night', label: t('go.night') }, { value: 'lamp', label: t('go.lamp') }]} />
           </div>
+          {me.user.role !== 'CA' && <Popover.Close asChild><button className="more-item" onClick={() => ui.setCommandOpen(true)}>{t('go.search')}<span>{t('go.searchWhy')}</span></button></Popover.Close>}
+          <Popover.Close asChild><Link to="/app/settings">{t('nav.settings')}<span>{t('go.settingsWhy')}</span></Link></Popover.Close>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -158,7 +157,7 @@ function AlertsMenu() {
   const { t } = useTranslation()
   return (
     <Popover.Root>
-      <Popover.Trigger className="top-btn" aria-label={t('shell.alertsAria', { count })}>
+      <Popover.Trigger id="alerts-button" className="top-btn" aria-label={t('shell.alertsAria', { count })}>
         <Bell size={24} />{count > 0 && <span className="badge-count">{count}</span>}
       </Popover.Trigger>
       <Popover.Portal>

@@ -1,39 +1,25 @@
 import { Command } from 'cmdk'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { FEATURES } from '../lib/features'
 import { rupees } from '../lib/format'
 import { isFinance } from '../lib/roles'
+import { useOpenFeature } from '../lib/openFeature'
 import { useParties } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me } from '../lib/types'
 import { Glyph } from './Glyph'
 
-const SCREENS = [
-  { mnemonic: 'TODAY', label: 'Today', to: '/app/today', finance: true },
-  { mnemonic: 'KHATA', label: 'Collect and Pay', to: '/app/khata', finance: true },
-  { mnemonic: 'ORD', label: 'Orders', to: '/app/orders', finance: false },
-  { mnemonic: 'INV', label: 'Stock', to: '/app/inventory', finance: false },
-  { mnemonic: 'BANK', label: 'Bank and CA', to: '/app/bank', finance: true },
-  { mnemonic: 'TALLY', label: 'Tally export', to: '/app/import', finance: true },
-  { mnemonic: 'SET', label: 'Settings', to: '/app/settings', finance: false },
-]
-
-const ADVANCED = [
-  { mnemonic: 'BOOK', label: 'The next 90 days', to: '/app/book' },
-  { mnemonic: 'RISK', label: 'Risk and loans', to: '/app/book?tab=risk' },
-  { mnemonic: 'DAYS', label: 'Day by day', to: '/app/engine' },
-]
-
 export function CommandPalette({ me }: { me: Me }) {
   const ui = useUI()
-  const navigate = useNavigate()
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const finance = isFinance(me.user.role)
   const customers = useParties('CUSTOMER', finance && ui.commandOpen)
   const suppliers = useParties('SUPPLIER', finance && ui.commandOpen)
+  const open = useOpenFeature(finance && ui.commandOpen)
   if (!ui.commandOpen) return null
   const close = () => { ui.setCommandOpen(false); setQuery('') }
-  const go = (to: string) => { navigate(to); close() }
   const payMatch = query.match(/^\s*pay\s+(\S.*)$/i)
   const parties = finance ? [...(customers.data?.parties ?? []), ...(suppliers.data?.parties ?? [])] : []
 
@@ -42,9 +28,9 @@ export function CommandPalette({ me }: { me: Me }) {
       <div className="overlay" onClick={close} />
       <Command label="Search" loop onKeyDown={(e) => e.key === 'Escape' && close()}>
         <span className="cmdk-prompt">›</span>
-        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="A party or a screen" />
+        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="A name, or what you want to do" />
         <Command.List>
-          <Command.Empty>No match. Try a party name or a screen.</Command.Empty>
+          <Command.Empty>No match. Try a buyer's name, or a word like stock or bank.</Command.Empty>
           {finance && payMatch && (
             <Command.Group heading="Actions">
               {parties.filter((p) => p.name.toLowerCase().includes(payMatch[1].trim().toLowerCase())).slice(0, 5).map((p) => (
@@ -55,43 +41,17 @@ export function CommandPalette({ me }: { me: Me }) {
               ))}
             </Command.Group>
           )}
-          <Command.Group heading="Screens">
-            {SCREENS.filter((s) => finance || !s.finance).map((s) => (
-              <Command.Item key={s.to} value={`${s.mnemonic} ${s.label}`} onSelect={() => go(s.to)}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>{s.mnemonic}</span>{s.label}
-              </Command.Item>
-            ))}
-          </Command.Group>
-          {finance && (
-            <Command.Group heading="Actions">
-              <Command.Item value="FIX ways to fix try a fix" onSelect={() => go('/app/book#fixes')}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>FIX</span>Ways to fix the shortfall
-              </Command.Item>
-              <Command.Item value="SCEN scenario what if" onSelect={() => { ui.setScenarioBarOpen(true); go('/app/engine') }}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>SCEN</span>Try a what-if
-              </Command.Item>
-              <Command.Item value="PAY record payment" onSelect={() => { ui.openPayment({}); close() }}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>PAY</span>Record a payment
-              </Command.Item>
-              <Command.Item value="NEW order can I take this order" onSelect={() => go('/app/orders?tab=new')}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>NEW</span>Can I take this order?
-              </Command.Item>
-              <Command.Item value="MUNIM ask assistant" onSelect={() => { go('/app/ask') }}>
-                <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>M</span>Ask Ripple
-              </Command.Item>
-            </Command.Group>
-          )}
-          {finance && (
-            <Command.Group heading="Advanced">
-              {ADVANCED.map((s) => (
-                <Command.Item key={s.to} value={`${s.mnemonic} ${s.label}`} onSelect={() => go(s.to)}>
-                  <span className="mono" style={{ width: 54, color: 'var(--haldi)' }}>{s.mnemonic}</span>{s.label}
+          {FEATURES.map(({ g, items }) => (
+            <Command.Group key={g} heading={t(`p.g_${g}`)}>
+              {items.filter((f) => (finance || !f.money) && f.k !== 'search' && open(f.to)).map((f) => (
+                <Command.Item key={f.k} value={`${t(`f.${f.k}` as 'f.today')} ${f.k} ${f.line}`} onSelect={() => { close(); open(f.to)?.() }}>
+                  <span className="grow">{t(`f.${f.k}` as 'f.today')}</span>{f.built && <span className="faint">{t('p.built')}</span>}
                 </Command.Item>
               ))}
             </Command.Group>
-          )}
+          ))}
           {finance && !payMatch && parties.length > 0 && (
-            <Command.Group heading="Parties">
+            <Command.Group heading="Buyers and suppliers">
               {parties.map((p) => (
                 <Command.Item key={p.id} value={`${p.name} ${p.city ?? ''}`} onSelect={() => { ui.openParty(p.id); close() }}>
                   <Glyph name={p.kind === 'CUSTOMER' ? 'CUSTOMER' : 'SUPPLIER'} />

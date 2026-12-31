@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DatasheetButton } from '../components/DatasheetButton'
+import { Flap, Flaps, Place } from '../components/Place'
 import { Transactions } from '../components/Transactions'
 import { Amount, Dialog, ErrorNote, LastSix, SkeletonRows, Status } from '../components/ui'
 import { api, errorText } from '../lib/api'
 import { percent, rupees, shortDate } from '../lib/format'
-import { useParties, useWrite } from '../lib/queries'
+import { useAnswers, useParties, useWrite } from '../lib/queries'
 import { useUI } from '../lib/store'
 import type { Me, PartyRow } from '../lib/types'
 import { parseWhole } from '../lib/validate'
@@ -17,22 +18,27 @@ export function Khata({ me }: { me: Me }) {
   const view = params.get('tab') === 'pay' ? 'pay' : params.get('tab') === 'entries' ? 'entries' : 'collect'
   const tab = view === 'pay' ? 'SUPPLIER' : 'CUSTOMER'
   const [adding, setAdding] = useState(false)
-  const parties = useParties(tab, view !== 'entries')
+  const buyers = useParties('CUSTOMER')
+  const suppliers = useParties('SUPPLIER')
+  const parties = tab === 'CUSTOMER' ? buyers : suppliers
+  const late = buyers.data?.parties.filter((p) => p.days_overdue > 0).length ?? 0
   const ui = useUI()
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1 className="h1">{t('go.money')}</h1>
-        <span className="spacer" />
-        {view !== 'entries' && <button className="btn btn-secondary" onClick={() => setAdding(true)}>{tab === 'CUSTOMER' ? t('khataPage.addCustomer') : t('khataPage.addSupplier')}</button>}
+    <Place title={t('v.money')} sub={t('p.moneyWhy')}
+      facts={[
+        ...(buyers.data ? [{ k: t('p.owedYou'), n: rupees(buyers.data.total_outstanding_paise), m: late ? t('p.lateNow', { count: late }) : t('p.noneLate'), tone: late ? 'warn' as const : 'good' as const, onClick: () => setParams({}) }] : []),
+        ...(suppliers.data ? [{ k: t('p.youOwe'), n: rupees(suppliers.data.total_outstanding_paise), m: t('p.names', { count: suppliers.data.parties.length }), onClick: () => setParams({ tab: 'pay' }) }] : []),
+      ]}
+      actions={<>
         <button className="btn btn-primary" onClick={() => ui.openPayment({})}>{t('common.recordPayment')}</button>
-      </div>
-      <div className="tabs" role="tablist">
-        <button className="tab" role="tab" aria-selected={view === 'collect'} onClick={() => setParams({})}>{t('money.collect')}</button>
-        <button className="tab" role="tab" aria-selected={view === 'pay'} onClick={() => setParams({ tab: 'pay' })}>{t('money.pay')}</button>
-        <button className="tab" role="tab" aria-selected={view === 'entries'} onClick={() => setParams({ tab: 'entries' })}>{t('money.entries')}</button>
-      </div>
+        {view !== 'entries' && <button className="btn btn-secondary" onClick={() => setAdding(true)}>{tab === 'CUSTOMER' ? t('khataPage.addCustomer') : t('khataPage.addSupplier')}</button>}
+      </>}
+      flaps={<Flaps label={t('v.money')}>
+        <Flap on={view === 'collect'} onClick={() => setParams({})}>{t('money.collect')}</Flap>
+        <Flap on={view === 'pay'} onClick={() => setParams({ tab: 'pay' })}>{t('money.pay')}</Flap>
+        <Flap on={view === 'entries'} onClick={() => setParams({ tab: 'entries' })}>{t('money.entries')}</Flap>
+      </Flaps>}>
       {view === 'entries' && <Transactions />}
       {view !== 'entries' && parties.isLoading && <SkeletonRows rows={8} h={48} />}
       {view !== 'entries' && parties.isError && <ErrorNote text={errorText(parties.error)} retry={() => parties.refetch()} />}
@@ -41,15 +47,21 @@ export function Khata({ me }: { me: Me }) {
         : tab === 'CUSTOMER' ? <Customers rows={parties.data.parties} total={parties.data.total_outstanding_paise} msme={!!me.business.udyam_number} />
         : <Suppliers rows={parties.data.parties} total={parties.data.total_outstanding_paise} />)}
       <AddParty open={adding} kind={tab} onClose={() => setAdding(false)} />
-    </div>
+    </Place>
   )
 }
 
 function Customers({ rows, total, msme }: { rows: PartyRow[]; total: number; msme: boolean }) {
   const ui = useUI()
   const { t } = useTranslation()
+  const answers = useAnswers().data
+  const first = answers?.state === 'OVER' ? answers.answers.chase.bills.map((b) => b.party_id) : []
+  // Whoever's bill decides the short day comes first, then whoever is late, then the biggest.
+  const rank = (p: PartyRow) => (first.includes(p.id) ? 0 : p.days_overdue > 0 ? 1 : 2)
+  const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || b.outstanding_paise - a.outstanding_paise)
   return (
     <div className="table-wrap">
+      {total === 0 && <div className="notice row-wrap no-bills"><span className="grow">{t('r.noBills')}</span><Link className="btn btn-primary" to="/app/import">{t('p.bring')}</Link></div>}
       <table className="table tight cards">
         <thead>
           <tr>
@@ -58,10 +70,10 @@ function Customers({ rows, total, msme }: { rows: PartyRow[]; total: number; msm
           </tr>
         </thead>
         <tbody>
-          {rows.map((p, i) => (
+          {sorted.map((p, i) => (
             <tr key={p.id} className="clickable" onClick={() => ui.openParty(p.id)}>
               <td className="mono faint c-hide">{i + 1}</td>
-              <td className="wrap c-main">{p.name}<span className="sub">{p.city}{p.risk_share ? ` · ${t('money.ofRisk', { share: percent(p.risk_share) })}` : ''}</span></td>
+              <td className="wrap c-main">{p.name}{first.includes(p.id) && <span className="sub first">{t('r.chaseFirst')}</span>}<span className="sub">{p.city}{p.risk_share ? ` · ${t('money.ofRisk', { share: percent(p.risk_share) })}` : ''}</span></td>
               <td className="small muted hide-narrow">{p.tags.slice(0, 3).join(', ')}</td>
               <td className="small nowrap" data-l={t('khataPage.terms')}>{t('common.days', { count: p.terms_days })}</td>
               <td className="money money-first c-amt"><Amount paise={p.outstanding_paise} direction="IN" sign={false} /></td>

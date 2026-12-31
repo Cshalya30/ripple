@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { GuardView } from '../guard/GuardView'
+import { Flap, Flaps, Place } from '../components/Place'
+import { PlaceLoading } from '../components/Outside'
+import { useAnchor } from '../lib/anchor'
 import { RunwayChart, RunwayTable } from '../components/RunwayChart'
 import { Transactions } from '../components/Transactions'
 import { Amount, ErrorNote, Section, Seg, Skeleton, SkeletonRows, Status } from '../components/ui'
@@ -16,76 +19,68 @@ export function Book({ me }: { me: Me }) {
   const { t } = useTranslation()
   const book = useBook()
   const risk = useRisk()
-  const location = useLocation()
   const [params, setParams] = useSearchParams()
   const tab = ['risk', 'ledger'].includes(params.get('tab') ?? '') ? params.get('tab')! : 'position'
   const [window, setWindow] = useState<30 | 60 | 90>(90)
   const [asTable, setAsTable] = useState(false)
 
-  useEffect(() => {
-    if (location.hash === '#fixes' && book.data && tab === 'position') document.getElementById('fixes')?.scrollIntoView({ behavior: 'smooth' })
-  }, [location.hash, book.data, tab])
+  useAnchor(!!book.data && tab === 'position')
 
-  if (book.isLoading) return <div className="page"><Skeleton h={84} /><Skeleton h={240} style={{ marginTop: 24 }} /><div style={{ marginTop: 24 }}><SkeletonRows /></div></div>
-  if (book.isError || !book.data) return <div className="page"><ErrorNote text={`${t('shell.engineUnreachable')} ${errorText(book.error)}`} retry={() => book.refetch()} /></div>
+  if (book.isLoading) return <PlaceLoading />
+  if (book.isError || !book.data) return <Place title={t('go.ahead')}><ErrorNote text={`${t('shell.engineUnreachable')} ${errorText(book.error)}`} retry={() => book.refetch()} /></Place>
   const { position: pos, series, summary, why, run } = book.data
+  const low = summary.lowest
   const fan = risk.data?.status === 'READY' && risk.data.snapshot_hash === run.snapshot_hash ? risk.data.fan : undefined
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1 className="h1">{t('go.ahead')}</h1>
-      </div>
-      <div className="tabs" role="tablist">
-        <button className="tab" role="tab" aria-selected={tab === 'position'} onClick={() => setParams({})}>{t('book.position')}</button>
-        <button className="tab" role="tab" aria-selected={tab === 'risk'} onClick={() => setParams({ tab: 'risk' })}>{t('bookPage.tabRisk')}</button>
-        <button className="tab" role="tab" aria-selected={tab === 'ledger'} onClick={() => setParams({ tab: 'ledger' })}>{t('bookPage.tabLedger')}</button>
-      </div>
+    <Place title={t('go.ahead')} sub={t('p.ahead')}
+      facts={[
+        pos.bank_used_paise ? { k: t('bank.used'), n: rupees(pos.bank_used_paise) } : { k: t('p.cashNow'), n: rupees(pos.cash_now_paise) },
+        ...(low ? [{ k: t('p.lowest'), n: rupees(low.net_paise, { sign: true }), m: dayDate(low.date), tone: low.net_paise < 0 ? 'bad' as const : undefined }] : []),
+      ]}
+      actions={<Link className="btn btn-secondary" to="/app/engine?view=flow">{t('f.days')}</Link>}
+      flaps={<Flaps label={t('go.ahead')}>
+        <Flap on={tab === 'position'} onClick={() => setParams({})}>{t(pos.bank_used_paise ? 'r.roomTabShort' : 'p.cashTab')}</Flap>
+        <Flap on={tab === 'risk'} onClick={() => setParams({ tab: 'risk' })}>{t('f.risk')}</Flap>
+        <Flap on={tab === 'ledger'} onClick={() => setParams({ tab: 'ledger' })}>{t('f.entries')}</Flap>
+      </Flaps>} bare>
 
-      {tab === 'risk' && <GuardView />}
-      {tab === 'ledger' && <Section title={t('book.transactions')}><Transactions /></Section>}
+      {tab === 'risk' && <div className="leaf"><GuardView /></div>}
+      {tab === 'ledger' && <div className="leaf"><Section title={t('book.transactions')}><Transactions /></Section></div>}
       {tab === 'position' && (
         <>
-          <p className="book-line">
-            <strong>{t('bookPage.netToday', { amount: rupees(pos.net_paise, { sign: true }) })}</strong>
-            <span className="muted"> = cash {rupees(pos.cash_now_paise)} + to receive {rupees(pos.to_receive_paise)} − to pay {rupees(pos.to_pay_paise)}{pos.bank_used_paise ? <> − bank limit used {rupees(pos.bank_used_paise)}</> : null}.</span>
-            {pos.pending_cheques.count ? <span className="muted"> {pos.pending_cheques.count} cheque pending, {rupees(pos.pending_cheques.value_paise)}.</span> : null}
-            <span className="muted"> Materials on the way {rupees(pos.materials_on_the_way.value_paise)} ({pos.materials_on_the_way.count} {pos.materials_on_the_way.count === 1 ? 'lot' : 'lots'}). Goods to deliver {rupees(pos.goods_to_deliver.value_paise)} ({pos.goods_to_deliver.count} {pos.goods_to_deliver.count === 1 ? 'order' : 'orders'}).</span>
-          </p>
-
-          <div className="cols-2-1">
-            <Section title={t('common.runway')} aside={
+          <div className="ahead">
+            <div className="leaf"><Section title={t(pos.bank_used_paise ? 'r.roomTab' : 'p.cashTab')} aside={
               <div className="row">
                 <Seg label={t('bookPage.window')} value={String(window) as '30' | '60' | '90'} onChange={(v) => setWindow(Number(v) as 30 | 60 | 90)}
-                  options={[{ value: '30', label: '30d' }, { value: '60', label: '60d' }, { value: '90', label: '90d' }]} />
+                  options={[{ value: '30', label: t('common.days', { count: 30 }) }, { value: '60', label: t('common.days', { count: 60 }) }, { value: '90', label: t('common.days', { count: 90 }) }]} />
                 <button className="btn btn-sm btn-quiet" onClick={() => setAsTable(!asTable)} aria-pressed={asTable}>{asTable ? t('bookPage.viewChart') : t('bookPage.viewTable')}</button>
               </div>
             }>
               <p className="small muted" style={{ margin: '6px 0 10px' }}>
-                Net position = cash balance minus payments due but not yet made. {summary.first_shortfall
+                {t(pos.bank_used_paise ? 'r.roomLine' : 'r.cashLine')} {summary.first_shortfall
                   ? <Trans i18nKey="bookPage.firstShortfall" values={{ amount: rupees(-summary.first_shortfall.shortfall_paise), date: dayDate(summary.first_shortfall.date) }} components={{ b: <strong className="amt-out" /> }} />
                   : <>{t('bookPage.noShortfall', { days: summary.horizon_days })}</>}
               </p>
               {asTable ? <RunwayTable series={series} fan={fan} window={window} /> : <RunwayChart series={series} fan={fan} buffer={summary.buffer_paise} window={window} />}
-            </Section>
-            <Section title={t('book.risk')}>
+              <details className="how"><summary>{t('r.how')}</summary><p>
+                <strong>{t('bookPage.netToday', { amount: rupees(pos.net_paise, { sign: true }) })}</strong>
+                <span className="muted"> = cash {rupees(pos.cash_now_paise)} + to receive {rupees(pos.to_receive_paise)} − to pay {rupees(pos.to_pay_paise)}{pos.bank_used_paise ? <> − bank limit used {rupees(pos.bank_used_paise)}</> : null}.</span>
+                {pos.pending_cheques.count ? <span className="muted"> {pos.pending_cheques.count} cheque pending, {rupees(pos.pending_cheques.value_paise)}.</span> : null}
+                <span className="muted"> Materials on the way {rupees(pos.materials_on_the_way.value_paise)} ({pos.materials_on_the_way.count} {pos.materials_on_the_way.count === 1 ? 'lot' : 'lots'}). Goods to deliver {rupees(pos.goods_to_deliver.value_paise)} ({pos.goods_to_deliver.count} {pos.goods_to_deliver.count === 1 ? 'order' : 'orders'}).</span>
+              </p></details>
+            </Section></div>
+            <div className="leaf"><Section title={t('book.risk')}>
               <RiskGlance risk={risk.data} isError={risk.isError} runHash={run.snapshot_hash} />
-            </Section>
+            </Section></div>
           </div>
 
-          <div className="cols-2-1">
-            <Section title={t('book.why')}>
-              <Why items={why} />
-            </Section>
-            <div />
-          </div>
+          <div className="leaf"><Section title={t('book.why')}><Why items={why} /></Section></div>
 
-          <Section title={t('book.fixes')} id="fixes">
-            <Fixes me={me} />
-          </Section>
+          <div className="leaf"><Section title={t('book.fixes')} id="fixes"><Fixes me={me} /></Section></div>
         </>
       )}
-    </div>
+    </Place>
   )
 }
 
@@ -101,22 +96,30 @@ function RiskGlance({ risk, isError, runHash }: { risk?: Risk; isError: boolean;
   const chance = risk.shortfall_chance!
   return (
     <div>
-      <div className="label">{t('bookPage.chanceShortfall')}</div>
-      <table className="table dense" style={{ marginTop: 4 }}>
-        <tbody>
-          {(['30', '60', '90'] as const).map((w) => (
-            <tr key={w}><td className="muted">{t('common.days', { count: Number(w) })}</td><td className="money" style={{ fontSize: 'var(--t-lead)' }}>{percent(chance[w])}</td></tr>
-          ))}
-        </tbody>
-      </table>
+      <Fifty chance={chance} />
       {risk.first_shortfall?.p50 && (
         <p className="small" style={{ margin: '12px 0' }}>
-          Likely first shortfall <strong>{dayDate(risk.first_shortfall.p50.date)}</strong>
+          Most likely first short day: <strong>{dayDate(risk.first_shortfall.p50.date)}</strong>
           {risk.first_shortfall.p10 && risk.first_shortfall.p90 && <span className="muted"> (range {shortDate(risk.first_shortfall.p10.date)} to {shortDate(risk.first_shortfall.p90.date)})</span>}
         </p>
       )}
-      <p className="micro faint">From {risk.n_samples} simulated futures. The futures themselves, who drives the risk and how far to trust it are in Risk &amp; Finance.</p>
+      <p className="micro faint">From {risk.n_samples} possible futures, worked out from how late each buyer has paid before.</p>
       <Link className="btn btn-sm btn-secondary" to="/app/book?tab=risk">{t('bookPage.openRisk')}</Link>
+    </div>
+  )
+}
+
+/** The chance as 50 marks that can be counted, for 30, 60 or 90 days. */
+function Fifty({ chance }: { chance: NonNullable<Risk['shortfall_chance']> }) {
+  const { t } = useTranslation()
+  const [days, setDays] = useState<'30' | '60' | '90'>('30')
+  const bad = Math.round((chance[days] ?? 0) * 50)
+  return (
+    <div className="fifty">
+      <p className="fifty-n">{percent(chance[days])}</p>
+      <div className="fifty-dots" aria-hidden="true">{Array.from({ length: 50 }, (_, i) => <i key={i} className={i < bad ? 'on' : ''} style={{ transitionDelay: `${i * 6}ms` }} />)}</div>
+      <p>{t('b.ofFifty', { n: bad, days })}</p>
+      <Seg label={t('bookPage.chanceShortfall')} value={days} onChange={setDays} options={(['30', '60', '90'] as const).map((d) => ({ value: d, label: t('common.days', { count: Number(d) }) }))} />
     </div>
   )
 }
@@ -186,7 +189,7 @@ function Fixes({ me }: { me: Me }) {
   const help = fixes.data.fixes.filter((f) => !f.enough)
   const table = (rows: Evaluation[]) => (
       <div className="table-wrap">
-        <table className="table">
+        <table className="table cards fixes">
           <thead>
             <tr>
               <th style={{ width: 28 }} />
@@ -201,17 +204,17 @@ function Fixes({ me }: { me: Me }) {
           <tbody>
             {rows.map((f) => (
               <tr key={f.fix.id} className={`clickable${selected === f.fix.id ? ' selected' : ''}`} onClick={() => setSelected(f.fix.id)}>
-                <td><input type="radio" name="fix" checked={selected === f.fix.id} onChange={() => setSelected(f.fix.id)} aria-label={f.fix.title} /></td>
-                <td className="wrap" style={{ minWidth: 220 }}>{f.fix.title}<span className="sub">{f.fix.summary}</span></td>
-                <td className="money"><span className={f.dip_after_paise !== null && f.dip_after_paise < 0 ? 'amt-out' : ''}>{rupees(f.dip_after_paise, { sign: true })}</span></td>
-                <td className="money">
+                <td className="c-hide"><input type="radio" name="fix" checked={selected === f.fix.id} onChange={() => setSelected(f.fix.id)} aria-label={f.fix.title} /></td>
+                <td className="wrap c-main" style={{ minWidth: 220 }}>{f.fix.title}<span className="sub">{f.fix.summary}</span></td>
+                <td className="money" data-l={t('bookPage.colLowest')}><span className={f.dip_after_paise !== null && f.dip_after_paise < 0 ? 'amt-out' : ''}>{rupees(f.dip_after_paise, { sign: true, hidePaise: true })}</span></td>
+                <td className="money" data-l={t('bookPage.colChance')}>
                   {f.chance_after?.status === 'READY'
                     ? <span title={`${f.chance_after.n_samples} simulated futures`}>{percent(f.chance_after.shortfall_chance?.['30'])} · {percent(f.chance_after.shortfall_chance?.['60'])}</span>
                     : <span className="faint small">{f.chance_after?.status === 'INSUFFICIENT_HISTORY' ? 'no history' : 'calculating'}</span>}
                 </td>
-                <td className="money">{f.fix.cost_paise ? <span>{rupees(-f.fix.cost_paise)}</span> : <span className="faint">{t('bookPage.costNone')}</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
-                <td>{f.first_shortfall_after ? <Status tone="out">{onDay(f.first_shortfall_after.day)}</Status> : <Status tone="in">{t('bookPage.none')}</Status>}</td>
-                <td className="right"><button className="btn btn-sm btn-secondary" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void tryInEngine(f) }}>{busy === f.fix.id ? t('bookPage.running') : t('bookPage.tryInEngine')}</button></td>
+                <td className="money" data-l={t('bookPage.colCost')}>{f.fix.cost_paise ? <span>{rupees(-f.fix.cost_paise, { hidePaise: true })}</span> : <span className="faint">{t('bookPage.costNone')}</span>}<span className="sub">{f.fix.cost_paise ? f.fix.cost_label : ''}</span></td>
+                <td data-l={t('bookPage.colShortfallAfter')}>{f.first_shortfall_after ? <Status tone="out">{onDay(f.first_shortfall_after.day)}</Status> : <Status tone="in">{t('bookPage.none')}</Status>}</td>
+                <td className="right c-wide"><button className="btn btn-sm btn-secondary" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void tryInEngine(f) }}>{busy === f.fix.id ? t('bookPage.running') : t('bookPage.tryInEngine')}</button></td>
               </tr>
             ))}
           </tbody>
@@ -222,10 +225,9 @@ function Fixes({ me }: { me: Me }) {
     <>
       {work.length ? <><h3 className="fix-head good">{t('answers.fixesWork')}</h3>{table(work)}</> : <p className="fix-head">{t('answers.fixesNone')}</p>}
       {help.length > 0 && <><h3 className="fix-head">{t('answers.fixesHelp')}</h3>{table(help)}</>}
-      <p className="micro faint" style={{ marginTop: 8 }}>
-        Enough means no day goes over up to {dayDate(fixes.data.fixes[0].checked_until)}. Lowest point after: the lowest net position with the fix applied. Chance after: the simulated futures run again with the fix
-        {base?.status === 'READY' ? ` (today, without a fix: ${percent(base.shortfall_chance['30'])} · ${percent(base.shortfall_chance['60'])})` : ''}. There is no single score.
-      </p>
+      <details className="how"><summary>{t('r.how')}</summary><p>
+        Enough means no day goes over up to {dayDate(fixes.data.fixes[0].checked_until)}. Lowest point after: the least cash on any day with the fix applied. Chance after: the simulated futures run again with the fix
+        {base?.status === 'READY' ? ` (today, without a fix: ${percent(base.shortfall_chance['30'])} · ${percent(base.shortfall_chance['60'])})` : ''}. </p></details>
       {chosen && (
         <div className="notice row-wrap" style={{ marginTop: 12 }}>
           <span className="grow">

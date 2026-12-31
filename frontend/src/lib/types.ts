@@ -127,12 +127,16 @@ export interface BankData {
   run: RunMeta
 }
 
+/** An order that leaves after its promised day in one forecast run; null days means it does not leave within the forecast. */
+export interface LateOrder { order_id: string; days: number | null }
+
 interface Trial {
   enough: boolean
   lowest?: { date: string; room_paise: number }
   still_over?: { date: string; over_paise: number } | null
   later_break?: { date: string; over_paise: number } | null
   series?: { day: number; date: string; room_paise: number; used_paise: number | null }[]
+  late_orders?: LateOrder[]
 }
 export interface CashAnswer extends Trial { kind: 'CASH'; amount_paise: number; by: string; give_back: string | null }
 export interface ChaseAnswer extends Trial {
@@ -152,7 +156,7 @@ export type AnswersData = { has_bank: boolean; usable_limit_paise: number | null
   | { state: 'CLEAR'; lowest: { date: string; room_paise: number } }
   | {
     state: 'OVER'; over: { day: number; date: string; over_paise: number }; worst: { date: string; over_paise: number }; none_enough: boolean
-    nothing: Required<Trial>; answers: { cash: CashAnswer; chase: ChaseAnswer; hold: HoldAnswer }
+    nothing: Trial & Required<Pick<Trial, 'series'>>; answers: { cash: CashAnswer; chase: ChaseAnswer; hold: HoldAnswer }
     /** overdue bills that are not the Chase answer */ overdue: { invoice_id: string; party_name: string; amount_paise: number; enough: boolean }[]
   })
 

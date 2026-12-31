@@ -3,7 +3,7 @@
 //  1. axe-core (WCAG 2.0/2.1 A and AA, incl. colour contrast) on every route in the three themes and in high-contrast
 //  2. horizontal overflow and small tap targets at 360, 390 and 768 px
 //  3. page titles, meta tags, favicon links resolving, robots and sitemap
-import { launchBrowser } from './browser.mjs'
+import { launchBrowser, openSample, share } from './browser.mjs'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 
@@ -15,29 +15,24 @@ fs.mkdirSync(OUT, { recursive: true })
 
 const browser = await launchBrowser()
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, bypassCSP: true }) // CSP blocks the injected axe script; the page itself is unchanged
-const page = await ctx.newPage()
+const pages = await Promise.all([1, 2, 3, 4].map(() => ctx.newPage())), page = pages[0]
 
 const PUBLIC = [['login', '/login'], ['privacy', '/privacy'], ['terms', '/terms'], ['notfound', '/nope'], ['setup', '/setup']]
 const APP = [['today', '/app/today'], ['engine', '/app/engine'], ['book', '/app/book'], ['book-risk', '/app/book?tab=risk'], ['book-ledger', '/app/book?tab=ledger'],
   ['khata', '/app/khata'], ['orders', '/app/orders'], ['orders-purchase', '/app/orders?tab=purchase'], ['orders-whatif', '/app/orders?tab=new'],
-  ['inventory', '/app/inventory'], ['bank', '/app/bank'], ['ask', '/app/ask'], ['import', '/app/import'], ['settings', '/app/settings']]
+  ['inventory', '/app/inventory'], ['bank', '/app/bank'], ['bank-ask', '/app/bank#ask'], ['bank-statement', '/app/bank#statement'], ['ask', '/app/ask'], ['import', '/app/import'], ['everything', '/app/everything'], ['settings', '/app/settings']]
+const SITE = process.env.SITE_URL ? [['site-home', '/'], ['site-everything', '/everything']] : []
 const THEMES = [['night', 'normal'], ['day', 'normal'], ['lamp', 'normal'], ['night', 'high'], ['day', 'high']]
 const WIDTHS = [360, 390, 768]
-const TITLES = { '/login': 'Sign in · Ripple', '/privacy': 'Privacy · Ripple', '/terms': 'Terms of use · Ripple', '/nope': 'Page not found · Ripple', '/setup': 'Set up your business · Ripple',
-  '/app/today': 'Today · Ripple', '/app/engine': 'Day by day · Ripple', '/app/book': 'The next 90 days · Ripple', '/app/khata': 'Collect and Pay · Ripple', '/app/orders': 'Orders and Stock · Ripple', '/app/inventory': 'Stock · Ripple', '/app/settings': 'Settings · Ripple', '/app/bank': 'Bank and CA · Ripple', '/app/ask': 'Ask Ripple · Ripple', '/app/import': 'Tally export · Ripple' }
+const TITLES = Object.fromEntries(Object.entries({ '/login': 'Sign in', '/privacy': 'Privacy', '/terms': 'Terms of use', '/nope': 'Page not found', '/setup': 'Set up your business', '/app/today': 'Today', '/app/engine': 'Day by day',
+  '/app/book': 'The next 90 days', '/app/khata': 'Money', '/app/orders': 'Orders', '/app/inventory': 'Stock', '/app/settings': 'Settings', '/app/bank': 'Bank', '/app/ask': 'Ask Ripple', '/app/import': 'Bring your records', '/app/everything': 'Everything Ripple does' }).map(([k, v]) => [k, `${v} · Ripple`]))
 
-const settle = async () => { await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(600) }
+const settle = async (page) => { await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500) }
 const result = { base: BASE, axe: [], layout: [], basics: [] }
 
-async function login() {
-  await page.goto(`${BASE}/login`)
-  await page.getByRole('button', { name: /Open demo business/ }).click()
-  await page.waitForSelector('text=Do today', { timeout: 20000 })
-}
-
-async function scan(name, path, theme, contrast) {
-  await page.goto(`${BASE}${path}`)
-  await settle()
+async function scan(page, name, path, theme, contrast, base = BASE) {
+  await page.goto(`${base}${path}`)
+  await settle(page)
   await page.evaluate(([t, c]) => { document.documentElement.setAttribute('data-theme', t); document.documentElement.setAttribute('data-contrast', c) }, [theme, contrast])
   await page.waitForTimeout(250)
   await page.evaluate((src) => { if (!window.axe) { const s = document.createElement('script'); s.textContent = src; document.head.appendChild(s) } }, axeSource)
@@ -50,10 +45,10 @@ async function scan(name, path, theme, contrast) {
   return r
 }
 
-async function layout(name, path, width) {
+async function layout(page, name, path, width, base = BASE) {
   await page.setViewportSize({ width, height: 800 })
-  await page.goto(`${BASE}${path}`)
-  await settle()
+  await page.goto(`${base}${path}`)
+  await settle(page)
   const r = await page.evaluate(() => {
     const doc = document.documentElement
     const overflow = doc.scrollWidth - doc.clientWidth
@@ -70,31 +65,28 @@ async function layout(name, path, width) {
   result.layout.push({ route: name, path, width, ...r })
 }
 
-// ---- public pages (not signed in)
-for (const [name, path] of PUBLIC) {
-  for (const [theme, contrast] of THEMES) await scan(name, path, theme, contrast)
-  for (const w of WIDTHS) await layout(name, path, w)
+const route = ([name, path]) => async (page) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`${BASE}${path}`); await settle()
-  result.basics.push({ check: 'title', path, expected: TITLES[path], actual: await page.title(), pass: (await page.title()) === TITLES[path] })
+  for (const [theme, contrast] of THEMES) await scan(page, name, path, theme, contrast)
+  const want = TITLES[path.split(/[?#]/)[0]], actual = await page.title()
+  result.basics.push({ check: 'title', path, expected: want, actual, pass: actual === want })
+  for (const w of WIDTHS) await layout(page, name, path, w)
 }
-// ---- signed in
-await login()
-for (const [name, path] of APP) {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  for (const [theme, contrast] of THEMES) await scan(name, path, theme, contrast)
-  for (const w of WIDTHS) await layout(name, path, w)
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`${BASE}${path}`); await settle()
-  const base = path.split('?')[0]
-  result.basics.push({ check: 'title', path, expected: TITLES[base], actual: await page.title(), pass: (await page.title()) === TITLES[base] })
+/** The website has one look, so one scan each at laptop and phone width. */
+const sitePage = ([name, path]) => async (page) => {
+  for (const w of [1440, 390]) { await page.setViewportSize({ width: w, height: 900 }); await scan(page, `${name}@${w}`, path, 'day', 'normal', process.env.SITE_URL) }
+  for (const w of WIDTHS) await layout(page, name, path, w, process.env.SITE_URL)
 }
+await share([...PUBLIC.map(route), ...SITE.map(sitePage)], pages) // not signed in
+await openSample(ctx, BASE)
+await share(APP.map(route), pages)
+await page.setViewportSize({ width: 1440, height: 900 })
 // ---- an unknown page inside the app
-await page.goto(`${BASE}/app/zzz`); await settle()
+await page.goto(`${BASE}/app/zzz`); await settle(page)
 result.basics.push({ check: 'in-app 404 shows the page and keeps the sidebar', pass: (await page.locator('text=This page does not exist').count()) === 1 && (await page.locator('nav, aside').count()) > 0 })
 
 // ---- head tags, icons, robots, sitemap
-await page.goto(`${BASE}/app/today`); await settle()
+await page.goto(`${BASE}/app/today`); await settle(page)
 const head = await page.evaluate(() => ({
   description: document.querySelector('meta[name="description"]')?.content, ogTitle: document.querySelector('meta[property="og:title"]')?.content,
   ogImage: document.querySelector('meta[property="og:image"]')?.content, twitter: document.querySelector('meta[name="twitter:card"]')?.content,
@@ -123,6 +115,8 @@ const summary = {
   axe_by_rule: axeBad.reduce((m, v) => { m[v.id] = (m[v.id] || 0) + 1; return m }, {}),
   layout_checks: result.layout.length,
   horizontal_overflow: result.layout.filter((l) => l.overflow > 0).map((l) => `${l.route}@${l.width}: +${l.overflow}px`),
+  small_targets: result.layout.filter((l) => l.small_targets).map((l) => `${l.route}@${l.width}: ${l.small_sample.join(' | ')}`),
+  axe_detail: axeBad.slice(0, 40).map((v) => `${v.route} ${v.theme} ${v.id}: ${v.samples.map((n) => `${n.target} ${n.summary}`).join(' || ').slice(0, 420)}`),
   basics_failed: result.basics.filter((b) => !b.pass).map((b) => b.check + (b.path ? ` ${b.path}` : '')),
 }
 fs.writeFileSync(`${OUT}/a11y-layout-basics.json`, JSON.stringify({ summary, ...result }, null, 1))

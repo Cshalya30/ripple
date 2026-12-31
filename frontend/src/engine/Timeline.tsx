@@ -141,7 +141,7 @@ export function Timeline({ run, fan, baseline }: { run: RunPayload; fan?: Risk['
           })}
           {issues.map((d) => <circle key={d} cx={x(d)} cy={h + 8} r={2.5} fill="var(--out)" />)}
           {[0, 30, 60, 90, 120, 150, last].filter((d, i, all) => d <= last && all.indexOf(d) === i).map((d) => (
-            <text key={d} x={x(d)} y={h + 22} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-3)" textAnchor={d === 0 ? 'start' : d === last ? 'end' : 'middle'}>{onDay(d)}</text>
+            <text key={d} x={x(d)} y={h + 22} fontSize="14" fill="var(--text-2)" textAnchor={d === 0 ? 'start' : d === last ? 'end' : 'middle'}>{onDay(d)}</text>
           ))}
           <line x1={x(day)} x2={x(day)} y1={0} y2={h + 12} stroke="var(--haldi)" strokeWidth={1.5} />
           <rect x={x(day) - 5} y={0} width={10} height={6} fill="var(--haldi)" />

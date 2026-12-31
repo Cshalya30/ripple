@@ -11,7 +11,7 @@ import { nodeRect, roundedPath, routeLink, type Point, type Rect } from './route
 
 const LABEL_W = 180
 const ROW = LANE_ROW + 12
-const CASH_H = 40
+const CASH_H = 52
 const WAIT_DY = NODE_H + 4
 
 type LinkKind = 'idle' | 'future' | 'traveled' | 'live' | 'chain' | 'hover'
@@ -35,7 +35,7 @@ const EventNode = memo(({ data }: NodeProps<Node<EventData>>) => {
       {data.order !== null && <span className="en-order" aria-label={`Number ${data.order} today`}>{data.order}</span>}
       {data.change && <span className="en-delta">{deltaText(data.change.deltaDays)}</span>}
       <div className="en-head">
-        <Glyph name={e.type as GlyphName} size={12} style={{ color: e.direction === 'IN' ? 'var(--in)' : e.direction === 'OUT' ? 'var(--out)' : 'var(--text-2)', flex: 'none' }} />
+        <Glyph name={e.type as GlyphName} size={16} style={{ color: e.direction === 'IN' ? 'var(--in)' : e.direction === 'OUT' ? 'var(--out)' : 'var(--text-2)', flex: 'none' }} />
         <span className="en-label">{e.label}</span>
         <span className="en-day">{onDay(day)}</span>
       </div>
@@ -115,12 +115,12 @@ const Rails = memo(({ data }: NodeProps<Node<RailsData>>) => {
       <line x1={x(0)} x2={x(n - 1)} y1={y(0)} y2={y(0)} stroke="var(--rule-strong)" />
       <line x1={x(0)} x2={x(n - 1)} y1={y(run.summary.buffer_paise)} y2={y(run.summary.buffer_paise)} stroke="var(--haldi)" strokeDasharray="4 4" />
       {Array.from({ length: Math.ceil(n / 7) }, (_, i) => i * 7).map((dd) => (
-        <text key={dd} x={x(dd)} y={-4} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-3)">{shortDate(run.series[dd].date)}</text>
+        <text key={dd} x={x(dd)} y={-4} fontSize="14" fill="var(--text-2)">{shortDate(run.series[dd].date)}</text>
       ))}
       <circle cx={x(d) + PX_PER_DAY / 2} cy={y(cash[d])} r={4} fill="var(--haldi)" stroke="var(--ground)" strokeWidth={1.5} />
-      <text x={x(d) + PX_PER_DAY / 2 + 8} y={y(cash[d]) + 3} fontSize="10" fontFamily="var(--font-mono)" fill="var(--haldi)">{compact(cash[d])}</text>
+      <text x={x(d) + PX_PER_DAY / 2 + 8} y={y(cash[d]) + 3} fontSize="14" fill="var(--haldi)">{compact(cash[d])}</text>
       {stocks.map((s, i) => {
-        const top = CASH_H + 8 + i * 16
+        const top = CASH_H + 8 + i * 24
         const max = Math.max(...s.series, 1)
         return (
           <g key={s.material_id}>
@@ -245,7 +245,7 @@ export function FlowView({ run, baseline }: { run: RunPayload; baseline?: RunPay
   const layout = useMemo(() => {
     const byId = new Map(run.events.map((e) => [e.id, e]))
     const stocks = run.stock.filter((s) => s.series.some((q) => q > 0)).length
-    const railsH = CASH_H + 16 + stocks * 16
+    const railsH = CASH_H + 16 + stocks * 24
     const width = LABEL_W + run.horizon_days * PX_PER_DAY + 200
     const positions = new Map<string, { x: number; y: number }>()
     const lanes: { id: string; label: string; y: number; h: number; ids: string[] }[] = []
@@ -278,7 +278,7 @@ export function FlowView({ run, baseline }: { run: RunPayload; baseline?: RunPay
     }))
     const hi = Math.max(...run.series.map((p) => p.cash_paise), run.summary.buffer_paise, 1)
     const labels: RailLabel[] = [{ id: 'cash', y: 4, h: CASH_H - 8, text: 'Cash pool', sub: `up to ${compact(hi)}`, minZoom: 0.4 }]
-    run.stock.filter((st) => st.series.some((q) => q > 0)).forEach((st, i) => labels.push({ id: `stock-${st.material_id}`, y: CASH_H + 8 + i * 16, h: 14, text: st.name, minZoom: 0.75 }))
+    run.stock.filter((st) => st.series.some((q) => q > 0)).forEach((st, i) => labels.push({ id: `stock-${st.material_id}`, y: CASH_H + 8 + i * 24, h: 20, text: st.name, minZoom: 0.75 }))
     for (const lane of lanes) labels.push({ id: `lane-${lane.id}`, y: lane.y + 6, h: Math.min(lane.h - 6, 44), text: lane.label })
     return { byId, railsH, width, height: y + 20, positions, lanes, links, labels }
   }, [run])
@@ -388,7 +388,7 @@ export function FlowView({ run, baseline }: { run: RunPayload; baseline?: RunPay
       <div className="flow-canvas">
       <ReactFlow
         nodes={nodes} edges={[]} nodeTypes={nodeTypes}
-        defaultViewport={{ x: 20 - Math.max(0, day - 10) * PX_PER_DAY * 0.85, y: 30, zoom: 0.85 }} minZoom={0.2} maxZoom={1.6}
+        defaultViewport={{ x: 20 - Math.max(0, day - 10) * PX_PER_DAY, y: 44, zoom: 1 }} minZoom={0.2} maxZoom={1.6}
         nodesConnectable={false} nodesDraggable={false} onlyRenderVisibleElements
         onNodeClick={(_, n) => n.type === 'event' && selectEvent(n.id)}
         onNodeMouseEnter={(_, n) => n.type === 'event' && setHover(n.id)}

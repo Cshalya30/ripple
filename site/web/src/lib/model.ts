@@ -41,21 +41,28 @@ export const comesInOn = (day: number, amount: number, late: number) => `${inr(c
 export const GAP = outcome(AMOUNT, LATE)
 export const NONE = used(AMOUNT, LATE)
 /** Arranged cash is needed only while the account would be over the limit without it. */
-export const BACK = DAYS[NONE.findLastIndex((u) => u > LIMIT) + 1]
+export const BACK = DAYS[NONE.map((u) => u > LIMIT).lastIndexOf(true) + 1]
 export type Way = 'cash' | 'chase' | 'hold'
 export const WAY: Record<Way, number[]> = { cash: used(AMOUNT, LATE, BUY, GAP.over, BACK), chase: used(AMOUNT, BUY - DUE), hold: used(AMOUNT, LATE, GAP.buy) }
 
-// ---- The stock statement. Margins are sample bank terms; every bank sets its own.
-export type Figures = { stock: number; cred: number; debt: number; age: number }
 export const USED_TODAY = used(0, 0)[3]
-export function statement(f: Figures) {
-  const stock = Math.max(0, f.stock - f.cred) * 0.75, debt = f.debt * 0.6, power = stock + debt
-  const old = f.age > 3, open = Math.min(LIMIT, power), left = open - USED_TODAY
-  return { stock, debt, power, old, open, left, bad: old || left < 0 }
-}
-export function verdict(f: Figures) {
-  const s = statement(f)
-  if (s.old) return { head: 'Too old to rely on.', why: 'Under RBI rules, borrowing against a stock statement older than three months makes the account irregular.' }
-  if (s.left < 0) return { head: `${inr(s.left)} over what the bank allows.`, why: `The client has used ${inr(USED_TODAY)}. Drawing power is only ${inr(s.power)}.` }
-  return { head: `${inr(s.left)} is still free.`, why: `The client has used ${inr(USED_TODAY)} of ${inr(s.open)}. The bank lends the lower of drawing power and limit.` }
+
+// ---- Ready to ask the bank: its own 12-month sum, apart from the daily one above. The same steps as backend/app/services/ask_bank.py; tests/test_sample_factory.py compares the two.
+export const YEAR = factory.year
+const whole = (paise: bigint) => ((paise + 50n) / 100n) * 100n, floor = (a: bigint, b: bigint) => (a >= 0n ? a / b : -((-a + b - 1n) / b))
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+export const HABIT = { buyers: Math.round((YEAR.debtors * 30) / YEAR.sales), stock: Math.round((YEAR.stock * 30) / YEAR.sales) }
+export type Guess = { growth: number; buyers: number; stock: number }
+export function year(g: Guess) {
+  const p = (n: number) => BigInt(n) * 100n, sales = p(YEAR.sales), own = p(YEAR.stock + YEAR.debtors - YEAR.suppliers - YEAR.used)
+  const [y, m] = YEAR.from.split('-').map(Number)
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const grown = whole(floor(sales * BigInt(1200 + g.growth * (i + 1)), 1200n))
+    const part = (now: number, was: number, days: number) => whole(days === was ? (p(now) * grown) / sales : (grown * BigInt(days)) / 30n)
+    const need = part(YEAR.stock, HABIT.stock, g.stock) + part(YEAR.debtors, HABIT.buyers, g.buyers) - whole((p(YEAR.suppliers) * grown) / sales) - own
+    const at = m + i // January is month 1, so the first month shown is the one after it
+    return { name: MONTH[at % 12], year: y + Math.floor(at / 12), bank: Number((need > 0n ? need : 0n) / 100n) }
+  })
+  const most = months.reduce((a, b) => (b.bank > a.bank ? b : a)), over = months.find((x) => x.bank > LIMIT)
+  return { months, most, over, more: Math.max(0, most.bank - LIMIT) }
 }

@@ -13,7 +13,7 @@ export function LoginRipple({ className = '' }: LoginRippleProps) {
       <div className="login-ripple-wave login-ripple-wave-3" />
       <div className="login-ripple-wave login-ripple-wave-4" />
       <div className="login-ripple-wave login-ripple-wave-5" />
-      <div className="login-ripple-logo"><Logo compact /></div>
+      <div className="login-ripple-logo"><Logo /></div>
     </div>
   )
 }

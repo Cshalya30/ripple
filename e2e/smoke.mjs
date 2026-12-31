@@ -1,3 +1,4 @@
+// OLD: written for the yarn demo. It presses "Open demo business", which no longer exists, so it does not run. Use proof.mjs and audit-*.mjs.
 import { launchBrowser } from './browser.mjs'
 
 const BASE = process.env.RIPPLE_URL || 'http://localhost:8000'
