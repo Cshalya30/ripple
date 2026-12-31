@@ -464,8 +464,6 @@ echo "DOMAIN=ripple-demo.centralindia.cloudapp.azure.com" > .env
 sudo docker compose up -d --build
 ```
 
-Until the branch `finish/v5` is merged into `main`, clone that branch instead: `git clone -b finish/v5 https://github.com/Cshalya30/ripple.git && cd ripple`.
-
 The first build takes several minutes. HTTPS is set up by itself.
 
 **4. Check it** at `https://ripple-demo.centralindia.cloudapp.azure.com`:
